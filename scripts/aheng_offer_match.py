@@ -41,16 +41,26 @@ def offers(text):
         before = text[max(0, m.start() - 9):m.start()]
         if re.search('REDACTED_29', before):
             continue
-        if m[0] in ('REDACTED_30', 'REDACTED_31') and (not re.search('REDACTED_32', before)):
+        after = text[m.end():m.end() + 13]
+        if re.match('REDACTED_30', after) or re.search('REDACTED_31', before):
             continue
-        if re.match('REDACTED_33', text[m.end():]):
+        if m[0].endswith('REDACTED_26') and re.match('REDACTED_32', after):
             continue
-        if text[m.end():].startswith(('REDACTED_34', 'REDACTED_35', 'REDACTED_36', 'REDACTED_37', 'REDACTED_38', 'REDACTED_39')):
+        if re.search('REDACTED_33', before) and m[0].endswith('REDACTED_26'):
             continue
-        if m[0].endswith('REDACTED_26') and re.match('REDACTED_40', text[m.end():]):
+        if m[0] in ('REDACTED_34', 'REDACTED_35') and (not re.search('REDACTED_36', before)):
+            continue
+        if re.match('REDACTED_37', text[m.end():]):
+            continue
+        if text[m.end():].startswith(('REDACTED_38', 'REDACTED_39', 'REDACTED_40', 'REDACTED_41', 'REDACTED_42', 'REDACTED_43')):
+            continue
+        if m[0].endswith('REDACTED_26') and re.match('REDACTED_44', text[m.end():]):
             continue
         approximate = m.re is rough
         value = number(m['num']) + number(m.groupdict().get('tail') or '') / 10
+        extra = re.match('REDACTED_45', after)
+        if extra and m.groupdict().get('tail'):
+            value = round(value + number(extra[1]) / 100, 2)
         unit = 100 if value >= 100 and value % 100 == 0 else 10 if value % 10 == 0 else 1
         upper = value + unit if approximate else value
         if not 0 < value < 100000:
@@ -64,10 +74,10 @@ def offers(text):
         count = tuple(sorted((int(number(size[1])), int(number(size[2] or size[1]))))) if size else ()
         if count and (not 1 <= count[0] <= count[1] <= 200):
             count = ()
-        personal = bool(re.search('REDACTED_28', before) or re.match('REDACTED_41', text[m.end():]))
+        personal = bool(re.search('REDACTED_28', before) or re.match('REDACTED_46', text[m.end():]))
         total = None if personal or approximate else value
         pp = (value, upper) if personal else (value / count[1], upper / count[0]) if count else ()
-        result.append(dict(total=total, total_range=() if personal else (value, upper), approximate=approximate, people=count, each=pp, price_quote=m[0], size_quote=size[0] if size else '', offset=m.start()))
+        result.append(dict(total=total, total_range=() if personal else (value, upper), approximate=approximate, people=count, each=pp, price_quote=m[0] + (extra[0] if extra and m.groupdict().get('tail') else ''), size_quote=size[0] if size else '', offset=m.start()))
     return result
 
 def _near(a, b):
@@ -79,14 +89,14 @@ def _span(a, b):
     return (_near(a[0], b[0]) + _near(a[1], b[1])) / 2
 
 def _tags(text):
-    tags = set(re.findall('REDACTED_42', text))
-    if tags & {'REDACTED_43', 'REDACTED_44', 'REDACTED_45', 'REDACTED_46', 'REDACTED_47', 'REDACTED_48', 'REDACTED_49', 'REDACTED_50', 'REDACTED_51', 'REDACTED_52', 'REDACTED_53', 'REDACTED_54'}:
-        tags.add('REDACTED_55')
-    if tags & {'REDACTED_56', 'REDACTED_57', 'REDACTED_58', 'REDACTED_59'}:
+    tags = set(re.findall('REDACTED_47', text))
+    if tags & {'REDACTED_48', 'REDACTED_49', 'REDACTED_50', 'REDACTED_51', 'REDACTED_52', 'REDACTED_53', 'REDACTED_54', 'REDACTED_55', 'REDACTED_56', 'REDACTED_57', 'REDACTED_58', 'REDACTED_59'}:
         tags.add('REDACTED_60')
-    tags.discard('REDACTED_61')
-    if re.search('REDACTED_62', text):
-        tags.add('REDACTED_63')
+    if tags & {'REDACTED_61', 'REDACTED_62', 'REDACTED_63', 'REDACTED_64'}:
+        tags.add('REDACTED_65')
+    tags.discard('REDACTED_66')
+    if re.search('REDACTED_67', text):
+        tags.add('REDACTED_68')
     return tags
 
 def ranked(requirement, facts, candidates):
@@ -95,7 +105,7 @@ def ranked(requirement, facts, candidates):
     tags = _tags(text)
 
     def phrases(v):
-        return {line[i:i + 3] for line in re.findall('REDACTED_64', v) for i in range(len(line) - 2)}
+        return {line[i:i + 3] for line in re.findall('REDACTED_69', v) for i in range(len(line) - 2)}
     supplied = phrases(requirement)
     if not query and (not tags):
         return []
@@ -110,7 +120,7 @@ def ranked(requirement, facts, candidates):
         rt = _tags(raw)
         product = len(tags & rt)
         score = best + 1.4 * min(product, 4)
-        if 'REDACTED_65' in rt and 'REDACTED_65' not in tags and ('REDACTED_65' in raw[:65]):
+        if 'REDACTED_70' in rt and 'REDACTED_70' not in tags and ('REDACTED_70' in raw[:65]):
             score -= 2
         if supplied:
             score += min(4.0, 2.0 * len(supplied & phrases(raw)))
@@ -126,7 +136,7 @@ def shortlist(requirement, facts, candidates):
     seen = set()
     keep = []
     for _, row, _ in ranked_rows:
-        signature = re.sub('REDACTED_66', '', row['full_text'])
+        signature = re.sub('REDACTED_71', '', row['full_text'])
         if signature in seen:
             continue
         grams = {signature[i:i + 4] for i in range(len(signature) - 3)}
