@@ -26,18 +26,18 @@ class SourceValidationError(RuntimeError):
 ROOT = Path(__file__).resolve().parents[1]
 STORY_SCHEMA = ROOT / 'schemas' / 'commercial_story.schema.json'
 OUTPUT_SCHEMA = ROOT / 'schemas' / 'commercial_copy_output.schema.json'
-ZIGOU_CORPUS_PATH = (ROOT / 'skills' / 'REDACTED_7267' / 'references' / 'REDACTED_7268').resolve()
-ZIGOU_FUNCTIONS_PATH = (ROOT / 'skills' / 'REDACTED_7267' / 'references' / 'zigou-copy-functions.json').resolve()
-ZIGOU_VIDEO_ROOT = (ROOT / 'assets' / 'REDACTED_7490' / 'zigou').resolve()
+ZIGOU_CORPUS_PATH = (ROOT / 'skills' / 'REDACTED_1' / 'references' / 'REDACTED_2').resolve()
+ZIGOU_FUNCTIONS_PATH = (ROOT / 'skills' / 'REDACTED_1' / 'references' / 'zigou-copy-functions.json').resolve()
+ZIGOU_VIDEO_ROOT = (ROOT / 'assets' / 'REDACTED_3' / 'zigou').resolve()
 FACT_GROUPS = ('offer', 'products', 'proofs', 'convenience', 'location', 'audience')
 CONVERSION_DURATION_SECONDS = {'long_conversion': (30.0, 50.0, True), 'real_voice_short_conversion': (20.0, 30.0, False)}
 SUPPORTED_CONVERSION_MODES = {*CONVERSION_DURATION_SECONDS, 'one_take_quick', 'no_narration_reference'}
-_WHOLE_FILM_DURATION_CUE = re.compile('REDACTED_7491')
-_LOCAL_DURATION_SUBJECT = re.compile('REDACTED_7492', re.IGNORECASE)
+_WHOLE_FILM_DURATION_CUE = re.compile('REDACTED_4')
+_LOCAL_DURATION_SUBJECT = re.compile('REDACTED_5', re.IGNORECASE)
 
 def _duration_match_scope(value: str, match: re.Match[str]) -> str:
-    clause_start = max([value.rfind(separator, 0, match.start()) for separator in 'REDACTED_7493'] + [-1]) + 1
-    clause_ends = [position for separator in 'REDACTED_7493' if (position := value.find(separator, match.end())) >= 0]
+    clause_start = max([value.rfind(separator, 0, match.start()) for separator in 'REDACTED_6'] + [-1]) + 1
+    clause_ends = [position for separator in 'REDACTED_6' if (position := value.find(separator, match.end())) >= 0]
     clause_end = min(clause_ends) if clause_ends else len(value)
     clause = value[clause_start:clause_end]
     if _WHOLE_FILM_DURATION_CUE.search(clause):
@@ -55,69 +55,69 @@ def _film_duration_matches(value: str, matches: list[re.Match[str]]) -> list[re.
 def duration_requirement_from_text(text: str) -> dict[str, Any]:
     value = str(text or '')
     unlimited = []
-    for clause in re.split('REDACTED_7494', value):
-        if re.fullmatch('REDACTED_7495', clause):
+    for clause in re.split('REDACTED_7', value):
+        if re.fullmatch('REDACTED_8', clause):
             unlimited.append(clause.strip())
     if unlimited:
         return {'kind': 'unbounded', 'source': 'current_requirement', 'source_text': unlimited[-1]}
-    target_matches = _film_duration_matches(value, list(re.finditer('REDACTED_7496', value, flags=re.IGNORECASE)))
+    target_matches = _film_duration_matches(value, list(re.finditer('REDACTED_9', value, flags=re.IGNORECASE)))
     for match in reversed(target_matches):
-        start = max([value.rfind(s, 0, match.start()) for s in 'REDACTED_7497'] + [-1]) + 1
+        start = max([value.rfind(s, 0, match.start()) for s in 'REDACTED_10'] + [-1]) + 1
         clause_prefix = value[start:match.start()]
-        tail = re.split('REDACTED_7494', value[match.end():], maxsplit=1)[0]
-        if re.search('REDACTED_7498', clause_prefix) or re.search('REDACTED_7499', tail):
+        tail = re.split('REDACTED_7', value[match.end():], maxsplit=1)[0]
+        if re.search('REDACTED_11', clause_prefix) or re.search('REDACTED_12', tail):
             continue
         seconds = float(match.group('seconds'))
         if seconds <= 0:
-            raise ValueError('REDACTED_7500')
-        return {'kind': 'REDACTED_7501', 'target_seconds': seconds, 'source': 'current_requirement', 'source_text': match.group(0)}
-    relaxations = _film_duration_matches(value, list(re.finditer('REDACTED_7502', value)))
+            raise ValueError('REDACTED_13')
+        return {'kind': 'REDACTED_14', 'target_seconds': seconds, 'source': 'current_requirement', 'source_text': match.group(0)}
+    relaxations = _film_duration_matches(value, list(re.finditer('REDACTED_15', value)))
     authorized = []
     for match in relaxations:
-        start = max([value.rfind(s, 0, match.start()) for s in 'REDACTED_7497'] + [-1]) + 1
+        start = max([value.rfind(s, 0, match.start()) for s in 'REDACTED_10'] + [-1]) + 1
         clause_prefix = value[start:match.start()]
-        tail = re.split('REDACTED_7494', value[match.end():], maxsplit=1)[0]
-        if re.search('REDACTED_7498', clause_prefix) or re.search('REDACTED_7499', tail):
+        tail = re.split('REDACTED_7', value[match.end():], maxsplit=1)[0]
+        if re.search('REDACTED_11', clause_prefix) or re.search('REDACTED_12', tail):
             continue
         seconds = float(match.group('seconds'))
         if seconds <= 0:
-            raise ValueError('REDACTED_7503')
+            raise ValueError('REDACTED_16')
         authorized.append((seconds, match))
     if authorized:
         seconds, match = authorized[-1]
         remaining = duration_requirement_from_text(value[:match.start()] + value[match.end():])
         return {'kind': 'hard_minimum', 'minimum_seconds': seconds, 'minimum_override': 'explicit_user_relaxation', 'source': 'current_requirement', 'source_text': match.group(0), **({'maximum_seconds': remaining['maximum_seconds']} if 'maximum_seconds' in remaining else {})}
-    ranges = _film_duration_matches(value, list(re.finditer('REDACTED_7504', value)))
+    ranges = _film_duration_matches(value, list(re.finditer('REDACTED_17', value)))
     if ranges:
         match = ranges[-1]
         first, second = (float(match.group(1)), float(match.group(2)))
         minimum, maximum = sorted((first, second))
         return {'kind': 'hard_range', 'minimum_seconds': minimum, 'maximum_seconds': maximum, 'source': 'current_requirement', 'source_text': match.group(0)}
-    matches = list(re.finditer('REDACTED_7505', value))
+    matches = list(re.finditer('REDACTED_18', value))
     if not matches:
-        for clause in re.split('REDACTED_7494', value):
-            if re.search('REDACTED_7506', clause) and (not re.search('REDACTED_7507', clause)):
+        for clause in re.split('REDACTED_7', value):
+            if re.search('REDACTED_19', clause) and (not re.search('REDACTED_20', clause)):
                 return {'kind': 'unbounded', 'source': 'current_requirement', 'source_text': clause.strip()}
-        for match in re.finditer('REDACTED_7508', value):
-            clause_start = max([value.rfind(separator, 0, match.start()) for separator in 'REDACTED_7509'] + [-1]) + 1
-            clause_ends = [position for separator in 'REDACTED_7509' if (position := value.find(separator, match.end())) >= 0]
+        for match in re.finditer('REDACTED_21', value):
+            clause_start = max([value.rfind(separator, 0, match.start()) for separator in 'REDACTED_22'] + [-1]) + 1
+            clause_ends = [position for separator in 'REDACTED_22' if (position := value.find(separator, match.end())) >= 0]
             clause_end = min(clause_ends) if clause_ends else len(value)
             context = value[clause_start:clause_end]
-            if re.search('REDACTED_7510', context):
+            if re.search('REDACTED_23', context):
                 continue
             return {'kind': 'unbounded', 'source': 'current_requirement', 'source_text': match.group(0).strip()}
         return {'kind': 'none', 'source': 'current_requirement'}
-    number = 'REDACTED_7511'
-    minimum_matches = [match for match in re.finditer(f'REDACTED_7512{number}REDACTED_7513', value)]
+    number = 'REDACTED_24'
+    minimum_matches = [match for match in re.finditer(f'REDACTED_25{number}REDACTED_26', value)]
     minimums = [(float(match.group('seconds')), match.group(0)) for match in _film_duration_matches(value, minimum_matches)]
-    maximum_matches = [match for pattern in (f'REDACTED_7514{number}REDACTED_7513', f'REDACTED_7515{number}REDACTED_7516') for match in re.finditer(pattern, value)]
+    maximum_matches = [match for pattern in (f'REDACTED_27{number}REDACTED_26', f'REDACTED_28{number}REDACTED_29') for match in re.finditer(pattern, value)]
     maximums = [(float(match.group('seconds')), match.group(0)) for match in _film_duration_matches(value, maximum_matches)]
-    approximate_matches = [match for pattern in (f'REDACTED_7517{number}REDACTED_7513', f'REDACTED_7515{number}REDACTED_7518') for match in re.finditer(pattern, value)]
+    approximate_matches = [match for pattern in (f'REDACTED_30{number}REDACTED_26', f'REDACTED_28{number}REDACTED_31') for match in re.finditer(pattern, value)]
     approximate_values = [float(match.group('seconds')) for match in _film_duration_matches(value, approximate_matches)]
     if minimums and maximums:
         minimum_seconds, minimum_text = max(minimums, key=lambda item: item[0])
         maximum_seconds, maximum_text = min(maximums, key=lambda item: item[0])
-        return {'kind': 'hard_range', 'minimum_seconds': minimum_seconds, 'maximum_seconds': maximum_seconds, 'source': 'current_requirement', 'source_text': f'{minimum_text}REDACTED_1689{maximum_text}'}
+        return {'kind': 'hard_range', 'minimum_seconds': minimum_seconds, 'maximum_seconds': maximum_seconds, 'source': 'current_requirement', 'source_text': f'{minimum_text}REDACTED_32{maximum_text}'}
     if minimums:
         seconds, source_text = max(minimums, key=lambda item: item[0])
         return {'kind': 'hard_minimum', 'minimum_seconds': seconds, 'source': 'current_requirement', 'source_text': source_text}
@@ -126,7 +126,7 @@ def duration_requirement_from_text(text: str) -> dict[str, Any]:
         return {'kind': 'hard_maximum', 'maximum_seconds': seconds, 'source': 'current_requirement', 'source_text': source_text}
     if approximate_values:
         seconds = approximate_values[-1]
-        return {'kind': 'REDACTED_7501', 'target_seconds': seconds, 'source': 'current_requirement'}
+        return {'kind': 'REDACTED_14', 'target_seconds': seconds, 'source': 'current_requirement'}
     return {'kind': 'none', 'source': 'current_requirement'}
 
 def conversion_duration_bounds(mode: str, duration_requirement: dict[str, Any] | None=None) -> tuple[float, float, bool]:
@@ -134,7 +134,7 @@ def conversion_duration_bounds(mode: str, duration_requirement: dict[str, Any] |
     if requirement.get('kind') == 'unbounded':
         authorization = duration_requirement_from_text(str(requirement.get('source_text', '')))
         if requirement.get('source') != 'current_requirement' or authorization.get('kind') != 'unbounded':
-            raise ValueError('REDACTED_7519')
+            raise ValueError('REDACTED_33')
         return (0.0, float('inf'), True)
     minimum, maximum, inclusive = CONVERSION_DURATION_SECONDS.get(mode, (30, 50, True))
     if requirement.get('kind') == 'hard_range' and requirement.get('source') == 'current_requirement' and ('minimum_seconds' in requirement) and ('maximum_seconds' in requirement):
@@ -151,7 +151,7 @@ def conversion_duration_bounds(mode: str, duration_requirement: dict[str, Any] |
     if 'maximum_seconds' in requirement and float(requirement['maximum_seconds']) < maximum:
         maximum, inclusive = (float(requirement['maximum_seconds']), True)
     if minimum > maximum or (minimum == maximum and (not inclusive)):
-        raise ValueError(f'REDACTED_7520{minimum}REDACTED_7521{maximum}REDACTED_7522')
+        raise ValueError(f'REDACTED_34{minimum}REDACTED_35{maximum}REDACTED_36')
     return (float(minimum), float(maximum), inclusive)
 
 def conversion_duration_in_range(mode: str, duration_seconds: float, duration_requirement: dict[str, Any] | None=None) -> bool:
@@ -173,25 +173,58 @@ def conversion_duration_in_range(mode: str, duration_seconds: float, duration_re
     return True
 OVERLAY_MIN_VISIBLE_CHARS = 2
 OVERLAY_MAX_VISIBLE_CHARS = 8
-INTERNAL_AUTHORING_TERMS = ('REDACTED_7523', 'REDACTED_7524', 'REDACTED_391', 'REDACTED_7525', 'REDACTED_1921', 'REDACTED_7526', 'REDACTED_7527', 'REDACTED_7528', 'REDACTED_7529', 'REDACTED_7530', 'REDACTED_7531', 'REDACTED_7532')
-VIEWING_DIRECTIVE_PATTERNS = (('REDACTED_7533', re.compile('REDACTED_7534')), ('REDACTED_7535', re.compile('REDACTED_7536')), ('REDACTED_7537', re.compile('REDACTED_7538')))
+INTERNAL_AUTHORING_TERMS = ('REDACTED_37', 'REDACTED_38', 'REDACTED_39', 'REDACTED_40', 'REDACTED_41', 'REDACTED_42', 'REDACTED_43', 'REDACTED_44', 'REDACTED_45', 'REDACTED_46', 'REDACTED_47', 'REDACTED_48')
+VIEWING_DIRECTIVE_PATTERNS = (('REDACTED_49', re.compile('REDACTED_50')), ('REDACTED_51', re.compile('REDACTED_52')), ('REDACTED_53', re.compile('REDACTED_54')))
 
 def load_json(path: str | Path) -> dict[str, Any]:
     value = json.loads(Path(path).read_text(encoding='utf-8-sig'))
     if not isinstance(value, dict):
-        raise ValueError(f'REDACTED_7539{path}')
+        raise ValueError(f'REDACTED_55{path}')
     return value
 
 def _schema_errors(value: dict[str, Any], schema_path: Path) -> list[str]:
     schema = load_json(schema_path)
     validator = Draft202012Validator(schema)
-    return [f"{'.'.join((str(part) for part in error.absolute_path)) or 'REDACTED_7540'}: {error.message}" for error in sorted(validator.iter_errors(value), key=lambda item: list(item.absolute_path))]
+    return [f"{'.'.join((str(part) for part in error.absolute_path)) or 'REDACTED_56'}: {error.message}" for error in sorted(validator.iter_errors(value), key=lambda item: list(item.absolute_path))]
 
 def _normalize_text(text: str) -> str:
-    return re.sub('REDACTED_1600', '', text)
+    return re.sub('REDACTED_57', '', text)
 
 def caption_visible_text(text: str) -> str:
-    return re.sub('REDACTED_7541', '', _normalize_text(text))
+    return re.sub('REDACTED_58', '', _normalize_text(text))
+
+def _spoken_caption_names(materials, names):
+    import jieba.posseg
+    import re
+    evidence = {}
+    for claim in materials.get('story_claims') or ():
+        if not isinstance(claim, dict) or not isinstance(claim.get('spoken_text'), str):
+            continue
+        source = claim.get('source_id')
+        text = claim.get('spoken_text') or ''
+        if not source or not text:
+            continue
+        for name in names:
+            stem = re.sub('REDACTED_59', '', name)
+            if stem != name and 2 <= len(stem) <= CAPTION_MAX_CHARS and (stem in text):
+                yield stem
+        previous = None
+        offset = 0
+        for tok in jieba.posseg.cut(text):
+            if previous and previous.flag in ('a', 'an', 'n', 'nz') and tok.flag.startswith('n'):
+                word = previous.word + tok.word
+                if 3 <= len(word) <= CAPTION_MAX_CHARS:
+                    left = offset - len(previous.word)
+                    right = offset + len(tok.word)
+                    context = (text[max(0, left - 1):left], text[right:right + 1])
+                    sources, contexts = evidence.setdefault(word, (set(), set()))
+                    sources.add(source)
+                    contexts.add(context)
+            previous = tok
+            offset += len(tok.word)
+    for word, (sources, contexts) in evidence.items():
+        if len(sources) >= 2 and len(contexts) >= 2:
+            yield word
 
 def caption_layout_context(*, names=(), materials=None) -> dict[str, Any]:
     try:
@@ -202,16 +235,17 @@ def caption_layout_context(*, names=(), materials=None) -> dict[str, Any]:
     for candidate in (materials or {}).get('visual_candidates', []):
         if has_observed_store_identity(candidate):
             values.append(candidate['store_identity_review']['visible_store_name'].strip())
-    return {'version': 1, 'names': sorted(set(values))}
+    spoken = set(_spoken_caption_names(materials or {}, values))
+    return {'version': 1, 'names': sorted(set(values) | spoken)}
 
 @lru_cache(maxsize=64)
 def _caption_package_context(root: str, size: int, modified_ns: int) -> dict[str, Any]:
-    path = Path(root) / 'REDACTED_1297' / 'materials.json'
+    path = Path(root) / 'REDACTED_60' / 'materials.json'
     return caption_layout_context(names=[Path(root).name], materials=load_json(path) if size >= 0 else {})
 
 def caption_context_for_package(package_root: Path) -> dict[str, Any]:
     root = Path(package_root).resolve()
-    path = root / 'REDACTED_1297' / 'materials.json'
+    path = root / 'REDACTED_60' / 'materials.json'
     stat = path.stat() if path.is_file() else None
     value = _caption_package_context(str(root), stat.st_size if stat else -1, stat.st_mtime_ns if stat else -1)
     return {'version': value['version'], 'names': list(value['names'])}
@@ -224,8 +258,8 @@ def caption_text_boundaries(text: str, *, protected_names=()) -> set[int]:
         if not anchors or start >= anchors[-1][1]:
             anchors.append((start, end))
     name_spans = set(anchors)
-    number = 'REDACTED_7542'
-    numbers = [match.span() for match in re.finditer(f'{number}REDACTED_7543{number}REDACTED_7544{number}REDACTED_7545', text) if not re.fullmatch('REDACTED_7546', match.group())]
+    number = 'REDACTED_61'
+    numbers = [match.span() for match in re.finditer(f'{number}REDACTED_62{number}REDACTED_63{number}REDACTED_64', text) if not re.fullmatch('REDACTED_65', match.group())]
     anchors.extend(((start, end) for start, end in numbers if not any((start < right and left < end for left, right in anchors))))
     anchors.sort()
     spans = list(anchors)
@@ -257,7 +291,7 @@ def caption_layout_issues(document: dict[str, Any], *, names=None, event_ids=Non
     if names is None and 'caption_layout' not in document:
         return []
     if names is None and (not isinstance(context, dict) or set(context) != {'version', 'names'} or context.get('version') != 1 or (not isinstance(context.get('names'), list)) or any((not isinstance(name, str) or not name.strip() for name in context['names']))):
-        return ['REDACTED_7547']
+        return ['REDACTED_66']
     names = list(names if names is not None else context['names'])
     errors = []
     for beat in document.get('beats', []):
@@ -265,7 +299,7 @@ def caption_layout_issues(document: dict[str, Any], *, names=None, event_ids=Non
             continue
         units = beat.get('subtitle_units', beat.get('caption_units', []))
         if not isinstance(units, list) or not units or any((not isinstance(unit, str) for unit in units)):
-            errors.append(f"{beat.get('event_id')}REDACTED_7548")
+            errors.append(f"{beat.get('event_id')}REDACTED_67")
             continue
         text = ''.join(units)
         boundaries = caption_text_boundaries(text, protected_names=names)
@@ -273,97 +307,97 @@ def caption_layout_issues(document: dict[str, Any], *, names=None, event_ids=Non
         for index, unit in enumerate(units):
             offset += len(unit)
             if offset not in boundaries:
-                errors.append(f"{beat.get('event_id')}REDACTED_7549{index + 1}REDACTED_7550")
+                errors.append(f"{beat.get('event_id')}REDACTED_68{index + 1}REDACTED_69")
             if not 1 <= len(caption_visible_text(unit)) <= CAPTION_MAX_CHARS:
-                errors.append(f"{beat.get('event_id')}REDACTED_7549{index + 1}REDACTED_7551{CAPTION_MAX_CHARS}REDACTED_7552")
+                errors.append(f"{beat.get('event_id')}REDACTED_68{index + 1}REDACTED_70{CAPTION_MAX_CHARS}REDACTED_71")
     return errors
 
 def overlay_phrase_issues(text: str) -> list[str]:
     visible = _normalize_text(text)
     issues: list[str] = []
     if not OVERLAY_MIN_VISIBLE_CHARS <= len(visible) <= OVERLAY_MAX_VISIBLE_CHARS:
-        issues.append(f'REDACTED_7553{OVERLAY_MIN_VISIBLE_CHARS}-{OVERLAY_MAX_VISIBLE_CHARS}REDACTED_7554')
-    if re.search('REDACTED_7555', text):
-        issues.append('REDACTED_7556')
+        issues.append(f'REDACTED_72{OVERLAY_MIN_VISIBLE_CHARS}-{OVERLAY_MAX_VISIBLE_CHARS}REDACTED_73')
+    if re.search('REDACTED_74', text):
+        issues.append('REDACTED_75')
     return issues
 
 def consumer_language_contract() -> dict[str, Any]:
-    return {'scope': 'REDACTED_7557', 'reference': 'REDACTED_7558', 'facts': 'REDACTED_7559', 'voice': 'REDACTED_7560', 'audience': 'REDACTED_7561', 'output': 'REDACTED_7562'}
-NON_CONSUMER_RESPONSE_PATTERNS = (('REDACTED_7563', re.compile('REDACTED_7564')), ('REDACTED_7565', re.compile('REDACTED_7566')), ('REDACTED_7567', re.compile('REDACTED_7568')))
+    return {'scope': 'REDACTED_76', 'reference': 'REDACTED_77', 'facts': 'REDACTED_78', 'voice': 'REDACTED_79', 'audience': 'REDACTED_80', 'output': 'REDACTED_81'}
+NON_CONSUMER_RESPONSE_PATTERNS = (('REDACTED_82', re.compile('REDACTED_83')), ('REDACTED_84', re.compile('REDACTED_85')), ('REDACTED_86', re.compile('REDACTED_87')))
 
 def consumer_language_issues(text: str) -> list[str]:
     value = str(text or '')
-    issues = [f'REDACTED_7569{term}' for term in INTERNAL_AUTHORING_TERMS if term in value]
+    issues = [f'REDACTED_88{term}' for term in INTERNAL_AUTHORING_TERMS if term in value]
     for label, pattern in VIEWING_DIRECTIVE_PATTERNS:
         matches = list(dict.fromkeys((match.group(0) for match in pattern.finditer(value))))
         if matches:
-            issues.append(f"{label}:{'REDACTED_191'.join(matches)}")
+            issues.append(f"{label}:{'REDACTED_89'.join(matches)}")
     for label, pattern in NON_CONSUMER_RESPONSE_PATTERNS:
         matches = list(dict.fromkeys((match.group(0) for match in pattern.finditer(value))))
         if matches:
-            issues.append(f"{label}:{'REDACTED_191'.join(matches)}")
-    unsupported_scripts = list(dict.fromkeys(re.findall('REDACTED_7570', value)))
+            issues.append(f"{label}:{'REDACTED_89'.join(matches)}")
+    unsupported_scripts = list(dict.fromkeys(re.findall('REDACTED_90', value)))
     if unsupported_scripts:
-        issues.append(f"REDACTED_7571{''.join(unsupported_scripts)}")
+        issues.append(f"REDACTED_91{''.join(unsupported_scripts)}")
     return issues
-_TTS_SELF_INDULGENCE_PATTERNS = (('REDACTED_7572', re.compile('REDACTED_7573')), ('REDACTED_7574', re.compile('REDACTED_7575')), ('REDACTED_7576', re.compile('REDACTED_7577')), ('REDACTED_7578', re.compile('REDACTED_7579')), ('REDACTED_7580', re.compile('REDACTED_7581')))
+_TTS_SELF_INDULGENCE_PATTERNS = (('REDACTED_92', re.compile('REDACTED_93')), ('REDACTED_94', re.compile('REDACTED_95')), ('REDACTED_96', re.compile('REDACTED_97')), ('REDACTED_98', re.compile('REDACTED_99')), ('REDACTED_100', re.compile('REDACTED_101')))
 
 def tts_self_indulgence_issues(text: str) -> list[str]:
     value = str(text or '')
     return [f'{label}:{match.group(0)}' for label, pattern in _TTS_SELF_INDULGENCE_PATTERNS if (match := pattern.search(value))]
-_GENERIC_PRAISE_TERMS = ('REDACTED_7582', 'REDACTED_7583', 'REDACTED_7584', 'REDACTED_7585', 'REDACTED_7586', 'REDACTED_7587', 'REDACTED_7588', 'REDACTED_7589', 'REDACTED_7590', 'REDACTED_7591', 'REDACTED_7592', 'REDACTED_7593')
-_JUDGMENT_REASON_MARKERS = ('REDACTED_7594', 'REDACTED_7595', 'REDACTED_7596', 'REDACTED_7597', 'REDACTED_7598', 'REDACTED_7599', 'REDACTED_7600', 'REDACTED_7601', 'REDACTED_7602', 'REDACTED_7603', 'REDACTED_7604', 'REDACTED_7605', 'REDACTED_7606', 'REDACTED_5875', 'REDACTED_7607', 'REDACTED_7608', 'REDACTED_7609', 'REDACTED_7610', 'REDACTED_7611', 'REDACTED_7612', 'REDACTED_7613', 'REDACTED_5278', 'REDACTED_6644', 'REDACTED_7614', 'REDACTED_7615', 'REDACTED_7616')
-_CTA_PATTERN = re.compile('REDACTED_7617')
+_GENERIC_PRAISE_TERMS = ('REDACTED_102', 'REDACTED_103', 'REDACTED_104', 'REDACTED_105', 'REDACTED_106', 'REDACTED_107', 'REDACTED_108', 'REDACTED_109', 'REDACTED_110', 'REDACTED_111', 'REDACTED_112', 'REDACTED_113')
+_JUDGMENT_REASON_MARKERS = ('REDACTED_114', 'REDACTED_115', 'REDACTED_116', 'REDACTED_117', 'REDACTED_118', 'REDACTED_119', 'REDACTED_120', 'REDACTED_121', 'REDACTED_122', 'REDACTED_123', 'REDACTED_124', 'REDACTED_125', 'REDACTED_126', 'REDACTED_127', 'REDACTED_128', 'REDACTED_129', 'REDACTED_130', 'REDACTED_131', 'REDACTED_132', 'REDACTED_133', 'REDACTED_134', 'REDACTED_135', 'REDACTED_136', 'REDACTED_137', 'REDACTED_138', 'REDACTED_139')
+_CTA_PATTERN = re.compile('REDACTED_140')
 
 def _has_judgment_reason(text: str) -> bool:
     value = str(text or '')
-    return bool(re.search('REDACTED_5436', value)) or any((marker in value for marker in _JUDGMENT_REASON_MARKERS))
+    return bool(re.search('REDACTED_141', value)) or any((marker in value for marker in _JUDGMENT_REASON_MARKERS))
 
 def _persuasion_quality_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[str]:
     if int(copy.get('schema_version', 2)) < 4:
         return []
     issues: list[str] = []
-    receipt = copy.get('REDACTED_1327')
+    receipt = copy.get('REDACTED_142')
     if not isinstance(receipt, dict):
-        return ['REDACTED_7618']
+        return ['REDACTED_143']
     plan = brief.get('delivery_story', {}).get('reference_harness', {}).get('persuasion_design')
     if not isinstance(plan, dict):
-        return ['REDACTED_7619']
+        return ['REDACTED_144']
     fields = ('entry_event_ids', 'credibility_anchor_event_ids', 'persona_endorsement_event_ids', 'value_or_expectation_reversal_event_ids', 'specific_detail_event_ids', 'reasoned_judgment_event_ids', 'comparison_or_analogy_event_ids', 'experienced_result_event_ids', 'cta_event_ids')
     beat_by_id = {str(beat.get('event_id', '')).strip(): beat for beat in copy.get('beats', []) if isinstance(beat, dict)}
     for field in fields:
         actual = receipt.get(field)
         expected = plan.get(field)
         if actual != expected:
-            issues.append(f'REDACTED_7620{field}REDACTED_7621')
+            issues.append(f'REDACTED_145{field}REDACTED_146')
             continue
         unknown = set(map(str, actual or [])) - set(beat_by_id)
         if unknown:
-            issues.append(f'REDACTED_7620{field}REDACTED_7622{sorted(unknown)}')
+            issues.append(f'REDACTED_145{field}REDACTED_147{sorted(unknown)}')
     if receipt.get('comparison_or_analogy_omission_reason', '') != plan.get('comparison_or_analogy_omission_reason', ''):
-        issues.append('REDACTED_7623')
+        issues.append('REDACTED_148')
     for event_id in receipt.get('reasoned_judgment_event_ids', []):
         beat = beat_by_id.get(str(event_id))
         if beat is not None and beat.get('voice_mode') == 'tts' and (not _has_judgment_reason(str(beat.get('text', '')))):
-            issues.append(f'REDACTED_1613{event_id}REDACTED_7624')
+            issues.append(f'REDACTED_149{event_id}REDACTED_150')
     cta_text = ''.join((str(beat_by_id.get(str(event_id), {}).get('text', '')) for event_id in receipt.get('cta_event_ids', [])))
     if not _CTA_PATTERN.search(cta_text):
-        issues.append('REDACTED_7625')
+        issues.append('REDACTED_151')
     for index, beat in enumerate(copy.get('beats', [])):
         if not isinstance(beat, dict) or beat.get('voice_mode') != 'tts':
             continue
         text = str(beat.get('text', ''))
         generic_terms = [term for term in _GENERIC_PRAISE_TERMS if term in text]
         if generic_terms and (not _has_judgment_reason(text)):
-            issues.append(f'REDACTED_1625{index}REDACTED_7626{generic_terms}REDACTED_7627')
+            issues.append(f'REDACTED_152{index}REDACTED_153{generic_terms}REDACTED_154')
     return issues
-_CHINESE_DIGITS = {'REDACTED_2074': 0, 'REDACTED_7628': 0, 'REDACTED_615': 1, 'REDACTED_7629': 2, 'REDACTED_7630': 2, 'REDACTED_7631': 3, 'REDACTED_7632': 4, 'REDACTED_7633': 5, 'REDACTED_7634': 6, 'REDACTED_7635': 7, 'REDACTED_7636': 8, 'REDACTED_7637': 9}
-_CHINESE_UNITS = {'REDACTED_2073': 10, 'REDACTED_2072': 100, 'REDACTED_2071': 1000}
-_QUANTITY_RE = re.compile('REDACTED_7638')
-_PER_CAPITA_RE = re.compile('REDACTED_7639')
+_CHINESE_DIGITS = {'REDACTED_155': 0, 'REDACTED_156': 0, 'REDACTED_157': 1, 'REDACTED_158': 2, 'REDACTED_159': 2, 'REDACTED_160': 3, 'REDACTED_161': 4, 'REDACTED_162': 5, 'REDACTED_163': 6, 'REDACTED_164': 7, 'REDACTED_165': 8, 'REDACTED_166': 9}
+_CHINESE_UNITS = {'REDACTED_167': 10, 'REDACTED_168': 100, 'REDACTED_169': 1000}
+_QUANTITY_RE = re.compile('REDACTED_170')
+_PER_CAPITA_RE = re.compile('REDACTED_171')
 
 def _chinese_number(value: str) -> str:
-    if re.fullmatch('REDACTED_7511', value):
+    if re.fullmatch('REDACTED_24', value):
         return value
     if not value or any((char not in _CHINESE_DIGITS and char not in _CHINESE_UNITS for char in value)):
         return value
@@ -382,23 +416,23 @@ def _chinese_number(value: str) -> str:
 
 def factual_atoms(text: str) -> set[tuple[str, str]]:
     atoms = {(match.group('unit'), _chinese_number(match.group('number'))) for match in _QUANTITY_RE.finditer(text)}
-    atoms.update((('REDACTED_6644', _chinese_number(match.group('number'))) for match in _PER_CAPITA_RE.finditer(text)))
+    atoms.update((('REDACTED_136', _chinese_number(match.group('number'))) for match in _PER_CAPITA_RE.finditer(text)))
     return atoms
 
 def _canonical_consumer_text(text: str) -> str:
-    normalized = _normalize_text(text).replace('REDACTED_344', '+')
+    normalized = _normalize_text(text).replace('REDACTED_172', '+')
 
     def replace_quantity(match: re.Match[str]) -> str:
         return _chinese_number(match.group('number')) + str(match.group('approx') or '') + match.group('unit')
     normalized = _QUANTITY_RE.sub(replace_quantity, normalized)
 
     def replace_per_capita(match: re.Match[str]) -> str:
-        return 'REDACTED_6644' + _chinese_number(match.group('number')) + str(match.group('approx') or '')
+        return 'REDACTED_136' + _chinese_number(match.group('number')) + str(match.group('approx') or '')
     return _PER_CAPITA_RE.sub(replace_per_capita, normalized)
 
 def _fact_values_for_refs(brief: dict[str, Any], refs: set[str]) -> list[str]:
     facts = _fact_refs(brief)
-    return [facts[ref] for ref in refs if ref.startswith('REDACTED_3493') and ref in facts]
+    return [facts[ref] for ref in refs if ref.startswith('REDACTED_173') and ref in facts]
 
 def _copy_progression_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[str]:
     issues: list[str] = []
@@ -407,23 +441,23 @@ def _copy_progression_issues(brief: dict[str, Any], copy: dict[str, Any]) -> lis
         if not isinstance(beat, dict):
             continue
         event = events.get(str(beat.get('event_id', '')), {})
-        refs = {str(ref) for ref in (beat.get('evidence_refs', []) if copy.get('schema_version') == 6 else event.get('evidence_refs', beat.get('evidence_refs', []))) if str(ref).startswith('REDACTED_3493')}
+        refs = {str(ref) for ref in (beat.get('evidence_refs', []) if copy.get('schema_version') == 6 else event.get('evidence_refs', beat.get('evidence_refs', []))) if str(ref).startswith('REDACTED_173')}
         supported_values = _fact_values_for_refs(brief, refs)
         supported_atoms = {atom for value in supported_values for atom in factual_atoms(value)}
         for unit, number in factual_atoms(str(beat.get('text', ''))):
             expected_for_unit = {value for fact_unit, value in supported_atoms if fact_unit == unit}
             if expected_for_unit and number not in expected_for_unit:
-                issues.append(f'REDACTED_1625{index}REDACTED_7640{unit}REDACTED_7641{number}REDACTED_7642{sorted(expected_for_unit)}REDACTED_7643')
+                issues.append(f'REDACTED_152{index}REDACTED_174{unit}REDACTED_175{number}REDACTED_176{sorted(expected_for_unit)}REDACTED_177')
     return issues
 
 def _dish_reporting_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[str]:
     if brief.get('conversion_mode') == 'one_take_quick':
         return []
     facts = _fact_refs(brief)
-    all_products = {ref: value for ref, value in facts.items() if ref.startswith('REDACTED_7644') and _canonical_consumer_text(value) not in GENERIC_PRODUCT_LABELS}
+    all_products = {ref: value for ref, value in facts.items() if ref.startswith('REDACTED_178') and _canonical_consumer_text(value) not in GENERIC_PRODUCT_LABELS}
     product_reporting_functions = {'composition', 'composition_question', 'flavor', 'freshness', 'freshness_claim', 'freshness_question', 'process', 'product_choice', 'product_experience', 'product_fact', 'product_question', 'product_variety', 'quantity_result'}
     spoken_event_ids = {str(beat.get('event_id', '')) for beat in copy.get('beats', [])}
-    promised_product_refs = {str(ref) for event in _event_map(brief).values() if copy.get('schema_version') != 6 or str(event.get('event_id', '')) in spoken_event_ids if str(event.get('story_function_id', '')).strip() in product_reporting_functions for ref in event.get('evidence_refs', []) if str(ref).startswith('REDACTED_7644')}
+    promised_product_refs = {str(ref) for event in _event_map(brief).values() if copy.get('schema_version') != 6 or str(event.get('event_id', '')) in spoken_event_ids if str(event.get('story_function_id', '')).strip() in product_reporting_functions for ref in event.get('evidence_refs', []) if str(ref).startswith('REDACTED_178')}
     products = {ref: value for ref, value in all_products.items() if ref in promised_product_refs}
     if not products:
         return []
@@ -433,7 +467,7 @@ def _dish_reporting_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[
     def mentioned(product: str, text: str) -> bool:
         canonical = _canonical_consumer_text(product)
         aliases = {canonical}
-        for prefix in ('REDACTED_4783', 'REDACTED_7645', 'REDACTED_7646', 'REDACTED_7647', 'REDACTED_7648', 'REDACTED_7649', 'REDACTED_284', 'REDACTED_7650', 'REDACTED_7651', 'REDACTED_7652'):
+        for prefix in ('REDACTED_179', 'REDACTED_180', 'REDACTED_181', 'REDACTED_182', 'REDACTED_183', 'REDACTED_184', 'REDACTED_185', 'REDACTED_186', 'REDACTED_187', 'REDACTED_188'):
             if canonical.startswith(prefix) and len(canonical) - len(prefix) >= 2:
                 aliases.add(canonical[len(prefix):])
         return any((alias and alias in text for alias in aliases))
@@ -441,14 +475,14 @@ def _dish_reporting_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[
         if not isinstance(beat, dict):
             continue
         text = _canonical_consumer_text(str(beat.get('text', '')))
-        product_refs = {str(ref) for ref in beat.get('evidence_refs', []) if re.fullmatch('REDACTED_7653', str(ref))}
+        product_refs = {str(ref) for ref in beat.get('evidence_refs', []) if re.fullmatch('REDACTED_189', str(ref))}
         mentioned_refs = {ref for ref, product in products.items() if mentioned(product, text)}
         missing_refs = sorted(mentioned_refs - product_refs)
         if missing_refs:
-            issues.append(f'REDACTED_1625{index}REDACTED_7654{missing_refs}')
+            issues.append(f'REDACTED_152{index}REDACTED_190{missing_refs}')
         used.update(mentioned_refs & product_refs)
     if not used:
-        issues.append('REDACTED_7655')
+        issues.append('REDACTED_191')
     return issues
 
 def _overlay_text_supported_by_context(context: str, overlay_text: str) -> bool:
@@ -456,12 +490,12 @@ def _overlay_text_supported_by_context(context: str, overlay_text: str) -> bool:
     canonical_overlay = _canonical_consumer_text(overlay_text)
     if canonical_overlay and canonical_overlay in canonical_context:
         return True
-    connector_pattern = 'REDACTED_7656'
+    connector_pattern = 'REDACTED_192'
     overlay_core = re.sub(connector_pattern, '', canonical_overlay)
     context_core = re.sub(connector_pattern, '', canonical_context)
     if overlay_core and overlay_core in context_core:
         return True
-    parts = [_canonical_consumer_text(part) for part in re.split('REDACTED_7657', overlay_text) if _canonical_consumer_text(part)]
+    parts = [_canonical_consumer_text(part) for part in re.split('REDACTED_193', overlay_text) if _canonical_consumer_text(part)]
     if parts and all((part in canonical_context for part in parts)):
         return True
     if len(canonical_overlay) >= 4:
@@ -472,7 +506,7 @@ def _overlay_text_supported_by_context(context: str, overlay_text: str) -> bool:
     if overlay_atoms and (not overlay_atoms.issubset(factual_atoms(context))):
         return False
     text_without_numbers = _QUANTITY_RE.sub('', _PER_CAPITA_RE.sub('', overlay_text))
-    words = [word for word in re.findall('REDACTED_7658', text_without_numbers) if word not in {'REDACTED_2497', 'REDACTED_7659'}]
+    words = [word for word in re.findall('REDACTED_194', text_without_numbers) if word not in {'REDACTED_195', 'REDACTED_196'}]
     return bool(overlay_atoms or words) and all((_canonical_consumer_text(word) in canonical_context for word in words))
 
 def _overlay_supported(brief: dict[str, Any], beat: dict[str, Any], overlay_text: str) -> bool:
@@ -486,12 +520,12 @@ def _load_corpus_paths(paths: tuple[Path, ...]) -> dict[str, dict[int, str]]:
     sample_id: str | None = None
     for path in paths:
         for raw_line in path.read_text(encoding='utf-8-sig').splitlines():
-            sample_match = re.fullmatch('REDACTED_7660', raw_line.strip())
+            sample_match = re.fullmatch('REDACTED_197', raw_line.strip())
             if sample_match:
                 sample_id = sample_match.group(1)
                 corpus[sample_id] = {}
                 continue
-            line_match = re.fullmatch('REDACTED_7661', raw_line.strip())
+            line_match = re.fullmatch('REDACTED_198', raw_line.strip())
             if sample_id is not None and line_match:
                 corpus[sample_id][int(line_match.group(1))] = line_match.group(2).strip()
     return corpus
@@ -503,18 +537,18 @@ def resolve_zigou_reference_ids(requirement: str, corpus: dict[str, Any]) -> lis
     selected = [identity for identity in corpus if identity in requirement]
     sample_id: str | None = None
     for raw_line in ZIGOU_CORPUS_PATH.read_text(encoding='utf-8-sig').splitlines():
-        match = re.fullmatch('REDACTED_7660', raw_line.strip())
+        match = re.fullmatch('REDACTED_197', raw_line.strip())
         if match:
             sample_id = match.group(1)
             continue
-        if sample_id not in corpus or not raw_line.startswith('REDACTED_7662'):
+        if sample_id not in corpus or not raw_line.startswith('REDACTED_199'):
             continue
-        for name in re.split('REDACTED_7663', raw_line.removeprefix('REDACTED_7662')):
+        for name in re.split('REDACTED_200', raw_line.removeprefix('REDACTED_199')):
             name = name.strip()
             if not name:
                 continue
-            choices = re.finditer('REDACTED_7664' + re.escape(name) + 'REDACTED_7665' + re.escape(name) + 'REDACTED_7666', requirement)
-            if any((not re.search('REDACTED_7667', requirement[:choice.start()].rstrip()) and (not re.match('REDACTED_7668', requirement[choice.end():])) for choice in choices)) and sample_id not in selected:
+            choices = re.finditer('REDACTED_201' + re.escape(name) + 'REDACTED_202' + re.escape(name) + 'REDACTED_203', requirement)
+            if any((not re.search('REDACTED_204', requirement[:choice.start()].rstrip()) and (not re.match('REDACTED_205', requirement[choice.end():])) for choice in choices)) and sample_id not in selected:
                 selected.append(sample_id)
     return selected
 
@@ -522,26 +556,26 @@ def validate_zigou_reference_selection(requirement: str, selection: dict | None)
     if not selection:
         return {}
     if not isinstance(selection, dict) or set(selection) != {'sample_ids', 'user_quote'}:
-        raise SourceValidationError('REDACTED_7669')
+        raise SourceValidationError('REDACTED_206')
     quote = selection.get('user_quote', '')
     identities = selection.get('sample_ids', [])
-    if not isinstance(quote, str) or not quote.strip() or quote not in requirement or (not isinstance(identities, list)) or (not identities) or any((not isinstance(identity, str) or not identity for identity in identities)) or (len(set(identities)) != len(identities)) or (not re.search('REDACTED_7670', quote)):
-        raise SourceValidationError('REDACTED_7671')
+    if not isinstance(quote, str) or not quote.strip() or quote not in requirement or (not isinstance(identities, list)) or (not identities) or any((not isinstance(identity, str) or not identity for identity in identities)) or (len(set(identities)) != len(identities)) or (not re.search('REDACTED_207', quote)):
+        raise SourceValidationError('REDACTED_208')
     names: dict[str, list[str]] = {}
     sample_id = ''
     for line in ZIGOU_CORPUS_PATH.read_text(encoding='utf-8-sig').splitlines():
-        match = re.fullmatch('REDACTED_7660', line.strip())
+        match = re.fullmatch('REDACTED_197', line.strip())
         if match:
             sample_id = match.group(1)
-        elif line.startswith('REDACTED_7662'):
-            names[sample_id] = [name.strip() for name in re.split('REDACTED_7663', line.removeprefix('REDACTED_7662'))]
+        elif line.startswith('REDACTED_199'):
+            names[sample_id] = [name.strip() for name in re.split('REDACTED_200', line.removeprefix('REDACTED_199'))]
     corpus = load_zigou_corpus()
     for identity in identities:
         mentioned = [name for name in [identity, *names.get(identity, [])] if name and name in quote]
         if identity not in corpus or not mentioned:
-            raise SourceValidationError('REDACTED_7672')
-        if any((re.search('REDACTED_7673' + re.escape(name), quote) for name in mentioned)):
-            raise SourceValidationError('REDACTED_7674')
+            raise SourceValidationError('REDACTED_209')
+        if any((re.search('REDACTED_210' + re.escape(name), quote) for name in mentioned)):
+            raise SourceValidationError('REDACTED_211')
     return {'sample_ids': list(identities), 'user_quote': quote}
 
 def _load_zigou_summaries_path(path: Path) -> dict[str, str]:
@@ -549,23 +583,23 @@ def _load_zigou_summaries_path(path: Path) -> dict[str, str]:
     sample_id: str | None = None
     transcript_started: set[str] = set()
     for raw_line in path.read_text(encoding='utf-8-sig').splitlines():
-        sample_match = re.fullmatch('REDACTED_7660', raw_line.strip())
+        sample_match = re.fullmatch('REDACTED_197', raw_line.strip())
         if sample_match:
             sample_id = sample_match.group(1)
             continue
-        summary_match = re.fullmatch('REDACTED_7675', raw_line.strip())
+        summary_match = re.fullmatch('REDACTED_212', raw_line.strip())
         if summary_match and sample_id is not None:
             if sample_id in summaries:
-                raise SourceValidationError(f'REDACTED_7676{sample_id}')
+                raise SourceValidationError(f'REDACTED_213{sample_id}')
             if sample_id in transcript_started:
-                raise SourceValidationError(f'REDACTED_7677{sample_id}')
+                raise SourceValidationError(f'REDACTED_214{sample_id}')
             summaries[sample_id] = summary_match.group(1).strip()
             continue
-        line_match = re.fullmatch('REDACTED_7661', raw_line.strip())
+        line_match = re.fullmatch('REDACTED_198', raw_line.strip())
         if line_match and sample_id is not None:
             transcript_started.add(sample_id)
             if sample_id not in summaries:
-                raise SourceValidationError(f'REDACTED_7677{sample_id}')
+                raise SourceValidationError(f'REDACTED_214{sample_id}')
     return summaries
 
 def load_zigou_summaries() -> dict[str, str]:
@@ -574,7 +608,7 @@ def load_zigou_summaries() -> dict[str, str]:
     if set(summaries) != set(corpus):
         missing = sorted(set(corpus) - set(summaries))
         unknown = sorted(set(summaries) - set(corpus))
-        raise SourceValidationError(f'REDACTED_7678{missing}REDACTED_7679{unknown}')
+        raise SourceValidationError(f'REDACTED_215{missing}REDACTED_216{unknown}')
     return summaries
 
 def load_zigou_functions() -> dict[str, dict[int, str]]:
@@ -585,32 +619,32 @@ def build_zigou_story_move(sample_id: str, source_position: int, current_event_i
     source_line = load_zigou_corpus().get(sample_id, {}).get(source_position)
     function_id = load_zigou_functions().get(sample_id, {}).get(source_position)
     if not source_line or not function_id:
-        raise SourceValidationError(f'REDACTED_7680{sample_id}:{source_position}')
-    return {'source_position': source_position, 'source_line': source_line, 'function_id': function_id, 'story_function': f'REDACTED_7681{function_id}REDACTED_7682', 'current_event_ids': list(current_event_ids)}
+        raise SourceValidationError(f'REDACTED_217{sample_id}:{source_position}')
+    return {'source_position': source_position, 'source_line': source_line, 'function_id': function_id, 'story_function': f'REDACTED_218{function_id}REDACTED_219', 'current_event_ids': list(current_event_ids)}
 
 def build_zigou_story_model(sample_id: str, position_event_ids: list[tuple[int, list[str]]]) -> dict[str, Any]:
     corpus = load_zigou_corpus().get(sample_id, {})
     functions = load_zigou_functions().get(sample_id, {})
     if not corpus or set(corpus) != set(functions):
-        raise SourceValidationError(f'REDACTED_7683{sample_id}')
+        raise SourceValidationError(f'REDACTED_220{sample_id}')
     return {'source': {'kind': 'zigou', 'sample_id': sample_id}, 'full_sequence': [{'source_position': position, 'source_line': corpus[position], 'function_id': functions[position]} for position in sorted(corpus)], 'moves': [build_zigou_story_move(sample_id, position, event_ids) for position, event_ids in position_event_ids]}
 
 def get_zigou_language_source(sample_id: str, source_position: int) -> dict[str, Any]:
     move = build_zigou_story_move(sample_id, source_position, [])
-    return {'source_kind': 'zigou', 'source_ref': f'REDACTED_7684{sample_id}:{source_position}', 'source_position': source_position, 'source_line': move['source_line'], 'function_id': move['function_id'], 'language_function': move['function_id']}
+    return {'source_kind': 'zigou', 'source_ref': f'REDACTED_221{sample_id}:{source_position}', 'source_position': source_position, 'source_line': move['source_line'], 'function_id': move['function_id'], 'language_function': move['function_id']}
 
 def bind_adapted_line(source: dict[str, Any], adapted_line: str) -> dict[str, Any]:
     required = ('source_kind', 'source_ref', 'source_position', 'source_line', 'function_id', 'language_function')
     if not isinstance(source, dict) or not set(required).issubset(source):
-        raise SourceValidationError('REDACTED_7685')
+        raise SourceValidationError('REDACTED_222')
     line = str(adapted_line).strip()
     if not line:
-        raise SourceValidationError('REDACTED_7686')
+        raise SourceValidationError('REDACTED_223')
     return {**{key: source[key] for key in required}, 'adapted_line': line}
 
 def _package_root_for_story(brief_path: str | Path) -> Path | None:
     resolved = Path(brief_path).expanduser().resolve()
-    if resolved.parent.name != 'REDACTED_1297':
+    if resolved.parent.name != 'REDACTED_60':
         return None
     return resolved.parent.parent
 
@@ -620,12 +654,12 @@ def require_package_material_source(story_path: str | Path, story: dict[str, Any
         return None
     source_rel = str(story.get('material_source', '')).strip()
     if not source_rel:
-        raise SourceValidationError('REDACTED_7687')
+        raise SourceValidationError('REDACTED_224')
     source_path = (package_root / source_rel).resolve()
     try:
         source_path.relative_to(package_root)
     except ValueError as exc:
-        raise SourceValidationError('REDACTED_7688') from exc
+        raise SourceValidationError('REDACTED_225') from exc
     validate_material_source(package_root, source_path)
     return load_json(source_path)
 
@@ -653,8 +687,8 @@ def _candidate_map(ledger: dict[str, Any] | None, current_speech_events: list[di
         if not candidate_id or not isinstance(source_range, dict):
             continue
         source_id = str(event.get('source_id', '')).strip()
-        if not source_id and candidate_id.startswith('REDACTED_1953'):
-            source_id = candidate_id[len('REDACTED_1953'):].split('::', 1)[0]
+        if not source_id and candidate_id.startswith('REDACTED_226'):
+            source_id = candidate_id[len('REDACTED_226'):].split('::', 1)[0]
         candidates.setdefault(candidate_id, {'_current_speech_event': event, 'candidate_id': candidate_id, 'source_id': source_id, 'source_start_us': source_range.get('source_start_us'), 'source_end_us': source_range.get('source_end_us'), 'event_type': 'speech_action', 'spoken_text': str(event.get('current_text', '')), 'speech_segment_id': str(event.get('speech_segment_id', ''))})
     return candidates
 
@@ -673,7 +707,7 @@ def _original_event_issues(story: dict[str, Any], ledger: dict[str, Any] | None,
         candidate_id = str(event.get('candidate_id', ''))
         candidate = candidates.get(candidate_id)
         if candidate is None:
-            issues.append(f'REDACTED_7689{index}REDACTED_7690{candidate_id}')
+            issues.append(f'REDACTED_227{index}REDACTED_228{candidate_id}')
             continue
         event = project_registered_whole_take_range(event, candidate.get('_current_speech_event', {}), ledger or {})
         event_type = str(event.get('event_type', ''))
@@ -690,11 +724,11 @@ def _original_event_issues(story: dict[str, Any], ledger: dict[str, Any] | None,
             if isinstance(start, int) and (not isinstance(start, bool)) and isinstance(end, int) and (not isinstance(end, bool)) and (0 <= start < end <= len(claim_text)):
                 claim_text = claim_text[start:end]
             else:
-                issues.append(f'REDACTED_7689{index}REDACTED_7691')
+                issues.append(f'REDACTED_227{index}REDACTED_229')
         comparisons = ((str(event.get('source_id', '')).replace('\\', '/').casefold(), str(candidate.get('source_id', '')).replace('\\', '/').casefold(), 'source_id'), (int(event.get('source_start_us', -1)), int(candidate.get('source_start_us', -1)), 'source_start_us'), (int(event.get('source_end_us', -1)), int(candidate.get('source_end_us', -1)), 'source_end_us'), (_normalize_text(str(event.get('statement', ''))), _normalize_text(claim_text), 'statement'), (event_type, str(candidate.get('event_type', '')), 'event_type'))
         for actual, expected, field in comparisons:
             if actual != expected:
-                issues.append(f'REDACTED_7689{index}].{field}REDACTED_7692')
+                issues.append(f'REDACTED_227{index}].{field}REDACTED_230')
     return issues
 
 def _reference_story_issues(story: dict[str, Any]) -> list[str]:
@@ -704,20 +738,20 @@ def _reference_story_issues(story: dict[str, Any]) -> list[str]:
     if source.get('kind') == 'zigou' and source.get('binding') == 'provided_context':
         identities = source.get('sample_ids')
         if not isinstance(identities, list) or not identities or any((not isinstance(value, str) or not value for value in identities)) or (len(set(identities)) != len(identities)) or (source.get('sample_id') != identities[0]):
-            return ['REDACTED_7693']
+            return ['REDACTED_231']
         if not isinstance(actual, list) or not actual or any((not isinstance(row, dict) for row in actual)) or any((type(row.get('source_position')) is not int for row in actual)) or ([row['source_position'] for row in actual] != list(range(1, len(actual) + 1))):
-            return ['REDACTED_7694']
+            return ['REDACTED_232']
         grouped = {identity: [] for identity in identities}
         order = []
         for row in actual:
             identity = row.get('sample_id')
             if not isinstance(identity, str) or identity not in grouped:
-                return ['REDACTED_7695']
+                return ['REDACTED_233']
             if not order or order[-1] != identity:
                 order.append(identity)
             grouped[identity].append(row)
         if order != identities:
-            return ['REDACTED_7696']
+            return ['REDACTED_234']
         for identity, rows in grouped.items():
             issues = _reference_story_issues({'writing_context': {'reference_story_model': {'source': {'kind': 'zigou', 'sample_id': identity}, 'full_sequence': [{'source_position': position, 'source_line': row.get('source_line')} for position, row in enumerate(rows, start=1)]}}})
             if issues:
@@ -730,56 +764,56 @@ def _reference_story_issues(story: dict[str, Any]) -> list[str]:
             expected = [rows[key] for key in sorted(rows)]
         elif sample_id.startswith('user_reference_'):
             if not isinstance(actual, list) or not actual or any((not isinstance(row, dict) for row in actual)) or any((isinstance(row.get('source_position'), bool) or not isinstance(row.get('source_position'), int) for row in actual)):
-                return ['REDACTED_7697']
+                return ['REDACTED_235']
             positions = [row['source_position'] for row in actual]
             expected = [str(row.get('source_line', '')) for row in actual]
             if positions != list(range(1, len(actual) + 1)) or any((not line.strip() for line in expected)):
-                return ['REDACTED_7698']
+                return ['REDACTED_236']
             expected_id = 'user_reference_' + hashlib.sha256('\n'.join(expected).encode('utf-8')).hexdigest()[:24]
             if expected_id != sample_id:
-                return ['REDACTED_7699']
+                return ['REDACTED_237']
         else:
-            return ['REDACTED_7700']
+            return ['REDACTED_238']
     elif source.get('kind') == 'user_reference_video':
         expected = source.get('transcript_lines')
         if not isinstance(expected, list) or not expected:
-            return ['REDACTED_7701']
+            return ['REDACTED_239']
     else:
-        return ['REDACTED_7702']
+        return ['REDACTED_240']
     if actual is not None:
         if not isinstance(actual, list) or [row.get('source_line') for row in actual if isinstance(row, dict)] != expected:
-            return ['REDACTED_7703']
+            return ['REDACTED_241']
     return []
 
 def _story_event_contract_issues(story: dict[str, Any], ledger: dict[str, Any] | None, *, current_speech_events: list[dict[str, Any]] | None=None) -> list[str]:
     issues: list[str] = []
     candidates = _candidate_map(ledger, current_speech_events)
     ledger_fact_sources = ledger.get('fact_sources', {}) if isinstance(ledger, dict) else {}
-    valid_refs = {'brand', 'cta', 'REDACTED_2235', *map(str, ledger_fact_sources)}
-    valid_refs.update((f'REDACTED_2230{candidate_id}' for candidate_id in candidates))
+    valid_refs = {'brand', 'cta', 'REDACTED_242', *map(str, ledger_fact_sources)}
+    valid_refs.update((f'REDACTED_243{candidate_id}' for candidate_id in candidates))
     seen: set[str] = set()
     for index, event in enumerate(story.get('writing_context', {}).get('event_spine', [])):
         event_id = str(event.get('event_id', ''))
         if event_id in seen:
-            issues.append(f'REDACTED_7689{index}REDACTED_7704')
+            issues.append(f'REDACTED_227{index}REDACTED_244')
         seen.add(event_id)
         event_refs = {str(ref) for ref in event.get('evidence_refs', [])}
         unknown = sorted(event_refs - valid_refs)
         if unknown:
-            issues.append(f'REDACTED_7689{index}REDACTED_7705{unknown}')
+            issues.append(f'REDACTED_227{index}REDACTED_245{unknown}')
         if event.get('evidence_mode') == 'original_event':
             candidate_id = str(event.get('candidate_id', ''))
             required = {'candidate_id': candidate_id, 'source_id': str(event.get('source_id', '')), 'source_start_us': event.get('source_start_us'), 'source_end_us': event.get('source_end_us')}
             if any((value in (None, '') for value in required.values())):
-                issues.append(f'REDACTED_7689{index}REDACTED_7706')
-            if f'REDACTED_2230{candidate_id}' not in event_refs:
-                issues.append(f'REDACTED_7689{index}REDACTED_7707{candidate_id}')
-            if story.get('conversion_mode') != 'one_take_quick' and int((ledger or {}).get('story_model_contract_version', 0)) < 2 and (not any((ref.startswith('REDACTED_3493') for ref in event_refs))):
-                issues.append(f'REDACTED_7689{index}REDACTED_7708')
+                issues.append(f'REDACTED_227{index}REDACTED_246')
+            if f'REDACTED_243{candidate_id}' not in event_refs:
+                issues.append(f'REDACTED_227{index}REDACTED_247{candidate_id}')
+            if story.get('conversion_mode') != 'one_take_quick' and int((ledger or {}).get('story_model_contract_version', 0)) < 2 and (not any((ref.startswith('REDACTED_173') for ref in event_refs))):
+                issues.append(f'REDACTED_227{index}REDACTED_248')
             if event.get('event_type') not in {'speech_action', 'visual_action'}:
-                issues.append(f'REDACTED_7689{index}REDACTED_7709')
+                issues.append(f'REDACTED_227{index}REDACTED_249')
         elif not event_refs:
-            issues.append(f'REDACTED_7689{index}REDACTED_7710')
+            issues.append(f'REDACTED_227{index}REDACTED_250')
     return issues
 
 def voice_policy_story_issues(story: dict[str, Any], ledger: dict[str, Any] | None) -> list[str]:
@@ -793,13 +827,13 @@ def voice_policy_story_issues(story: dict[str, Any], ledger: dict[str, Any] | No
         original_count = sum((event.get('evidence_mode') == 'original_event' and event.get('event_type') == 'speech_action' and (event.get('delivery_origin') == 'original') for event in events))
         tts_count = sum((event.get('delivery_origin') in {'tts_bridge', 'transcript_tts'} for event in events))
         if route == 'original_only' and (original_count == 0 or tts_count):
-            issues.append('REDACTED_7711')
+            issues.append('REDACTED_251')
         elif route == 'mixed_original_tts' and (original_count == 0 or tts_count == 0):
-            issues.append('REDACTED_7712')
+            issues.append('REDACTED_252')
         elif route == 'tts_only' and (original_count or tts_count == 0):
-            issues.append('REDACTED_7713')
+            issues.append('REDACTED_253')
         elif route not in {'original_only', 'mixed_original_tts', 'tts_only'}:
-            issues.append('REDACTED_7714')
+            issues.append('REDACTED_254')
         return issues
     if policy['mode'] != 'assisted_original_required':
         return issues
@@ -810,7 +844,7 @@ def voice_policy_story_issues(story: dict[str, Any], ledger: dict[str, Any] | No
         return issues
     original_events = [event for event in story.get('writing_context', {}).get('event_spine', []) if isinstance(event, dict) and event.get('evidence_mode') == 'original_event' and (event.get('event_type') == 'speech_action')]
     if not original_events:
-        issues.append('REDACTED_7715')
+        issues.append('REDACTED_255')
     return issues
 
 def _probe_audio_duration_us(path: Path) -> int:
@@ -823,30 +857,30 @@ def _cached_audio_duration_us(path: Path, size: int, modified_ns: int) -> int:
     duration = _read_audio_duration_us(path)
     current = path.stat()
     if (current.st_size, current.st_mtime_ns) != (size, modified_ns):
-        raise SourceValidationError(f'REDACTED_7716{path}')
+        raise SourceValidationError(f'REDACTED_256{path}')
     return duration
 
 def _read_audio_duration_us(path: Path) -> int:
-    if path.suffix.casefold() == 'REDACTED_558':
+    if path.suffix.casefold() == 'REDACTED_257':
         try:
             with wave.open(str(path), 'rb') as audio:
                 frames = audio.readframes(audio.getnframes())
                 if not frames or not any(frames):
-                    raise SourceValidationError(f'REDACTED_7717{path}')
+                    raise SourceValidationError(f'REDACTED_258{path}')
                 return round(audio.getnframes() * 1000000 / audio.getframerate())
         except (wave.Error, EOFError, ZeroDivisionError) as exc:
-            raise SourceValidationError(f'REDACTED_7718{path}') from exc
-    completed = subprocess.run(['ffprobe', 'REDACTED_998', 'error', 'REDACTED_999', 'REDACTED_7719', 'REDACTED_1002', 'REDACTED_7720', 'REDACTED_1004', 'REDACTED_4127', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
+            raise SourceValidationError(f'REDACTED_259{path}') from exc
+    completed = subprocess.run(['ffprobe', 'REDACTED_260', 'error', 'REDACTED_261', 'REDACTED_262', 'REDACTED_263', 'REDACTED_264', 'REDACTED_265', 'REDACTED_266', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
     try:
         duration_us = round(float(completed.stdout.strip()) * 1000000)
     except ValueError as exc:
-        raise SourceValidationError(f'REDACTED_7718{path}') from exc
+        raise SourceValidationError(f'REDACTED_259{path}') from exc
     if completed.returncode != 0 or duration_us <= 0:
-        raise SourceValidationError(f'REDACTED_7718{path}')
-    loudness = subprocess.run(['ffmpeg', 'REDACTED_1011', 'REDACTED_7721', 'REDACTED_1015', str(path), 'REDACTED_4147', 'volumedetect', 'REDACTED_1068', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
-    match = re.search('REDACTED_7722', loudness.stderr)
+        raise SourceValidationError(f'REDACTED_259{path}')
+    loudness = subprocess.run(['ffmpeg', 'REDACTED_267', 'REDACTED_268', 'REDACTED_269', str(path), 'REDACTED_270', 'volumedetect', 'REDACTED_271', 'null', '-'], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
+    match = re.search('REDACTED_272', loudness.stderr)
     if loudness.returncode != 0 or match is None or float(match.group(1)) <= -60.0:
-        raise SourceValidationError(f'REDACTED_7717{path}')
+        raise SourceValidationError(f'REDACTED_258{path}')
     return duration_us
 
 def validate_audio_candidates(brief_path: str | Path, copy_path: str | Path | None=None, brief: dict[str, Any] | None=None, *, copy_document: dict[str, Any] | None=None) -> None:
@@ -860,9 +894,9 @@ def validate_audio_candidates(brief_path: str | Path, copy_path: str | Path | No
         if not isinstance(beat, dict):
             continue
         if beat.get('voice_mode') == 'tts' and (not str(beat.get('audio_path', '')).strip()):
-            raise SourceValidationError(f'REDACTED_1625{beat_index}REDACTED_7723')
+            raise SourceValidationError(f'REDACTED_152{beat_index}REDACTED_273')
         if beat.get('voice_mode') == 'tts' and (not isinstance(beat.get('audio_duration_us'), int)):
-            raise SourceValidationError(f'REDACTED_1625{beat_index}REDACTED_7724')
+            raise SourceValidationError(f'REDACTED_152{beat_index}REDACTED_274')
         if beat.get('audio_path'):
             declared.append((beat_index, str(beat['audio_path']), beat.get('audio_duration_us'), str(beat.get('voice_mode', '')), str(beat.get('text', ''))))
     slot = Path(copy_path or brief_path).stem.split('_', 1)[0].upper()
@@ -871,32 +905,32 @@ def validate_audio_candidates(brief_path: str | Path, copy_path: str | Path | No
         try:
             candidate.relative_to(package_root)
         except ValueError as exc:
-            raise SourceValidationError('REDACTED_7725') from exc
+            raise SourceValidationError('REDACTED_275') from exc
         if not candidate.is_file():
-            raise SourceValidationError(f'REDACTED_7726{candidate}')
+            raise SourceValidationError(f'REDACTED_276{candidate}')
         if voice_mode == 'tts':
             receipt_path = next((parent / 'podcast_tts_generation.json' for parent in candidate.parents if parent != package_root and package_root in parent.parents and (parent / 'podcast_tts_generation.json').is_file()), None)
             if receipt_path is None:
-                raise SourceValidationError(f'REDACTED_7727{candidate}')
+                raise SourceValidationError(f'REDACTED_277{candidate}')
             receipt = receipt_cache.get(receipt_path)
             if receipt is None:
                 receipt = load_json(receipt_path)
                 receipt_cache[receipt_path] = receipt
             rows = [row for row in receipt.get('nodes', []) if isinstance(row, dict) and str(row.get('slot', '')).upper() == slot and (int(row.get('node', -1)) == beat_index) and (str(row.get('path', '')) == relative_path)]
             if len(rows) != 1:
-                raise SourceValidationError(f'REDACTED_7728{candidate}')
+                raise SourceValidationError(f'REDACTED_278{candidate}')
             row = rows[0]
             stat = candidate.stat()
             if row.get('authored_text') != authored_text:
-                raise SourceValidationError(f'REDACTED_7729{candidate}')
+                raise SourceValidationError(f'REDACTED_279{candidate}')
             if int(row.get('bytes', -1)) != stat.st_size or int(row.get('modified_ns', -1)) != stat.st_mtime_ns:
-                raise SourceValidationError(f'REDACTED_7730{candidate}')
+                raise SourceValidationError(f'REDACTED_280{candidate}')
             if int(row.get('duration_us', -1)) != int(expected_duration or -1):
-                raise SourceValidationError(f'REDACTED_7731{candidate}')
+                raise SourceValidationError(f'REDACTED_281{candidate}')
             continue
         actual_duration = _probe_audio_duration_us(candidate)
         if expected_duration is not None and abs(actual_duration - int(expected_duration)) > 20000:
-            raise SourceValidationError(f'REDACTED_7732{candidate}')
+            raise SourceValidationError(f'REDACTED_282{candidate}')
 
 def require_reference_edit_source(brief_path: str | Path, brief: dict[str, Any]) -> None:
     source = brief.get('writing_context', {}).get('reference_story_model', {}).get('source', {})
@@ -908,27 +942,27 @@ def require_reference_edit_source(brief_path: str | Path, brief: dict[str, Any])
         reference_path = package_root / reference_path
     reference_path = reference_path.resolve()
     if not reference_path.is_file():
-        raise SourceValidationError(f'REDACTED_7733{reference_path}')
+        raise SourceValidationError(f'REDACTED_283{reference_path}')
     required_fields = ('public_locator', 'bytes', 'modified_ns', 'duration_us', 'width', 'height', 'transcript_lines')
     missing = [field for field in required_fields if source.get(field) in (None, '', [])]
     if missing:
-        raise SourceValidationError(f'REDACTED_7734{missing}')
+        raise SourceValidationError(f'REDACTED_284{missing}')
     stat = reference_path.stat()
     if int(source['bytes']) != stat.st_size:
-        raise SourceValidationError('REDACTED_7735')
+        raise SourceValidationError('REDACTED_285')
     if int(source['modified_ns']) != stat.st_mtime_ns:
-        raise SourceValidationError('REDACTED_7736')
+        raise SourceValidationError('REDACTED_286')
     for field in ('duration_us', 'width', 'height'):
         if int(source[field]) <= 0:
-            raise SourceValidationError(f'REDACTED_7737{field}REDACTED_7738')
+            raise SourceValidationError(f'REDACTED_287{field}REDACTED_288')
 
 def profile_reference_video(video_path: str | Path, public_locator: str) -> dict[str, Any]:
     path = Path(video_path).expanduser().resolve()
     if not path.is_file():
-        raise SourceValidationError(f'REDACTED_3464{path}')
-    completed = subprocess.run(['ffprobe', 'REDACTED_998', 'error', 'REDACTED_1002', 'REDACTED_7739', 'REDACTED_1004', 'json', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
+        raise SourceValidationError(f'REDACTED_289{path}')
+    completed = subprocess.run(['ffprobe', 'REDACTED_260', 'error', 'REDACTED_263', 'REDACTED_290', 'REDACTED_265', 'json', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace', check=False)
     if completed.returncode != 0:
-        raise SourceValidationError(f'REDACTED_7740{path}')
+        raise SourceValidationError(f'REDACTED_291{path}')
     probe = json.loads(completed.stdout)
     video_stream = next((item for item in probe.get('streams', []) if item.get('codec_type') == 'video'), {})
     duration = probe.get('format', {}).get('duration') or video_stream.get('duration') or 0
@@ -943,12 +977,12 @@ def execution_packaging_contract(document: dict[str, Any]) -> dict[str, Any]:
     all_durations_known = bool(known_durations) and len(known_durations) == len(document.get('beats', []))
     readable_count = sum((duration // 1500000 for duration in known_durations))
     minimum_count = 0 if document.get('conversion_mode') == 'one_take_quick' or document.get('editing_route') == 'music_led' else min(4, readable_count) if all_durations_known else 4
-    return {'minimum_count': minimum_count, 'phrase_characters': {'minimum': OVERLAY_MIN_VISIBLE_CHARS, 'maximum': OVERLAY_MAX_VISIBLE_CHARS}, 'phrase_source': 'REDACTED_7741'}
+    return {'minimum_count': minimum_count, 'phrase_characters': {'minimum': OVERLAY_MIN_VISIBLE_CHARS, 'maximum': OVERLAY_MAX_VISIBLE_CHARS}, 'phrase_source': 'REDACTED_292'}
 
 def packaging_copy_view(document: dict[str, Any], packaging: dict[str, Any]) -> dict[str, Any]:
     if document.get('editing_route') == 'music_led':
         if packaging.get('text_overlays'):
-            raise ValueError('REDACTED_7742')
+            raise ValueError('REDACTED_293')
         return document
     if document.get('packaging_owner') != 'execution':
         return document
@@ -957,28 +991,28 @@ def packaging_copy_view(document: dict[str, Any], packaging: dict[str, Any]) -> 
     registered_capacity = packaging.get('readable_template_capacity')
     if registered_capacity is not None:
         if isinstance(registered_capacity, bool) or not isinstance(registered_capacity, int) or registered_capacity < 0:
-            raise ValueError('REDACTED_7743')
+            raise ValueError('REDACTED_294')
         minimum = min(minimum, registered_capacity)
     if not isinstance(decisions, list) or len(decisions) < minimum:
-        raise ValueError('REDACTED_7744')
+        raise ValueError('REDACTED_295')
     overlays = []
     occupied: dict[int, set[int]] = {}
     for item in decisions:
         if not isinstance(item, dict) or set(item) != {'beat_index', 'text'}:
-            raise ValueError('REDACTED_7745')
+            raise ValueError('REDACTED_296')
         index, text = (item['beat_index'], item['text'])
         beats = document['beats']
         if isinstance(index, bool) or not isinstance(index, int) or (not 0 <= index < len(beats)):
-            raise ValueError('REDACTED_7746')
+            raise ValueError('REDACTED_297')
         if not isinstance(text, str) or overlay_phrase_issues(text):
-            raise ValueError('REDACTED_7747')
+            raise ValueError('REDACTED_298')
         units = beats[index]['caption_units']
         normalized_units = [_normalize_text(str(unit)) for unit in units]
         phrase = _normalize_text(text)
         joined = ''.join(normalized_units)
         start = joined.find(phrase)
         if start < 0:
-            raise ValueError('REDACTED_7748')
+            raise ValueError('REDACTED_299')
         offset, selected = (0, [])
         for unit_index, unit in enumerate(normalized_units):
             if offset < start + len(phrase) and offset + len(unit) > start:
@@ -986,7 +1020,7 @@ def packaging_copy_view(document: dict[str, Any], packaging: dict[str, Any]) -> 
             offset += len(unit)
         character_positions = set(range(start, start + len(phrase)))
         if not selected or occupied.setdefault(index, set()).intersection(character_positions):
-            raise ValueError('REDACTED_7749')
+            raise ValueError('REDACTED_300')
         occupied[index].update(character_positions)
         overlays.append({'beat_index': index, 'text': text, 'caption_unit_start': selected[0], 'caption_unit_end': selected[-1] + 1})
     projected = dict(document)
@@ -1022,46 +1056,46 @@ def _language_reference_issues(brief: dict[str, Any], copy: dict[str, Any]) -> l
         language = beat.get('language_reference')
         if beat.get('voice_mode') != 'tts':
             if language is not None:
-                issues.append(f'REDACTED_1625{index}REDACTED_7750')
+                issues.append(f'REDACTED_152{index}REDACTED_301')
             continue
         if not isinstance(language, dict):
-            issues.append(f'REDACTED_1625{index}REDACTED_7751')
+            issues.append(f'REDACTED_152{index}REDACTED_302')
             continue
         position = int(language.get('source_position', 0))
-        expected_ref = f'REDACTED_7684{sample_id}:{position}' if expected_kind == 'zigou' else f"REDACTED_7752{source.get('public_locator', '')}:{position}"
+        expected_ref = f'REDACTED_221{sample_id}:{position}' if expected_kind == 'zigou' else f"REDACTED_303{source.get('public_locator', '')}:{position}"
         if language.get('source_kind') != expected_kind:
-            issues.append(f'REDACTED_1625{index}REDACTED_7753')
+            issues.append(f'REDACTED_152{index}REDACTED_304')
         if str(language.get('source_ref', '')) != expected_ref:
-            issues.append(f'REDACTED_1625{index}REDACTED_7754')
+            issues.append(f'REDACTED_152{index}REDACTED_305')
         if str(language.get('source_line', '')) != str(reference_lines.get(position, '')):
-            issues.append(f'REDACTED_1625{index}REDACTED_7755')
+            issues.append(f'REDACTED_152{index}REDACTED_306')
         function_id = str(language.get('function_id', '')).strip()
         if expected_kind == 'zigou' and function_id != str(reference_functions.get(position, '')):
-            issues.append(f'REDACTED_1625{index}REDACTED_7756')
+            issues.append(f'REDACTED_152{index}REDACTED_307')
         if not direct_sample_id and function_id != str(beat.get('speech_act', '')).strip():
-            issues.append(f'REDACTED_1625{index}REDACTED_7757')
+            issues.append(f'REDACTED_152{index}REDACTED_308')
         if str(language.get('language_function', '')).strip() != function_id:
-            issues.append(f'REDACTED_1625{index}REDACTED_7758')
+            issues.append(f'REDACTED_152{index}REDACTED_309')
         if _normalize_text(str(beat.get('text', ''))) != _normalize_text(str(language.get('adapted_line', ''))):
-            issues.append(f'REDACTED_1625{index}REDACTED_7759')
+            issues.append(f'REDACTED_152{index}REDACTED_310')
     return issues
 
 def _corpus_rewrite_issues(brief: dict[str, Any], copy: dict[str, Any]) -> list[str]:
     if not brief.get('copy_rewrite_required'):
         return []
     issues: list[str] = []
-    receipt = copy.get('REDACTED_1328')
+    receipt = copy.get('REDACTED_311')
     if not isinstance(receipt, list) or len(receipt) < 3:
-        issues.append('REDACTED_7760')
+        issues.append('REDACTED_312')
     elif len({str(item).split(':', 1)[0] for item in receipt}) < 2:
-        issues.append('REDACTED_7761')
+        issues.append('REDACTED_313')
     direction_by_id = {str(beat.get('delivery_event_id', '')): str(beat.get('statement', '')) for beat in brief.get('delivery_story', {}).get('beats', []) if isinstance(beat, dict) and beat.get('origin') == 'tts_bridge'}
     for index, beat in enumerate(copy.get('beats', [])):
         if not isinstance(beat, dict) or beat.get('voice_mode') != 'tts':
             continue
         event_id = str(beat.get('event_id', ''))
         if _normalize_text(str(beat.get('text', ''))) == _normalize_text(direction_by_id.get(event_id, '')):
-            issues.append(f'REDACTED_1625{index}REDACTED_7762')
+            issues.append(f'REDACTED_152{index}REDACTED_314')
     return issues
 
 def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
@@ -1073,27 +1107,27 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
         except (ValueError, StageContractError) as exc:
             return {'passed': False, 'hard_errors': [str(exc)]}
         return {'passed': True, 'hard_errors': []}
-    errors = [f'REDACTED_7763{item}' for item in validate_story_source(brief)]
-    errors.extend((f'REDACTED_7764{item}' for item in validate_output(copy)))
+    errors = [f'REDACTED_315{item}' for item in validate_story_source(brief)]
+    errors.extend((f'REDACTED_316{item}' for item in validate_output(copy)))
     if errors:
         return {'passed': False, 'hard_errors': errors}
     errors.extend(caption_layout_issues(copy))
     if copy.get('story_id') != brief.get('story_id'):
-        errors.append('REDACTED_7765')
+        errors.append('REDACTED_317')
     one_take_quick = brief.get('conversion_mode') == 'one_take_quick'
     overlay_count = len(copy.get('overlays', []))
     if not one_take_quick and copy.get('packaging_owner') != 'execution' and (overlay_count < execution_packaging_contract(brief)['minimum_count']):
-        errors.append('REDACTED_7766')
+        errors.append('REDACTED_318')
     beats = copy.get('beats', [])
     expected_script = ''.join((str(beat.get('text', '')) for beat in beats if isinstance(beat, dict)))
     if _normalize_text(expected_script) != _normalize_text(str(copy.get('script', ''))):
-        errors.append('REDACTED_7767')
+        errors.append('REDACTED_319')
     refs = _fact_refs(brief)
     event_source_refs = {str(ref) for event in _event_map(brief).values() for ref in event.get('evidence_refs', [])}
     valid_beat_refs = set(refs) | event_source_refs
     events = _event_map(brief)
     resolved_by_event = {str(row.get('event_id', '')): row for row in copy.get('resolved_voice_sequence', []) if isinstance(row, dict) and str(row.get('event_id', ''))}
-    revision = copy.get('REDACTED_1384', {})
+    revision = copy.get('REDACTED_320', {})
     omitted_tts = set(revision.get('omitted_tts_event_ids', []))
     omitted_original = set(revision.get('omitted_original_event_ids', []))
     omitted = omitted_tts | omitted_original
@@ -1104,56 +1138,56 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
         event = events.get(identity)
         return bool(event and (not (event.get('evidence_mode') == 'original_event' and event.get('event_type') == 'speech_action')) and (brief.get('conversion_mode') != 'no_narration_reference'))
     if omitted_tts & omitted_original:
-        errors.append('REDACTED_7768')
+        errors.append('REDACTED_321')
     if any((not is_tts(identity) for identity in omitted_tts)):
-        errors.append('REDACTED_7769')
+        errors.append('REDACTED_322')
     if any((identity not in events or is_tts(identity) for identity in omitted_original)):
-        errors.append('REDACTED_7770')
+        errors.append('REDACTED_323')
     if any((identity in resolved_by_event for identity in omitted_original)):
-        errors.append('REDACTED_7771')
+        errors.append('REDACTED_324')
     for identity, sources in groups.items():
         if identity not in sources or not all((is_tts(source) for source in sources)) or sources != [source for source in event_order if source in sources]:
-            errors.append('REDACTED_7772')
+            errors.append('REDACTED_325')
             continue
         start, end = (event_order.index(sources[0]), event_order.index(sources[-1]))
         if any((not is_tts(source) for source in event_order[start:end + 1])):
-            errors.append('REDACTED_7773')
+            errors.append('REDACTED_326')
     for index, beat in enumerate(beats):
         if not isinstance(beat, dict):
             continue
         event_id = str(beat.get('event_id', ''))
         event = events.get(event_id)
         if event is None:
-            errors.append(f'REDACTED_1625{index}REDACTED_7774{event_id}')
+            errors.append(f'REDACTED_152{index}REDACTED_327{event_id}')
         beat_refs = {str(ref) for ref in beat.get('evidence_refs', [])}
         if event is not None:
             event_refs = {str(ref) for source in groups.get(event_id, [event_id]) for ref in events.get(source, {}).get('evidence_refs', [])}
             missing_event_refs = event_refs - beat_refs
             if missing_event_refs:
-                errors.append(f'REDACTED_1625{index}REDACTED_7775{sorted(missing_event_refs)}')
+                errors.append(f'REDACTED_152{index}REDACTED_328{sorted(missing_event_refs)}')
             added_event_refs = beat_refs - event_refs
             if added_event_refs:
-                errors.append(f'REDACTED_1625{index}REDACTED_7776{sorted(added_event_refs)}REDACTED_7777')
+                errors.append(f'REDACTED_152{index}REDACTED_329{sorted(added_event_refs)}REDACTED_330')
         for ref in beat_refs:
             ref = str(ref)
             if ref not in valid_beat_refs:
-                errors.append(f'REDACTED_1625{index}REDACTED_7778{ref}')
+                errors.append(f'REDACTED_152{index}REDACTED_331{ref}')
         caption_units = beat.get('caption_units', [])
         if _normalize_text(''.join(map(str, caption_units))) != _normalize_text(str(beat.get('text', ''))):
-            errors.append(f'REDACTED_1625{index}REDACTED_7779')
+            errors.append(f'REDACTED_152{index}REDACTED_332')
         for caption_index, caption in enumerate(caption_units):
             visible = caption_visible_text(str(caption))
             if len(visible) > CAPTION_MAX_CHARS:
-                errors.append(f'REDACTED_1625{index}REDACTED_7780{caption_index}REDACTED_7781{CAPTION_MAX_CHARS}REDACTED_7782')
+                errors.append(f'REDACTED_152{index}REDACTED_333{caption_index}REDACTED_334{CAPTION_MAX_CHARS}REDACTED_335')
         subtitle_units = beat.get('subtitle_units')
         if subtitle_units is not None:
             if not isinstance(subtitle_units, list) or not subtitle_units:
-                errors.append(f'REDACTED_1625{index}REDACTED_7783')
+                errors.append(f'REDACTED_152{index}REDACTED_336')
             else:
                 for subtitle_index, subtitle in enumerate(subtitle_units):
                     visible = caption_visible_text(str(subtitle))
                     if not visible or len(visible) > CAPTION_MAX_CHARS:
-                        errors.append(f'REDACTED_1625{index}REDACTED_7784{subtitle_index}REDACTED_7785{CAPTION_MAX_CHARS}REDACTED_7782')
+                        errors.append(f'REDACTED_152{index}REDACTED_337{subtitle_index}REDACTED_338{CAPTION_MAX_CHARS}REDACTED_335')
         if event and event.get('evidence_mode') == 'original_event' and (event.get('event_type') == 'speech_action'):
             expected_voice_mode = 'original'
         elif brief.get('conversion_mode') == 'no_narration_reference' and event and (event.get('event_type') == 'visual_action') and (brief.get('writing_context', {}).get('reference_story_model', {}).get('source', {}).get('kind') == 'user_reference_video'):
@@ -1161,38 +1195,38 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
         else:
             expected_voice_mode = 'tts'
         if beat.get('voice_mode') != expected_voice_mode:
-            errors.append(f'REDACTED_1625{index}REDACTED_7786{expected_voice_mode}REDACTED_7787')
+            errors.append(f'REDACTED_152{index}REDACTED_339{expected_voice_mode}REDACTED_340')
         if expected_voice_mode == 'original' and event is not None and (not (isinstance(resolved_by_event.get(event_id), dict) and resolved_by_event[event_id].get('kind') == 'original' and (resolved_by_event[event_id].get('decision') == 'trim_original') and (str(resolved_by_event[event_id].get('final_text', '')) == str(beat.get('text', ''))))) and (_normalize_text(str(event.get('statement', ''))) != _normalize_text(str(beat.get('text', '')))):
-            errors.append(f'REDACTED_1625{index}REDACTED_7788')
+            errors.append(f'REDACTED_152{index}REDACTED_341')
         if beat.get('voice_mode') == 'tts':
             language_issues = consumer_language_issues(str(beat.get('text', '')))
             if language_issues:
-                errors.append(f'REDACTED_1625{index}REDACTED_7789{language_issues}')
+                errors.append(f'REDACTED_152{index}REDACTED_342{language_issues}')
     overlays = copy.get('overlays', [])
     previous_anchor_end_by_beat: dict[int, int] = {}
     previous_character_end_by_beat: dict[int, int] = {}
     for index, overlay in enumerate(overlays):
         if isinstance(overlay, dict) and int(overlay.get('beat_index', -1)) not in range(len(beats)):
-            errors.append(f'REDACTED_7790{index}REDACTED_7791')
+            errors.append(f'REDACTED_343{index}REDACTED_344')
         if isinstance(overlay, dict) and int(overlay.get('beat_index', -1)) in range(len(beats)):
             beat_index = int(overlay['beat_index'])
             overlay_text = str(overlay.get('text', ''))
             if not _overlay_supported(brief, beats[beat_index], overlay_text):
-                errors.append(f'REDACTED_7790{index}REDACTED_7792')
+                errors.append(f'REDACTED_343{index}REDACTED_345')
             language_issues = consumer_language_issues(overlay_text)
             if language_issues:
-                errors.append(f'REDACTED_7790{index}REDACTED_7793{language_issues}')
+                errors.append(f'REDACTED_343{index}REDACTED_346{language_issues}')
             phrase_issues = overlay_phrase_issues(overlay_text)
             if phrase_issues:
-                errors.append(f'REDACTED_7790{index}REDACTED_7794{phrase_issues}')
+                errors.append(f'REDACTED_343{index}REDACTED_347{phrase_issues}')
             has_anchor_start = 'caption_unit_start' in overlay
             has_anchor_end = 'caption_unit_end' in overlay
             anchor_required = int(copy.get('schema_version', 2)) >= 3
             if has_anchor_start != has_anchor_end:
-                errors.append(f'REDACTED_7790{index}REDACTED_7795')
+                errors.append(f'REDACTED_343{index}REDACTED_348')
                 continue
             if anchor_required and (not has_anchor_start):
-                errors.append(f'REDACTED_7790{index}REDACTED_7796')
+                errors.append(f'REDACTED_343{index}REDACTED_349')
                 continue
             if not has_anchor_start:
                 continue
@@ -1200,7 +1234,7 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
             end = overlay.get('caption_unit_end')
             caption_units = beats[beat_index].get('caption_units', [])
             if isinstance(start, bool) or not isinstance(start, int) or isinstance(end, bool) or (not isinstance(end, int)) or (start < 0) or (end <= start) or (end > len(caption_units)):
-                errors.append(f'REDACTED_7790{index}REDACTED_7797{len(caption_units)}')
+                errors.append(f'REDACTED_343{index}REDACTED_350{len(caption_units)}')
                 continue
             normalized_units = [_normalize_text(str(item)) for item in caption_units]
             anchor_text = ''.join(normalized_units[start:end])
@@ -1211,14 +1245,14 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
             previous_character_end = previous_character_end_by_beat.get(beat_index)
             if absolute_character_start is not None:
                 if previous_character_end is not None and absolute_character_start < previous_character_end:
-                    errors.append(f'REDACTED_7790{index}REDACTED_7798')
+                    errors.append(f'REDACTED_343{index}REDACTED_351')
                 previous_character_end_by_beat[beat_index] = absolute_character_start + len(phrase)
             elif previous_end is not None and start < previous_end:
-                errors.append(f'REDACTED_7790{index}REDACTED_7798')
+                errors.append(f'REDACTED_343{index}REDACTED_351')
             previous_anchor_end_by_beat[beat_index] = end
             spoken_anchor = ''.join((str(item) for item in caption_units[start:end]))
             if not _overlay_text_supported_by_context(spoken_anchor, overlay_text):
-                errors.append(f'REDACTED_7790{index}REDACTED_7799')
+                errors.append(f'REDACTED_343{index}REDACTED_352')
     errors.extend(_copy_progression_issues(brief, copy))
     errors.extend(_dish_reporting_issues(brief, copy))
     if copy.get('schema_version') != 6:
@@ -1227,18 +1261,18 @@ def lint_copy(brief: dict[str, Any], copy: dict[str, Any]) -> dict[str, Any]:
         errors.extend(_persuasion_quality_issues(brief, copy))
     else:
         if expected_script != copy.get('script'):
-            errors.append('REDACTED_7800')
+            errors.append('REDACTED_353')
         expected_ids = [str(e['event_id']) for e in brief['writing_context']['event_spine'] if str(e['event_id']) not in omitted]
         if [str(b['event_id']) for b in beats] != expected_ids:
-            errors.append('REDACTED_7801')
+            errors.append('REDACTED_354')
         for index, beat in enumerate(beats):
             if ''.join(beat['caption_units']) != beat['text']:
-                errors.append(f'REDACTED_1625{index}REDACTED_7802')
+                errors.append(f'REDACTED_152{index}REDACTED_355')
             event = events.get(str(beat['event_id']))
             resolved = resolved_by_event.get(str(beat['event_id']))
             allowed_trim = isinstance(resolved, dict) and resolved.get('kind') == 'original' and (resolved.get('decision') == 'trim_original') and (resolved.get('final_text') == beat['text'])
             if beat['voice_mode'] == 'original' and event and (beat['text'] != event['statement']) and (not allowed_trim):
-                errors.append(f'REDACTED_1625{index}REDACTED_7803')
+                errors.append(f'REDACTED_152{index}REDACTED_356')
     return {'passed': not errors, 'hard_errors': errors}
 
 def validate_story_inputs(story_path: str | Path, story: dict[str, Any], *, validated_ledger: dict[str, Any] | None=None, validated_material_view: dict[str, Any] | None=None) -> list[str]:
@@ -1249,9 +1283,9 @@ def validate_story_inputs(story_path: str | Path, story: dict[str, Any], *, vali
             from scripts.content_package_gate import current_operation_for_package
             root = _package_root_for_story(story_path)
             if root is None:
-                return ['REDACTED_7804']
+                return ['REDACTED_357']
             if story.get('package_name') != root.name:
-                return ['REDACTED_7805']
+                return ['REDACTED_358']
             ledger = validated_ledger if validated_ledger is not None else require_package_material_source(story_path, story)
             slot = str(story.get('delivery_story', {}).get('slot', ''))
             validate_music_story(story, ledger, current_operation_for_package(root), slot)
@@ -1263,16 +1297,16 @@ def validate_story_inputs(story_path: str | Path, story: dict[str, Any], *, vali
         return errors
     mode = str(story.get('conversion_mode', '')).strip()
     if mode not in SUPPORTED_CONVERSION_MODES:
-        errors.append(f'REDACTED_7806{mode!r}')
+        errors.append(f'REDACTED_359{mode!r}')
     try:
         ledger = validated_ledger if validated_ledger is not None else require_package_material_source(story_path, story)
         package_root = _package_root_for_story(story_path)
         if package_root is not None:
             package_identity = str(story.get('package_name') or story.get('brand', '')).strip()
             if package_identity != package_root.name:
-                errors.append('REDACTED_7807')
+                errors.append('REDACTED_360')
         if 'facts' in story:
-            errors.append('REDACTED_7808')
+            errors.append('REDACTED_361')
         errors.extend(voice_policy_story_issues(story, ledger))
         current_speech_events: list[dict[str, Any]] = []
         if package_root is not None:
@@ -1292,7 +1326,7 @@ def require_copy_stage_ready(stories: list[tuple[str, str | Path, dict[str, Any]
         errors.extend((f'{slot}: {error}' for error in validate_story_inputs(story_path, story, validated_ledger=validated_ledger)))
     if errors:
         detail = '\n'.join((f'- {error}' for error in errors))
-        raise SourceValidationError(f'REDACTED_7809{detail}')
+        raise SourceValidationError(f'REDACTED_362{detail}')
 
 def _story_event_signature(brief: dict[str, Any]) -> str:
     rows = []
@@ -1304,10 +1338,10 @@ def _story_event_signature(brief: dict[str, Any]) -> str:
 
 def _package_copy_items(package_root: Path, proposed: list[tuple[str, dict[str, Any], dict[str, Any]]]) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     merged = {str(slot).strip().upper(): (brief, copy) for slot, brief, copy in proposed}
-    story_root = package_root / 'REDACTED_1297'
-    copy_root = package_root / 'REDACTED_1325'
+    story_root = package_root / 'REDACTED_60'
+    copy_root = package_root / 'REDACTED_363'
     if story_root.is_dir() and copy_root.is_dir():
-        for story_path in story_root.glob('REDACTED_2211'):
+        for story_path in story_root.glob('REDACTED_364'):
             slot = story_path.name[:-len('_story.json')].upper()
             if slot in merged:
                 continue
@@ -1329,34 +1363,34 @@ def lint_copy_set(items: list[tuple[str, dict[str, Any], dict[str, Any]]], *, pa
         normalized_scripts = {_normalize_text(str(copy.get('script', ''))) for _slot, _brief, copy in standard_items}
         story_ids = {str(brief.get('story_id', '')) for _slot, brief, _copy in standard_items}
         if len(normalized_scripts) != len(standard_items):
-            errors.append('REDACTED_4280')
+            errors.append('REDACTED_365')
         if len(story_ids) != len(standard_items):
-            errors.append('REDACTED_7810')
+            errors.append('REDACTED_366')
         event_signatures = [_story_event_signature(brief) for _slot, brief, _copy in standard_items]
         if all(event_signatures) and len(set(event_signatures)) != len(standard_items):
-            errors.append('REDACTED_7811')
+            errors.append('REDACTED_367')
         for index, (left_slot, _left_brief, left_copy) in enumerate(standard_items):
             for right_slot, _right_brief, right_copy in standard_items[index + 1:]:
                 if stories_are_near_duplicates({**_left_brief, **left_copy}, {**_right_brief, **right_copy}):
-                    errors.append(f'REDACTED_7812{left_slot},{right_slot}REDACTED_7813' + BATCH_CONTENT_TASK)
+                    errors.append(f'REDACTED_368{left_slot},{right_slot}REDACTED_369' + BATCH_CONTENT_TASK)
     return {'passed': not errors, 'hard_errors': errors, 'per_slot': per_slot}
 
 def _print_json(value: Any) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2))
 
 def main(argv: list[str] | None=None) -> int:
-    parser = argparse.ArgumentParser(description='REDACTED_7814')
+    parser = argparse.ArgumentParser(description='REDACTED_370')
     subparsers = parser.add_subparsers(dest='command', required=True)
-    validate_parser = subparsers.add_parser('REDACTED_7815', help='REDACTED_7816')
-    validate_parser.add_argument('REDACTED_7817', required=True)
-    profile_parser = subparsers.add_parser('REDACTED_7818', help='REDACTED_7819')
-    profile_parser.add_argument('REDACTED_2680', required=True)
-    profile_parser.add_argument('REDACTED_7820', required=True)
-    lint_parser = subparsers.add_parser('lint', help='REDACTED_7821')
-    lint_parser.add_argument('REDACTED_7817', required=True)
-    lint_parser.add_argument('REDACTED_7822', required=True)
+    validate_parser = subparsers.add_parser('REDACTED_371', help='REDACTED_372')
+    validate_parser.add_argument('REDACTED_373', required=True)
+    profile_parser = subparsers.add_parser('REDACTED_374', help='REDACTED_375')
+    profile_parser.add_argument('REDACTED_376', required=True)
+    profile_parser.add_argument('REDACTED_377', required=True)
+    lint_parser = subparsers.add_parser('lint', help='REDACTED_378')
+    lint_parser.add_argument('REDACTED_373', required=True)
+    lint_parser.add_argument('REDACTED_379', required=True)
     args = parser.parse_args(argv)
-    if args.command == 'REDACTED_7818':
+    if args.command == 'REDACTED_374':
         try:
             result = {'passed': True, 'source': profile_reference_video(args.video, args.public_locator)}
         except (SourceValidationError, ValueError, json.JSONDecodeError) as exc:
@@ -1364,7 +1398,7 @@ def main(argv: list[str] | None=None) -> int:
         _print_json(result)
         return 0 if result['passed'] else 2
     story = load_json(args.story)
-    if args.command == 'REDACTED_7815':
+    if args.command == 'REDACTED_371':
         errors = validate_story_inputs(args.story, story)
         result = {'passed': not errors, 'errors': errors}
         _print_json(result)

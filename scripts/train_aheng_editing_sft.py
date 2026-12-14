@@ -15,25 +15,66 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 FAMILIES = {'goal_directed': set(), 'reference_learning': {'ait_liangliang', 'xiaomu_tebieku', 'xiebrorou', 'dingdingdang_ganfanle', 'ato', 'li_xiaopang', 'xiuming'}, 'voice_method_pool': {'ait_liangliang', 'xiaomu_tebieku', 'xiebrorou', 'dingdingdang_ganfanle'}, 'atmosphere_bgm': {'ato', 'li_xiaopang', 'xiuming'}}
 
+def _reviewed_component_cell(row, task, supervision):
+    provided = task.get('provided_inputs', {})
+    if not (supervision.get('all_native_frames_reviewed') and (supervision.get('machine_visual_review') or supervision.get('human_reviewed')) and (supervision.get('target_event_windows_in_input') is False) and (provided.get('gold_review_range_consumed') is False) and provided.get('current_words_projected_from_actual_source_clock') and isinstance(row.get('gold_provenance'), dict) and row['gold_provenance'].get('review') and ('/use_component' in supervision.get('supervised_trigger_fields', []))):
+        return None
+    try:
+        context = json.loads(task['original_prompt'].splitlines()[-1])
+        start, end = context['decision_range_us']
+        kind = context['component']
+        if not 0 <= start < end or kind not in ('screen_text', 'graphic', 'picture_effect') or task['boolean_decision_component_map']['/use_component'] != kind:
+            return None
+    except (KeyError, ValueError, IndexError, TypeError, AttributeError):
+        return None
+    label = task.get('decision_target', {}).get('use_component')
+    events = supervision.get('event_selection_targets', [])
+    if label is True and any((e.get('component') == kind and e.get('start_us') == start and (e.get('end_us') == end) for e in events)):
+        return 'active'
+    if label is False and (not events) and (not row.get('positive_only_graphic_scope')) and any((w.get('evidence') and kind in w.get('components', []) and (w.get('start_us') == start) and (w.get('end_us') == end) for w in supervision.get('reviewed_empty_windows', []))):
+        return 'empty'
+    return None
+
 def packaging_timing_coverage(rows):
     result = {'given_event_window_tasks': 0, 'autonomous_timing_tasks': 0, 'reviewed_no_effect_tasks': 0, 'unclassified_tasks': 0}
+    groups = {}
     for row in rows:
         task = row.get('stage_training_task', {})
         if row.get('decision_stage') not in {'content_package_packaging', 'content_package_expression_planning', 'content_package_sound_binding'}:
             continue
         supplied = task.get('provided_inputs', {}).get('semantic_anchors')
         supervision = task.get('timing_supervision', {})
+        category = 'unclassified_tasks'
+        empty = False
         if supplied == 'measured_original_event_windows':
-            result['given_event_window_tasks'] += 1
+            category = 'given_event_window_tasks'
+        elif supervision.get('task_scope') == 'REDACTED_1':
+            cell = _reviewed_component_cell(row, task, supervision)
+            if cell:
+                category = 'autonomous_timing_tasks'
+                empty = cell == 'empty'
         elif supervision.get('input_clock_basis') == 'source_speech_shots_actions' and supervision.get('target_event_windows_in_input') is False and supervision.get('supervised_trigger_fields') and supervision.get('source_review'):
-            result['autonomous_timing_tasks'] += 1
-            result['reviewed_no_effect_tasks'] += int(bool(supervision.get('reviewed_empty_windows')))
-        else:
-            result['unclassified_tasks'] += 1
+            if supervision.get('event_selection_targets', task.get('decision_target', {}).get('events')):
+                category = 'autonomous_timing_tasks'
+            elif supervision.get('reviewed_empty_windows') and (not row.get('positive_only_graphic_scope')):
+                category = 'autonomous_timing_tasks'
+                empty = True
+        result[category] += 1
+        result['reviewed_no_effect_tasks'] += int(empty)
+        for work in work_type_keys(row):
+            key = (work, row['decision_stage'], task.get('production_consumer') or 'unknown', 'image' if task.get('original_images') else 'text', row['gold_provenance'].get('component') or 'combined' if isinstance(row.get('gold_provenance'), dict) else 'combined', category)
+            group = groups.setdefault(key, {'draws': 0, 'sources': set(), 'empty': set()})
+            group['draws'] += 1
+            identity = row.get('source_sample_id') or row.get('sample_id')
+            if identity:
+                group['sources'].add(identity)
+                if empty:
+                    group['empty'].add(identity)
+    result['by_scope'] = [dict(work_type=w, stage=stage, consumer=consumer, modality=modality, component=kind, category=category, draws=g['draws'], unique_samples=len(g['sources']), unique_reviewed_empty=len(g['empty'])) for (w, stage, consumer, modality, kind, category), g in sorted(groups.items())]
     return result
 
 def work_type_key(row):
-    kind = row.get('work_type') or {'type': 'REDACTED_7071'}
+    kind = row.get('work_type') or {'type': 'REDACTED_2'}
     return ':'.join(filter(None, (kind['type'], kind.get('presenter_gender'))))
 
 def work_type_keys(row):
@@ -42,23 +83,57 @@ def work_type_keys(row):
 
 def family_split(rows, family, seed=2333, work_type=None, *, allow_image_inputs=False, held_out_packages=None):
     if family == 'goal_directed':
-        rows = [row for row in rows if row.get('editing_family') == family and row.get('status') in {'accepted_rendered_edit', 'published_reference_decision'} and row.get('messages')]
+        rows = [row for row in rows if row.get('editing_family') == family and row.get('status') in {'accepted_rendered_edit', 'published_reference_decision', 'accepted_native_field_correction'} and row.get('messages')]
         for row in rows:
             if row.get('status') == 'published_reference_decision':
                 source = row['reference_source_identity']
                 stat = Path(source['path']).stat()
                 if row.get('source_kind') != 'published_reference' or row.get('package_id') != row.get('reference_id') or stat.st_size != source['bytes'] or (stat.st_mtime_ns != source['modified_ns']):
-                    raise ValueError('REDACTED_10388')
+                    raise ValueError('REDACTED_3')
             task = row.get('stage_training_task', {})
             if not allow_image_inputs and (task.get('original_images') or task.get('supervision_modality') == 'image_conditioned_decision'):
-                raise ValueError('REDACTED_10389')
+                raise ValueError('REDACTED_4')
             if row.get('decision_stage') not in {'content_package_goal_selection', 'content_package_packaging', 'content_package_visual_direction', 'content_package_visual_matching', 'content_package_color_grading', 'show_editorial', 'content_package_expression_planning', 'content_package_sound_binding'} or task.get('decision_stage') != row['decision_stage'] or json.loads(row['messages'][-1]['content']) != task.get('decision_target'):
-                raise ValueError('REDACTED_10390')
+                raise ValueError('REDACTED_5')
+        corrections = [row for row in rows if row['status'] == 'accepted_native_field_correction']
+        for row in corrections:
+            task = row['stage_training_task']
+            proof = task.get('native_correction', {})
+            pairs = proof.get('field_pairs', {})
+            if not pairs or not proof.get('acceptance') or (not proof.get('accepted_draft')) or (not row.get('rendered_output')) or (not proof.get('source_transaction')) or (row['decision_stage'] != 'content_package_packaging') or (set(task.get('supervised_output_fields', [])) != set(pairs)) or any((not scope.startswith('/ordinary_captions/phrase_bindings/') or not scope.endswith(('/center_x', '/center_y')) or change['before'] == change['after'] or (decision_scope_value(task['decision_target'], scope) != change['after']) for scope, change in pairs.items())):
+                raise ValueError('REDACTED_6')
+        corrected_packages = {row['package_id'] for row in corrections}
         migration_rows = [row for row in rows if row['status'] == 'accepted_rendered_edit']
         rows = [row for row in rows if row['status'] == 'published_reference_decision']
+        development = set()
+        source_packages = {}
+        for row in rows:
+            role = row.get('partition_role')
+            if role in ('sealed', 'sealed_test', 'test', 'blind_test'):
+                raise ValueError('REDACTED_7')
+            if role == 'development':
+                development.add(row['package_id'])
+            source = row.get('source_sample_id') or row['sample_id']
+            if source_packages.setdefault(source, row['package_id']) != row['package_id']:
+                raise ValueError('REDACTED_8')
+            task = row['stage_training_task']
+            supervision = task.get('timing_supervision', {})
+            if supervision.get('target_event_windows_in_input') is False:
+                if supervision.get('task_scope') == 'REDACTED_1':
+                    if _reviewed_component_cell(row, task, supervision) is None:
+                        raise ValueError('REDACTED_9')
+                elif not supervision.get('event_selection_targets', task['decision_target'].get('events')):
+                    if row.get('positive_only_graphic_scope') or not supervision.get('source_review') or (not supervision.get('reviewed_empty_windows')):
+                        raise ValueError('REDACTED_10')
+        if development:
+            if any((row.get('partition_role') == 'training' and row['package_id'] in development for row in rows)):
+                raise ValueError('REDACTED_11')
+            if held_out_packages and (not development.issubset(held_out_packages)):
+                raise ValueError('REDACTED_12')
+            held_out_packages = held_out_packages or development
         packages = sorted({row['package_id'] for row in rows})
         if len(packages) < 2:
-            raise ValueError('REDACTED_10391')
+            raise ValueError('REDACTED_13')
         random.Random(seed).shuffle(packages)
         held_out = set(packages[:max(1, round(len(packages) * 0.2))])
 
@@ -74,7 +149,7 @@ def family_split(rows, family, seed=2333, work_type=None, *, allow_image_inputs=
             if members:
                 stage_packages['content_package_expression_planning', 'scripts.aheng_expression_timing.author_native_timing_plan', 'positive_' + kind] = members
         shared_stages = {stage: members for stage, members in stage_packages.items() if len(members) >= 2}
-        for stage, members in sorted(shared_stages.items()):
+        for stage, members in () if held_out_packages else sorted(shared_stages.items()):
             if members & held_out and members - held_out:
                 continue
             covered = {key for key, values in shared_stages.items() if values & held_out and values - held_out} | {stage}
@@ -83,21 +158,22 @@ def family_split(rows, family, seed=2333, work_type=None, *, allow_image_inputs=
             trials.extend((held_out | {new} for new in candidates))
             replacement = next((trial for trial in trials if all((shared_stages[key] & trial and shared_stages[key] - trial for key in covered))), None)
             if replacement is None:
-                raise ValueError(f'REDACTED_10392{stage}REDACTED_10393')
+                raise ValueError(f'REDACTED_14{stage}REDACTED_15')
             held_out = replacement
         if held_out_packages:
             requested = set(held_out_packages)
             if not requested < set(packages):
-                raise ValueError('REDACTED_10394')
+                raise ValueError('REDACTED_16')
             if any((not (members & requested and members - requested) for members in shared_stages.values())):
-                raise ValueError('REDACTED_10395')
+                raise ValueError('REDACTED_17')
             held_out = requested
         if work_type:
             rows = [row for row in rows if work_type in work_type_keys(row)]
             if not rows:
-                raise ValueError(f'REDACTED_10396{work_type}REDACTED_10397')
-        migration_rows = [row for row in migration_rows if row['package_id'] not in set(packages) and (not work_type or work_type in work_type_keys(row))]
-        return ([row for row in rows if row['package_id'] not in held_out], [row for row in rows if row['package_id'] in held_out] + migration_rows)
+                raise ValueError(f'REDACTED_18{work_type}REDACTED_19')
+        migration_rows = [row for row in migration_rows if row['package_id'] not in set(packages) | corrected_packages and (not work_type or work_type in work_type_keys(row))]
+        scoped_train = [row for row in corrections if row['package_id'] not in held_out and (not work_type or work_type in work_type_keys(row))]
+        return ([row for row in rows if row['package_id'] not in held_out] + scoped_train, [row for row in rows if row['package_id'] in held_out] + migration_rows)
     creators = {row['creator_id'] for row in rows} if family == 'reference_learning' else FAMILIES[family]
     rows = [row for row in rows if row['creator_id'] in creators]
     held_out = set()
@@ -107,7 +183,7 @@ def family_split(rows, family, seed=2333, work_type=None, *, allow_image_inputs=
         if len(samples) < 2:
             if family == 'reference_learning':
                 continue
-            raise ValueError(f'{creator}REDACTED_10398')
+            raise ValueError(f'{creator}REDACTED_20')
         held_out.update(samples[:max(1, round(len(samples) * 0.2))])
     return ([row for row in rows if row['sample_id'] not in held_out], [row for row in rows if row['sample_id'] in held_out])
 
@@ -115,8 +191,8 @@ def production_modality_split(path, rows, modality, seed=2333, work_type=None, *
     for row in rows:
         images = row.get('stage_training_task', {}).get('original_images', [])
         if bool(images) != (modality == 'image'):
-            raise ValueError('REDACTED_10399')
-    names = ('REDACTED_7132', 'REDACTED_7133')
+            raise ValueError('REDACTED_21')
+    names = ('REDACTED_22', 'REDACTED_23')
     pool = list(rows)
     selected = {row['sample_id'] for row in rows}
     identities = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()}
@@ -126,7 +202,7 @@ def production_modality_split(path, rows, modality, seed=2333, work_type=None, *
             raw = peer.read_bytes()
             pool.extend((json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line.strip()))
             identities[peer.name] = hashlib.sha256(raw).hexdigest()
-        for name in ('REDACTED_7152', 'REDACTED_7187', 'REDACTED_7206'):
+        for name in ('REDACTED_24', 'REDACTED_25', 'REDACTED_26'):
             source = path.with_name(name)
             if not source.is_file():
                 continue
@@ -135,7 +211,7 @@ def production_modality_split(path, rows, modality, seed=2333, work_type=None, *
             existing = {row['sample_id'] for row in pool}
             for row in references:
                 if row['sample_id'] in existing:
-                    raise ValueError('REDACTED_10400' + row['sample_id'])
+                    raise ValueError('REDACTED_27' + row['sample_id'])
                 existing.add(row['sample_id'])
                 pool.append(row)
                 if bool(row.get('stage_training_task', {}).get('original_images')) == (modality == 'image'):
@@ -147,17 +223,17 @@ def production_modality_split(path, rows, modality, seed=2333, work_type=None, *
 def visual_generation_inputs(processor, messages, original_images):
     actual = [part['image'] for message in messages if isinstance(message.get('content'), list) for part in message['content'] if part.get('type') == 'image']
     if not original_images or actual != [image['path'] for image in original_images]:
-        raise ValueError('REDACTED_10401')
+        raise ValueError('REDACTED_28')
     for image in original_images:
         path = Path(image['path'])
         stat = path.stat()
         if stat.st_size != image['bytes'] or stat.st_mtime_ns != image['modified_ns']:
-            raise ValueError('REDACTED_10402' + str(path))
+            raise ValueError('REDACTED_29' + str(path))
     inputs = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors='pt', enable_thinking=False)
     if 'pixel_values' not in inputs or not inputs['pixel_values'].numel():
-        raise ValueError('REDACTED_10403')
+        raise ValueError('REDACTED_30')
     if 'image_grid_thw' in inputs and inputs['image_grid_thw'].shape[0] != len(original_images):
-        raise ValueError('REDACTED_10404')
+        raise ValueError('REDACTED_31')
     return dict(inputs)
 
 def decision_task_subset(rows, *, decision_stage=None, production_consumer=None):
@@ -166,7 +242,7 @@ def decision_task_subset(rows, *, decision_stage=None, production_consumer=None)
 def decision_scope_value(value, scope):
     parts = scope[1:].split('/') if scope.startswith('/') else [scope]
     for part in parts:
-        part = part.replace('REDACTED_2371', '/').replace('REDACTED_2370', 'REDACTED_2369')
+        part = part.replace('REDACTED_32', '/').replace('REDACTED_33', 'REDACTED_34')
         value = value[int(part)] if isinstance(value, list) else value[part]
     return value
 
@@ -187,17 +263,17 @@ def decision_answer_tokens(tokenizer, text, supervised_fields=None):
 
     def scan(index, path):
         start = index = whitespace(index)
-        if text[index:index + 1] == 'REDACTED_1588':
+        if text[index:index + 1] == 'REDACTED_35':
             index = whitespace(index + 1)
             keys = set()
-            while text[index:index + 1] != 'REDACTED_1591':
+            while text[index:index + 1] != 'REDACTED_36':
                 key_start = index
                 key, index = decoder.raw_decode(text, index)
                 index = whitespace(index)
                 if not isinstance(key, str) or key in keys or text[index:index + 1] != ':':
-                    raise ValueError('REDACTED_10405')
+                    raise ValueError('REDACTED_37')
                 keys.add(key)
-                child = path + '/' + key.replace('REDACTED_2369', 'REDACTED_2370').replace('/', 'REDACTED_2371')
+                child = path + '/' + key.replace('REDACTED_34', 'REDACTED_33').replace('/', 'REDACTED_32')
                 index = scan(whitespace(index + 1), child)
                 if key == 'reason':
                     reasons.append((key_start, index))
@@ -207,8 +283,8 @@ def decision_answer_tokens(tokenizer, text, supervised_fields=None):
                 if text[index:index + 1] != ',':
                     break
                 index = whitespace(index + 1)
-            if text[index:index + 1] != 'REDACTED_1591':
-                raise ValueError('REDACTED_10406')
+            if text[index:index + 1] != 'REDACTED_36':
+                raise ValueError('REDACTED_38')
             index += 1
         elif text[index:index + 1] == '[':
             index, item = (whitespace(index + 1), 0)
@@ -219,7 +295,7 @@ def decision_answer_tokens(tokenizer, text, supervised_fields=None):
                     break
                 index = whitespace(index + 1)
             if text[index:index + 1] != ']':
-                raise ValueError('REDACTED_10407')
+                raise ValueError('REDACTED_39')
             index += 1
         else:
             _, index = decoder.raw_decode(text, index)
@@ -227,19 +303,19 @@ def decision_answer_tokens(tokenizer, text, supervised_fields=None):
         return index
     end = scan(0, '')
     if whitespace(end) != len(text):
-        raise ValueError('REDACTED_10408')
+        raise ValueError('REDACTED_40')
     if supervised_fields and ('' in supervised_fields or not set(supervised_fields) <= spans.keys()):
-        raise ValueError('REDACTED_10409')
+        raise ValueError('REDACTED_41')
     encoded = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
     ids = list(encoded['input_ids'])
     ranges = [spans[key] for key in supervised_fields] if supervised_fields else [(0, len(text))]
 
     def covered(start, end, left, right):
-        syntax = set('REDACTED_10410')
+        syntax = set('REDACTED_42')
         return start < right and end > left and all((c in syntax for c in text[start:min(end, left)] + text[max(start, right):end]))
     labels = [token if end > start and any((covered(start, end, left, right) for left, right in ranges)) and (not any((start < right and end > left for left, right in reasons))) else -100 for token, (start, end) in zip(ids, encoded['offset_mapping'])]
     if not any((label != -100 for label in labels)):
-        raise ValueError('REDACTED_10411')
+        raise ValueError('REDACTED_43')
     if tokenizer.eos_token_id is not None:
         ids.append(tokenizer.eos_token_id)
         labels.append(tokenizer.eos_token_id)
@@ -259,7 +335,7 @@ class SupervisedVisualChatDataset:
         import torch
         messages = row['messages']
         if messages[-1]['role'] != 'assistant':
-            raise ValueError('REDACTED_10412')
+            raise ValueError('REDACTED_44')
         batch = visual_generation_inputs(self.processor, messages[:-1], row['stage_training_task']['original_images'])
         prefix_length = batch['input_ids'].shape[1]
         tokenizer = self.processor.tokenizer
@@ -267,7 +343,7 @@ class SupervisedVisualChatDataset:
         target = torch.tensor([target], dtype=batch['input_ids'].dtype)
         labels = torch.tensor([labels], dtype=batch['input_ids'].dtype)
         if prefix_length + target.shape[1] > self.max_length:
-            raise ValueError(f"{row['sample_id']}REDACTED_10413{self.max_length}REDACTED_10414")
+            raise ValueError(f"{row['sample_id']}REDACTED_45{self.max_length}REDACTED_46")
         batch['input_ids'] = torch.cat((batch['input_ids'], target), dim=1)
         batch['attention_mask'] = torch.cat((batch['attention_mask'], torch.ones_like(target)), dim=1)
         if 'mm_token_type_ids' in batch:
@@ -296,7 +372,7 @@ class SupervisedVisualChatDataset:
 
 def collate_visual_decisions(rows):
     if len(rows) != 1:
-        raise ValueError('REDACTED_10415')
+        raise ValueError('REDACTED_47')
     return rows[0]
 
 def assistant_loss_inputs(inputs):
@@ -369,14 +445,14 @@ def file_backed_checkpoint_storage(directory):
     from unsloth_zoo import gradient_checkpointing as gc
     directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
-    root = Path(tempfile.mkdtemp(prefix='REDACTED_10416', dir=directory))
+    root = Path(tempfile.mkdtemp(prefix='REDACTED_48', dir=directory))
     state = {'directory': str(root), 'files_created': 0, 'allocated_file_bytes': 0, 'storage': 'torch_from_file_shared_cpu', 'cleanup': 'after_process_exit', 'copy_stream': 'initial_compute_stream', 'double_buffer': False}
     original_new, original_grow = (gc._new_host_buffer, gc._grow_host_buffer)
     original_stream = gc._new_extra_stream
     original_double_buffer_disabled = gc._double_buffer_disabled
 
     def allocate(numel, dtype):
-        descriptor, name = tempfile.mkstemp(prefix='REDACTED_10417', suffix='REDACTED_10418', dir=root)
+        descriptor, name = tempfile.mkstemp(prefix='REDACTED_49', suffix='REDACTED_50', dir=root)
         os.close(descriptor)
         buffer = torch.from_file(name, shared=True, size=numel, dtype=dtype, device='cpu')
         state['files_created'] += 1
@@ -416,7 +492,7 @@ def resume_training_identity(checkpoint, report):
         metadata = checkpoint.parent / 'training-report.json'
     previous = json.loads(metadata.read_text(encoding='utf-8-sig'))
     if metadata.parent != checkpoint and Path(previous['adapter_path']).resolve() != checkpoint.parent:
-        raise ValueError('REDACTED_10419')
+        raise ValueError('REDACTED_51')
     state = json.loads((checkpoint / 'trainer_state.json').read_text(encoding='utf-8-sig'))
     fields = ('editing_family', 'data_sha256', 'training_sample_ids', 'held_out_sample_ids', 'selected_work_type', 'selected_decision_stage', 'selected_production_consumer', 'independent_packaging', 'component_packaging', 'image_max_pixels', 'balance_boolean_decisions', 'boolean_class_weights_train_only', 'fixed_held_out_packages', 'decision_loss_normalization')
     changed = [key for key in fields if previous.get(key, False if key in {'independent_packaging', 'component_packaging'} else None) != report.get(key, False if key in {'independent_packaging', 'component_packaging'} else None)]
@@ -434,63 +510,63 @@ def resume_training_identity(checkpoint, report):
     if previous.get('component_packaging') and previous.get('component_sound_binding_contract', 1) != report.get('component_sound_binding_contract', 1):
         changed.append('component_sound_binding_contract')
     if changed:
-        raise ValueError('REDACTED_10420' + ', '.join(changed))
+        raise ValueError('REDACTED_52' + ', '.join(changed))
     if not (checkpoint / 'optimizer.pt').is_file() or not (checkpoint / 'scheduler.pt').is_file():
-        raise ValueError('REDACTED_10421' + str(checkpoint))
+        raise ValueError('REDACTED_53' + str(checkpoint))
     if previous.get('optimizer_steps') != state['global_step']:
-        raise ValueError('REDACTED_10422')
+        raise ValueError('REDACTED_54')
     return {'checkpoint': str(checkpoint), 'optimizer_steps': state['global_step'], 'data_sha256': previous['data_sha256']}
 
 def main():
-    parser = argparse.ArgumentParser(description='REDACTED_10423')
-    parser.add_argument('REDACTED_9035', choices=sorted(FAMILIES), required=True)
-    parser.add_argument('REDACTED_9036', choices=('text', 'image'), default='text')
-    parser.add_argument('REDACTED_10424', action='store_true')
-    parser.add_argument('REDACTED_10425', type=int, help='REDACTED_10426')
-    parser.add_argument('REDACTED_10427', help='REDACTED_10428')
-    parser.add_argument('REDACTED_10429', help='REDACTED_10430')
-    parser.add_argument('REDACTED_10431', action='store_true', help='REDACTED_10432')
-    parser.add_argument('REDACTED_10433', action='store_true', help='REDACTED_10434')
-    parser.add_argument('REDACTED_10435', choices=('REDACTED_10436', 'REDACTED_10437', 'atmosphere', 'show_highlight', 'specified_work'), help='REDACTED_10438')
-    parser.add_argument('REDACTED_5855', type=Path, required=True)
-    parser.add_argument('REDACTED_5866', type=Path)
-    parser.add_argument('REDACTED_820', type=Path, required=True)
-    parser.add_argument('REDACTED_10439', type=int, default=12288)
-    parser.add_argument('REDACTED_10440', choices=('transformers', 'unsloth'), default='transformers', help='REDACTED_10441')
-    parser.add_argument('REDACTED_10442', type=int, default=0, help='REDACTED_10443')
-    parser.add_argument('REDACTED_10444', type=Path, help='REDACTED_10445')
-    parser.add_argument('REDACTED_10446', type=int, default=1)
-    parser.add_argument('REDACTED_9040', type=int, default=2333)
-    parser.add_argument('REDACTED_10447', action='append', default=[])
-    parser.add_argument('REDACTED_9041', action='store_true')
-    parser.add_argument('REDACTED_5860', action='store_true', help='REDACTED_10448')
-    parser.add_argument('REDACTED_10449', type=int, default=100, help='REDACTED_10450')
-    parser.add_argument('REDACTED_10451', type=float, help='REDACTED_10452')
-    parser.add_argument('REDACTED_10453', action='store_true', help='REDACTED_10454')
-    parser.add_argument('REDACTED_10455', type=Path)
-    parser.add_argument('REDACTED_10456', type=Path)
+    parser = argparse.ArgumentParser(description='REDACTED_55')
+    parser.add_argument('REDACTED_56', choices=sorted(FAMILIES), required=True)
+    parser.add_argument('REDACTED_57', choices=('text', 'image'), default='text')
+    parser.add_argument('REDACTED_58', action='store_true')
+    parser.add_argument('REDACTED_59', type=int, help='REDACTED_60')
+    parser.add_argument('REDACTED_61', help='REDACTED_62')
+    parser.add_argument('REDACTED_63', help='REDACTED_64')
+    parser.add_argument('REDACTED_65', action='store_true', help='REDACTED_66')
+    parser.add_argument('REDACTED_67', action='store_true', help='REDACTED_68')
+    parser.add_argument('REDACTED_69', choices=('REDACTED_70', 'REDACTED_71', 'atmosphere', 'show_highlight', 'specified_work'), help='REDACTED_72')
+    parser.add_argument('REDACTED_73', type=Path, required=True)
+    parser.add_argument('REDACTED_74', type=Path)
+    parser.add_argument('REDACTED_75', type=Path, required=True)
+    parser.add_argument('REDACTED_76', type=int, default=12288)
+    parser.add_argument('REDACTED_77', choices=('transformers', 'unsloth'), default='transformers', help='REDACTED_78')
+    parser.add_argument('REDACTED_79', type=int, default=0, help='REDACTED_80')
+    parser.add_argument('REDACTED_81', type=Path, help='REDACTED_82')
+    parser.add_argument('REDACTED_83', type=int, default=1)
+    parser.add_argument('REDACTED_84', type=int, default=2333)
+    parser.add_argument('REDACTED_85', action='append', default=[])
+    parser.add_argument('REDACTED_86', action='store_true')
+    parser.add_argument('REDACTED_87', action='store_true', help='REDACTED_88')
+    parser.add_argument('REDACTED_89', type=int, default=100, help='REDACTED_90')
+    parser.add_argument('REDACTED_91', type=float, help='REDACTED_92')
+    parser.add_argument('REDACTED_93', action='store_true', help='REDACTED_94')
+    parser.add_argument('REDACTED_95', type=Path)
+    parser.add_argument('REDACTED_96', type=Path)
     args = parser.parse_args()
     if args.initial_loss_scale is not None and (not math.isfinite(args.initial_loss_scale) or args.initial_loss_scale <= 0):
-        parser.error('REDACTED_10457')
+        parser.error('REDACTED_97')
     if args.modality == 'image' and args.backend != 'transformers':
-        parser.error('REDACTED_10458')
+        parser.error('REDACTED_98')
     if args.backend == 'unsloth' and args.expand_sdpa_kv:
-        parser.error('REDACTED_10459')
+        parser.error('REDACTED_99')
     if args.mlp_tile_rows < 0 or (args.mlp_tile_rows and args.backend != 'unsloth'):
-        parser.error('REDACTED_10460')
+        parser.error('REDACTED_100')
     if args.checkpoint_storage_directory and args.backend != 'unsloth':
-        parser.error('REDACTED_10461')
+        parser.error('REDACTED_101')
     if args.data is None:
-        name = 'REDACTED_7044' if args.modality == 'image' and args.family == 'reference_learning' else 'REDACTED_7133' if args.modality == 'image' else 'REDACTED_7132' if args.family == 'goal_directed' else 'REDACTED_7036'
-        args.data = ROOT / 'REDACTED_10462' / name
+        name = 'REDACTED_102' if args.modality == 'image' and args.family == 'reference_learning' else 'REDACTED_23' if args.modality == 'image' else 'REDACTED_22' if args.family == 'goal_directed' else 'REDACTED_103'
+        args.data = ROOT / 'REDACTED_104' / name
     raw = args.data.read_bytes()
     rows = [json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line.strip()]
     if args.work_type and args.family != 'goal_directed':
-        parser.error('REDACTED_10463')
+        parser.error('REDACTED_105')
     if args.component_packaging and args.independent_packaging:
-        parser.error('REDACTED_10464')
+        parser.error('REDACTED_106')
     if (args.decision_stage or args.production_consumer or args.independent_packaging or args.component_packaging) and args.family != 'goal_directed':
-        parser.error('REDACTED_10465')
+        parser.error('REDACTED_107')
     if args.family == 'goal_directed':
         train_rows, eval_rows, split_sources = production_modality_split(args.data, rows, args.modality, args.seed, args.work_type, held_out_packages=args.held_out_package)
     else:
@@ -503,13 +579,13 @@ def main():
     train_rows = decision_task_subset(train_rows, decision_stage=args.decision_stage, production_consumer=args.production_consumer)
     eval_rows = decision_task_subset(eval_rows, decision_stage=args.decision_stage, production_consumer=args.production_consumer)
     if not train_rows and (not eval_rows):
-        raise ValueError('REDACTED_10466')
+        raise ValueError('REDACTED_108')
     if args.independent_packaging:
         from scripts.build_aheng_editing_training import independent_packaging_training_rows
         train_rows = independent_packaging_training_rows(train_rows)
         eval_rows = independent_packaging_training_rows(eval_rows)
     if (not train_rows or not eval_rows) and (not args.prepare_only):
-        raise ValueError('REDACTED_10467')
+        raise ValueError('REDACTED_109')
     if args.backend == 'unsloth':
         from unsloth import FastLanguageModel, tile_mlp
     import torch
@@ -529,13 +605,13 @@ def main():
     class_weights = {}
     if args.balance_boolean_decisions:
         if processor is None or args.backend != 'transformers':
-            raise ValueError('REDACTED_10468')
+            raise ValueError('REDACTED_110')
         for row in train_rows:
             task = row['stage_training_task']
             for scope in task['supervised_output_fields']:
                 value = decision_scope_value(task['decision_target'], scope)
                 if not isinstance(value, bool):
-                    raise ValueError('REDACTED_10469')
+                    raise ValueError('REDACTED_111')
                 component = task['boolean_decision_components'][int(scope.rsplit('/', 1)[1])]
                 counts = class_weights.setdefault(component, {'true': 0, 'false': 0})
                 counts['true' if value else 'false'] += 1
@@ -550,16 +626,16 @@ def main():
                 fields = row.get('stage_training_task', {}).get('supervised_output_fields')
                 ids, labels = decision_answer_tokens(tokenizer, row['messages'][-1]['content'].strip(), fields)
                 if example['input_ids'][-len(ids):].tolist() != ids:
-                    raise ValueError('REDACTED_10470')
+                    raise ValueError('REDACTED_112')
                 example['labels'][-len(ids):] = torch.tensor(labels, dtype=example['labels'].dtype)
-    report = {'decision_loss_normalization': 'unweighted_supervised_token_count' if args.balance_boolean_decisions else 'ordinary_causal_loss', 'balance_boolean_decisions': args.balance_boolean_decisions, 'boolean_class_weights_train_only': class_weights, 'editing_family': args.family, 'stage': 'training_input_preparation' if args.prepare_only else 'semantic_editing_decision_candidate', 'modality': args.modality, 'image_max_pixels': args.image_max_pixels, 'partition_source_sha256': split_sources, 'image_inputs': train_data.examples + eval_data.examples if processor is not None else [], 'selected_work_type': args.work_type, 'fixed_held_out_packages': sorted(args.held_out_package), 'selected_decision_stage': args.decision_stage, 'selected_production_consumer': args.production_consumer, 'independent_packaging': args.independent_packaging, 'component_packaging': args.component_packaging, 'component_sound_binding_contract': (2 if any((row.get('decision_stage') == 'content_package_sound_binding' for row in [*train_rows, *eval_rows])) else 1) if args.component_packaging else None, 'work_type_counts': {split: {kind: sum((kind in work_type_keys(row) for row in subset)) for kind in sorted({key for row in subset for key in work_type_keys(row)})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'work_type_count_unit': 'whole_tasks_containing_type_not_disjoint_samples', 'base_model': str(args.base_model.resolve()), 'data_sha256': hashlib.sha256(raw).hexdigest(), 'answer_end_supervision': True, 'backend': args.backend, 'max_length': args.max_length, 'mlp_tile_rows': args.mlp_tile_rows, 'source_data': str(args.data.resolve()), 'training_sample_ids': sorted({row['sample_id'] for row in train_rows}), 'held_out_sample_ids': sorted({row['sample_id'] for row in eval_rows}), 'split_unit': 'whole_material_package' if args.family == 'goal_directed' else 'complete_reference_work', 'packaging_timing_coverage': {split: packaging_timing_coverage(subset) for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'learning_scope': 'reference_edit_observation_requires_new_footage_transfer_evaluation' if args.family == 'reference_learning' else 'REDACTED_10471', 'train_events': len(train_data), 'held_out_events': len(eval_data), 'training_demonstration_sources': {'published_reference': sum((row.get('status') == 'published_reference_decision' for row in train_rows)), 'accepted_local_render': sum((row.get('status') == 'accepted_rendered_edit' for row in train_rows))}, 'held_out_local_migration_tasks': sum((row.get('status') == 'accepted_rendered_edit' for row in eval_rows)), 'original_sample_ids': {split: sorted({row.get('input_projection', {}).get('parent_sample_id', row['sample_id']) for row in subset}) for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'production_consumer_counts': {split: {consumer: sum((row.get('stage_training_task', {}).get('production_consumer') == consumer for row in subset)) for consumer in sorted({row.get('stage_training_task', {}).get('production_consumer', '') for row in subset})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'decision_stage_counts': {split: {stage: sum((row.get('decision_stage', 'reference_event') == stage for row in subset)) for stage in sorted({row.get('decision_stage', 'reference_event') for row in subset})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'partial_output_supervision': {split: [{'sample_id': row['sample_id'], 'decision_stage': row['decision_stage'], 'supervised_output_fields': row['stage_training_task']['supervised_output_fields']} for row in subset if row.get('stage_training_task', {}).get('supervised_output_fields')] for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'max_actual_tokens': max((row['tokens'] if processor is not None else len(row['input_ids']) for row in [*train_data.examples, *eval_data.examples])), 'truncated_examples': 0, 'writer_or_voice_adapters_used': False, 'visual_audio_perception_weights_trained': False, 'production_inference_replaced': False, 'loss_projection': 'full_masked_labels_backend_fused_ce' if args.backend == 'unsloth' else 'supervised_token_logits_with_full_context_and_unchanged_supervision', 'sdpa_kv_mode': 'backend_managed' if args.backend == 'unsloth' else 'expanded_kv' if args.expand_sdpa_kv else 'native_gqa', 'save_steps': args.save_steps, 'initial_loss_scale': args.initial_loss_scale, 'activation_memory_mode': 'unsloth_gradient_checkpointing_and_decoder_nonleaf_saved_tensors_cpu' if args.backend == 'unsloth' and args.offload_activations else 'unsloth_gradient_checkpointing' if args.backend == 'unsloth' else 'nonleaf_saved_tensors_cpu' if args.offload_activations else 'gpu', 'checkpoint_host_memory_mode': ('file_backed_unpinned' if args.checkpoint_storage_directory else 'pageable' if os.environ.get('UNSLOTH_DISABLE_PINNED_MEMORY') == '1' else 'backend_default') if args.backend == 'unsloth' else 'REDACTED_1430', 'checkpoint_storage_directory': str(args.checkpoint_storage_directory.resolve()) if args.checkpoint_storage_directory else None, 'ce_loss_target_gb': os.environ.get('UNSLOTH_CE_LOSS_TARGET_GB') if args.backend == 'unsloth' else None, 'limitations': ['image_conditioned_decision_with_frozen_vision_encoder' if processor is not None else 'text_conditioned_semantic_decisions_only', 'audio_waveform_perception_not_trained', 'source_observation_gaps_and_unbound_assets_remain', 'requires_generation_and_rendered_output_evaluation_before_activation']}
+    report = {'decision_loss_normalization': 'unweighted_supervised_token_count' if args.balance_boolean_decisions else 'ordinary_causal_loss', 'balance_boolean_decisions': args.balance_boolean_decisions, 'boolean_class_weights_train_only': class_weights, 'editing_family': args.family, 'stage': 'training_input_preparation' if args.prepare_only else 'semantic_editing_decision_candidate', 'modality': args.modality, 'image_max_pixels': args.image_max_pixels, 'partition_source_sha256': split_sources, 'image_inputs': train_data.examples + eval_data.examples if processor is not None else [], 'selected_work_type': args.work_type, 'fixed_held_out_packages': sorted(set(args.held_out_package) | {r['package_id'] for r in eval_rows if r.get('partition_role') == 'development'}), 'selected_decision_stage': args.decision_stage, 'selected_production_consumer': args.production_consumer, 'independent_packaging': args.independent_packaging, 'component_packaging': args.component_packaging, 'component_sound_binding_contract': (2 if any((row.get('decision_stage') == 'content_package_sound_binding' for row in [*train_rows, *eval_rows])) else 1) if args.component_packaging else None, 'work_type_counts': {split: {kind: sum((kind in work_type_keys(row) for row in subset)) for kind in sorted({key for row in subset for key in work_type_keys(row)})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'work_type_count_unit': 'whole_tasks_containing_type_not_disjoint_samples', 'base_model': str(args.base_model.resolve()), 'data_sha256': hashlib.sha256(raw).hexdigest(), 'answer_end_supervision': True, 'backend': args.backend, 'max_length': args.max_length, 'mlp_tile_rows': args.mlp_tile_rows, 'source_data': str(args.data.resolve()), 'training_sample_ids': sorted({row['sample_id'] for row in train_rows}), 'held_out_sample_ids': sorted({row['sample_id'] for row in eval_rows}), 'split_unit': 'whole_material_package' if args.family == 'goal_directed' else 'complete_reference_work', 'packaging_timing_coverage': {split: packaging_timing_coverage(subset) for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'learning_scope': 'reference_edit_observation_requires_new_footage_transfer_evaluation' if args.family == 'reference_learning' else 'REDACTED_113', 'train_events': len(train_data), 'held_out_events': len(eval_data), 'training_demonstration_sources': {'published_reference': sum((row.get('status') == 'published_reference_decision' for row in train_rows)), 'accepted_native_field_correction': sum((row.get('status') == 'accepted_native_field_correction' for row in train_rows)), 'accepted_local_render': sum((row.get('status') == 'accepted_rendered_edit' for row in train_rows))}, 'held_out_local_migration_tasks': sum((row.get('status') == 'accepted_rendered_edit' for row in eval_rows)), 'original_sample_ids': {split: sorted({row.get('input_projection', {}).get('parent_sample_id', row['sample_id']) for row in subset}) for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'production_consumer_counts': {split: {consumer: sum((row.get('stage_training_task', {}).get('production_consumer') == consumer for row in subset)) for consumer in sorted({row.get('stage_training_task', {}).get('production_consumer', '') for row in subset})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'decision_stage_counts': {split: {stage: sum((row.get('decision_stage', 'reference_event') == stage for row in subset)) for stage in sorted({row.get('decision_stage', 'reference_event') for row in subset})} for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'partial_output_supervision': {split: [{'sample_id': row['sample_id'], 'decision_stage': row['decision_stage'], 'supervised_output_fields': row['stage_training_task']['supervised_output_fields']} for row in subset if row.get('stage_training_task', {}).get('supervised_output_fields')] for split, subset in (('train', train_rows), ('held_out', eval_rows))}, 'max_actual_tokens': max((row['tokens'] if processor is not None else len(row['input_ids']) for row in [*train_data.examples, *eval_data.examples])), 'truncated_examples': 0, 'writer_or_voice_adapters_used': False, 'visual_audio_perception_weights_trained': False, 'production_inference_replaced': False, 'loss_projection': 'full_masked_labels_backend_fused_ce' if args.backend == 'unsloth' else 'supervised_token_logits_with_full_context_and_unchanged_supervision', 'sdpa_kv_mode': 'backend_managed' if args.backend == 'unsloth' else 'expanded_kv' if args.expand_sdpa_kv else 'native_gqa', 'save_steps': args.save_steps, 'initial_loss_scale': args.initial_loss_scale, 'activation_memory_mode': 'unsloth_gradient_checkpointing_and_decoder_nonleaf_saved_tensors_cpu' if args.backend == 'unsloth' and args.offload_activations else 'unsloth_gradient_checkpointing' if args.backend == 'unsloth' else 'nonleaf_saved_tensors_cpu' if args.offload_activations else 'gpu', 'checkpoint_host_memory_mode': ('file_backed_unpinned' if args.checkpoint_storage_directory else 'pageable' if os.environ.get('UNSLOTH_DISABLE_PINNED_MEMORY') == '1' else 'backend_default') if args.backend == 'unsloth' else 'REDACTED_114', 'checkpoint_storage_directory': str(args.checkpoint_storage_directory.resolve()) if args.checkpoint_storage_directory else None, 'ce_loss_target_gb': os.environ.get('UNSLOTH_CE_LOSS_TARGET_GB') if args.backend == 'unsloth' else None, 'limitations': ['image_conditioned_decision_with_frozen_vision_encoder' if processor is not None else 'text_conditioned_semantic_decisions_only', 'audio_waveform_perception_not_trained', 'source_observation_gaps_and_unbound_assets_remain', 'requires_generation_and_rendered_output_evaluation_before_activation']}
     if args.initial_adapter:
         if args.backend != 'transformers' or args.resume_from_checkpoint:
-            raise ValueError('REDACTED_10472')
+            raise ValueError('REDACTED_115')
         previous = json.loads((args.initial_adapter / 'training-report.json').read_text(encoding='utf-8'))
         for key in ('base_model', 'data_sha256', 'training_sample_ids', 'held_out_sample_ids', 'modality', 'selected_production_consumer'):
             if previous.get(key) != report.get(key):
-                raise ValueError('REDACTED_10473' + key)
+                raise ValueError('REDACTED_116' + key)
         weights_path = args.initial_adapter / 'adapter_model.safetensors'
         report['initialized_from_adapter'] = {'path': str(args.initial_adapter.resolve()), 'sha256': hashlib.sha256(weights_path.read_bytes()).hexdigest(), 'optimizer_state_reused': False, 'previous_loss_normalization': previous.get('decision_loss_normalization', 'weighted_sum_per_task')}
     if args.resume_from_checkpoint:
@@ -568,9 +644,9 @@ def main():
     if args.prepare_only:
         return
     if not torch.cuda.is_available():
-        raise RuntimeError('REDACTED_10474')
+        raise RuntimeError('REDACTED_117')
     if args.output.exists() and any(args.output.iterdir()) and (args.resume_from_checkpoint is None):
-        raise ValueError('REDACTED_10475')
+        raise ValueError('REDACTED_118')
     with file_backed_checkpoint_storage(args.checkpoint_storage_directory) as checkpoint_storage:
         report['checkpoint_file_storage'] = checkpoint_storage
         if checkpoint_storage is not None:
@@ -586,7 +662,7 @@ def main():
                 coverage = tile_mlp(model, rows=args.mlp_tile_rows)
                 report['mlp_tiling_coverage'] = {'tiled': coverage.tiled, 'skipped': coverage.skipped}
                 if not coverage.tiled:
-                    raise ValueError('REDACTED_10476')
+                    raise ValueError('REDACTED_119')
         else:
             configure_training_sdpa(args.expand_sdpa_kv)
             model_class = AutoModelForImageTextToText if processor is not None else AutoModelForCausalLM
@@ -596,7 +672,7 @@ def main():
                 from peft import PeftModel
                 model = PeftModel.from_pretrained(model, args.initial_adapter, local_files_only=True, is_trainable=True)
             else:
-                model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, bias='none', task_type='CAUSAL_LM', target_modules='REDACTED_10477' if processor is not None else ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj']))
+                model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, bias='none', task_type='CAUSAL_LM', target_modules='REDACTED_120' if processor is not None else ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj']))
         model.config.use_cache = False
         arguments = TrainingArguments(output_dir=str(args.output), num_train_epochs=args.epochs, learning_rate=0.0001, per_device_train_batch_size=1, per_device_eval_batch_size=1, gradient_accumulation_steps=4, gradient_checkpointing=True, fp16=True, optim='adamw_torch', logging_steps=10, logging_first_step=True, save_steps=args.save_steps, save_total_limit=2, report_to=[], dataloader_num_workers=0, seed=args.seed, prediction_loss_only=True, remove_unused_columns=False)
 
@@ -637,7 +713,7 @@ def main():
                 return control
 
             def on_save(self, args, state, control, **kwargs):
-                checkpoint = Path(args.output_dir) / f'REDACTED_10478{state.global_step}'
+                checkpoint = Path(args.output_dir) / f'REDACTED_121{state.global_step}'
                 metadata = checkpoint_training_report(report, state.global_step)
                 (checkpoint / 'training-report.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
                 print(json.dumps({'saved_editing_candidate': str(checkpoint), 'trainer_global_step': state.global_step, 'optimizer_updates_this_run': report['optimizer_updates_this_run'], 'training_completed': False}), flush=True)
@@ -645,11 +721,11 @@ def main():
         trainer = AssistantOnlyLossTrainer(model=model, args=arguments, train_dataset=train_data, eval_dataset=eval_data, callbacks=[EditingCheckpointCallback()], data_collator=collate_visual_decisions if processor is not None else lambda values: collate(values, tokenizer.pad_token_id))
         if args.initial_loss_scale is not None:
             if trainer.accelerator.scaler is None:
-                raise ValueError('REDACTED_10479')
+                raise ValueError('REDACTED_122')
             trainer.accelerator.scaler = torch.amp.GradScaler('cuda', init_scale=args.initial_loss_scale)
         trained = trainer.train(resume_from_checkpoint=str(args.resume_from_checkpoint) if args.resume_from_checkpoint else None)
         if not report['optimizer_updates_this_run']['applied']:
-            raise ValueError('REDACTED_10480')
+            raise ValueError('REDACTED_123')
         report['train_metrics'] = trained.metrics
         report['held_out_metrics'] = trainer.evaluate()
         report['optimizer_steps'] = trainer.state.global_step

@@ -80,11 +80,11 @@ def _merge_unspoken_caption_units(units: list[str]) -> tuple[list[str], list[lis
             pending_indexes.append(index)
     if pending_prefix:
         if not merged:
-            raise StageContractError('REDACTED_1303')
+            raise StageContractError('REDACTED_1')
         merged[-1] += pending_prefix
         groups[-1].extend(pending_indexes)
     if ''.join(merged) != ''.join((str(value) for value in units)):
-        raise StageContractError('REDACTED_1304')
+        raise StageContractError('REDACTED_2')
     return (merged, groups)
 
 def _normalize_tts_caption_boundaries(document: dict[str, Any]) -> None:
@@ -97,7 +97,7 @@ def _normalize_tts_caption_boundaries(document: dict[str, Any]) -> None:
         beat_units = [str(value) for value in beat.get('caption_units', [])]
         node_units = [str(value) for value in node.get('caption_units', [])]
         if beat_units != node_units:
-            raise StageContractError(f'{event_id}REDACTED_1305')
+            raise StageContractError(f'{event_id}REDACTED_3')
         merged, groups = _merge_unspoken_caption_units(beat_units)
         for owner in (beat, node):
             owner['caption_units'] = list(merged)
@@ -111,7 +111,7 @@ def _tts_semantic_anchors_from_character_map(text: str, units: list[str], durati
         unit_values = [character for _raw_index, character in _alignment_characters(unit)]
         match = next((index for index in range(cursor, len(authored_values) - len(unit_values) + 1) if authored_values[index:index + len(unit_values)] == unit_values), -1)
         if match < 0 or not unit_values:
-            raise StageContractError('REDACTED_1306')
+            raise StageContractError('REDACTED_4')
         start = authored_characters[match][0]
         end = authored_characters[match + len(unit_values) - 1][0] + 1
         cursor = match + len(unit_values)
@@ -119,36 +119,36 @@ def _tts_semantic_anchors_from_character_map(text: str, units: list[str], durati
         mapped_indexes = {int(row['transcript_character_start']) for row in mapped}
         last_character = authored_characters[match + len(unit_values) - 1][0]
         if start not in mapped_indexes and (not (audio_edges and (not ranges))) or (last_character not in mapped_indexes and (not (audio_edges and cursor == len(authored_values)))):
-            raise StageContractError(f'REDACTED_1307{unit}')
+            raise StageContractError(f'REDACTED_5{unit}')
         ranges.append((min((int(row['source_start_us']) for row in mapped), default=0), max((int(row['source_end_us']) for row in mapped), default=duration_us)))
     located_ranges = [value for value in ranges if value is not None]
     boundaries = [0]
     for left, right in zip(located_ranges, located_ranges[1:]):
         boundary = (left[1] + right[0]) // 2
         if boundary <= boundaries[-1] or boundary >= duration_us:
-            raise StageContractError('REDACTED_1308')
+            raise StageContractError('REDACTED_6')
         boundaries.append(boundary)
     boundaries.append(duration_us)
     if any((right <= left for left, right in zip(boundaries, boundaries[1:]))):
-        raise StageContractError('REDACTED_1309')
+        raise StageContractError('REDACTED_7')
     return [{'text': unit, 'audio_start_us': boundaries[index], 'audio_end_us': boundaries[index + 1], 'spoken_start_us': located_ranges[index][0], 'spoken_end_us': located_ranges[index][1], 'timing_source': 'local_faster_whisper_vad_word_position_with_character_interpolation' if vad_filter else 'local_faster_whisper_word_position_with_character_interpolation'} for index, unit in enumerate(units)]
 
 def _merge_tts_internal_boundaries(text, units, duration_us, character_map, *, vad_filter):
     authored = _alignment_characters(text)
     if [c for _, c in authored] != [c for unit in units for _, c in _alignment_characters(unit)]:
-        raise StageContractError('REDACTED_1310')
+        raise StageContractError('REDACTED_8')
     positions = {int(row['transcript_character_start']): row for row in character_map}
     ordered = [positions[raw] for raw, _ in authored if raw in positions]
     previous = None
     for row in ordered:
         interval = (int(row['source_start_us']), int(row['source_end_us']))
         if not 0 <= interval[0] < interval[1] <= duration_us:
-            raise StageContractError('REDACTED_1311')
+            raise StageContractError('REDACTED_9')
         if previous and interval != previous and (interval[0] < previous[1]):
-            raise StageContractError('REDACTED_1312')
+            raise StageContractError('REDACTED_10')
         previous = interval
     if not authored or not units or duration_us <= 0:
-        raise StageContractError('REDACTED_1313')
+        raise StageContractError('REDACTED_11')
     groups, cursor = ([[0]], len(_alignment_characters(units[0])))
     for index in range(1, len(units)):
         left = positions.get(authored[cursor - 1][0])
@@ -171,7 +171,7 @@ def _merge_tts_internal_boundaries(text, units, duration_us, character_map, *, v
         anchors[-1]['end_boundary_source'] = 'audio_extent_not_word_position'
     return anchors
 
-def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[str], duration_us: int) -> list[dict[str, Any]]:
+def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[str], duration_us: int, *, locate_spoken_units: bool=False) -> list[dict[str, Any]]:
     audio_path = Path(audio_path)
     evidence_path = audio_path.with_suffix('.alignment-evidence.json')
     identity = {'version': 1, 'audio': _file_state(audio_path), 'text': text, 'duration_us': duration_us, 'model': 'local_faster_whisper_medium'}
@@ -181,7 +181,7 @@ def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[
 
     def remember(key: str, value: dict[str, Any]) -> None:
         if _file_state(audio_path) != identity['audio']:
-            raise OSError('REDACTED_1314')
+            raise OSError('REDACTED_12')
         evidence['attempts'][key] = value
         write_json_batch({evidence_path: evidence}, allowed_root=audio_path.parent)
 
@@ -204,8 +204,8 @@ def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[
         key, anchors = max(candidates, key=lambda item: len(item[1]))
         if len(anchors) < len(units) or any(('boundary_source' in name for a in anchors for name in a)):
             recovery = {'method': 'merge_internal_caption_boundaries_v1', 'map_key': key, 'original_caption_units': units, 'anchors': anchors}
-            if evidence.get('REDACTED_1315') != recovery:
-                evidence['REDACTED_1315'] = recovery
+            if evidence.get('REDACTED_13') != recovery:
+                evidence['REDACTED_13'] = recovery
                 remember(key, attempts[key])
         return anchors
     ready = solve_saved()
@@ -214,37 +214,41 @@ def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[
     authored = [character for _, character in _alignment_characters(text)]
     supplied = [character for unit in units for _, character in _alignment_characters(unit)]
     if not authored or authored != supplied or duration_us <= 0:
-        raise StageContractError('REDACTED_1316')
-    if len(units) > 1 and _looks_like_two_voice_dialogue(text) and ('local_forced_turn_clock' not in evidence['attempts']):
+        raise StageContractError('REDACTED_14')
+    dialogue = _looks_like_two_voice_dialogue(text)
+    clock_key = 'local_forced_turn_clock' if dialogue else 'local_forced_voice_clock'
+    if len(units) > 1 and (dialogue or locate_spoken_units) and (clock_key not in evidence['attempts']):
         from scripts.aheng_smart_edit import _local_audio_word_timing, _full_character_audio_map, release_local_timing_model
-        event = {'source_event_id': 'REDACTED_1317', 'source_id': audio_path.name, 'text': text, 'source_range': {'source_start_us': 0, 'source_end_us': duration_us}}
-        if len(_dialogue_turn_lines(text)) > 1:
+        event = {'source_event_id': 'REDACTED_15', 'source_id': audio_path.name, 'text': text, 'source_range': {'source_start_us': 0, 'source_end_us': duration_us}}
+        sources = [audio_path]
+        blocks = [{'text': text, **event['source_range']}]
+        if dialogue and len(_dialogue_turn_lines(text)) > 1:
             import numpy as np
             turns = _dialogue_turn_lines(text)
             sources = []
             for turn in turns:
                 matches = []
-                for prepared in (audio_path.parent / 'REDACTED_1318').glob('REDACTED_1319'):
+                for prepared in (audio_path.parent / 'REDACTED_16').glob('REDACTED_17'):
                     binding = read_json(prepared).get('binding', {})
                     if binding.get('text') == turn:
                         output = Path(str(binding.get('output', '')))
-                        clip = output.with_name(output.stem.removesuffix('_trained') + 'REDACTED_560')
+                        clip = output.with_name(output.stem.removesuffix('_trained') + 'REDACTED_18')
                         if clip.is_file() and clip.parent.resolve() == audio_path.parent.resolve():
                             matches.append(clip.resolve())
                 matches = list(dict.fromkeys(matches))
                 if len(matches) != 1:
-                    raise StageContractError('REDACTED_1320')
+                    raise StageContractError('REDACTED_19')
                 sources.append(matches[0])
 
             def decode(path):
-                return np.frombuffer(subprocess.check_output(['ffmpeg', 'REDACTED_998', 'error', 'REDACTED_1015', str(path), 'REDACTED_1068', 'f32le', 'REDACTED_1072', '1', 'REDACTED_1064', '16000', '-']), dtype='REDACTED_1321')
+                return np.frombuffer(subprocess.check_output(['ffmpeg', 'REDACTED_20', 'error', 'REDACTED_21', str(path), 'REDACTED_22', 'f32le', 'REDACTED_23', '1', 'REDACTED_24', '16000', '-']), dtype='REDACTED_25')
             waveforms = [decode(path) for path in sources]
             merged, actual = (np.concatenate(waveforms), decode(audio_path))
             count = min(len(merged), len(actual))
             energy = float(np.dot(merged[:count], merged[:count]) * np.dot(actual[:count], actual[:count]))
             similarity = float(np.dot(merged[:count], actual[:count]) / energy ** 0.5) if energy else 0.0
             if abs(len(merged) - len(actual)) > 160 or similarity < 0.9:
-                raise StageContractError('REDACTED_1322')
+                raise StageContractError('REDACTED_26')
             blocks, cursor = ([], 0)
             for index, (turn, waveform) in enumerate(zip(turns, waveforms, strict=True)):
                 end = duration_us if index == len(turns) - 1 else cursor + round(len(waveform) / 16000 * 1000000)
@@ -255,17 +259,17 @@ def _align_existing_tts_semantic_units(audio_path: Path, text: str, units: list[
         words = []
         try:
             for source, block in zip(sources, blocks, strict=True):
-                source_event = {'source_event_id': 'REDACTED_1323' + source.stem, 'source_id': source.name, 'text': block['text'], 'source_range': {'source_start_us': 0, 'source_end_us': block['source_end_us'] - block['source_start_us']}}
+                source_event = {'source_event_id': 'REDACTED_27' + source.stem, 'source_id': source.name, 'text': block['text'], 'source_range': {'source_start_us': 0, 'source_end_us': block['source_end_us'] - block['source_start_us']}}
                 located = _local_audio_word_timing(audio_path.parent, source_event)
                 for word in located:
                     words.append({**word, 'source_start_us': word['source_start_us'] + block['source_start_us'], 'source_end_us': word['source_end_us'] + block['source_start_us']})
         finally:
             release_local_timing_model('medium')
-        remember('local_forced_turn_clock', {'words': words})
-    attempt = evidence['attempts'].get('local_forced_turn_clock', {})
+        remember(clock_key, {'words': words})
+    attempt = evidence['attempts'].get(clock_key, {})
     if attempt.get('words') and 'character_map' not in attempt:
-        mapping = _full_character_audio_map('REDACTED_1317', text, attempt['words'], tts_phonetic_equivalence=True)
-        remember('local_forced_turn_clock', {**attempt, 'character_map': mapping})
+        mapping = _full_character_audio_map('REDACTED_15', text, attempt['words'], tts_phonetic_equivalence=True)
+        remember(clock_key, {**attempt, 'character_map': mapping})
     ready = solve_saved()
     if ready is not None:
         return ready
@@ -276,7 +280,7 @@ except ImportError:
     import aheng_copy_authoring as authoring
 PHASE = 'copy'
 CURRENT_COPY_SCHEMA_VERSION = 6
-TTS_DIRECTORY = Path('QA') / 'REDACTED_1324'
+TTS_DIRECTORY = Path('QA') / 'REDACTED_28'
 COPY_REVISION_CONTRACT_VERSION = 4
 
 def _file_state(path: Path) -> dict[str, Any]:
@@ -284,10 +288,10 @@ def _file_state(path: Path) -> dict[str, Any]:
     return {'path': str(path.resolve()), 'bytes': state.st_size, 'modified_ns': state.st_mtime_ns}
 
 def _story_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {slot: package_root / 'REDACTED_1297' / f'{slot}_story.json' for slot in slots}
+    return {slot: package_root / 'REDACTED_29' / f'{slot}_story.json' for slot in slots}
 
 def _copy_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {slot: package_root / 'REDACTED_1325' / f'{slot}_copy.json' for slot in slots}
+    return {slot: package_root / 'REDACTED_30' / f'{slot}_copy.json' for slot in slots}
 
 def _previous_tts_voice_name(package_root: Path, slots: list[str], registered_names: set[str]) -> str | None:
     names: set[str] = set()
@@ -311,22 +315,22 @@ def build_copy_context(package_root: Path, package_name: str, slots: list[str]) 
     _load_ready_stories(package_root, slots)
     context = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots)
     context.pop('artifacts')
-    prepared = package_root / 'REDACTED_1301' / 'copy-draft.json'
+    prepared = package_root / 'REDACTED_31' / 'copy-draft.json'
     context['inputs'] = {slot: str(path) for slot, path in _story_paths(package_root, slots).items()}
     context['outputs'] = {slot: str(path) for slot, path in _copy_paths(package_root, slots).items()}
     context['prepared_copy_bundle'] = {'path': str(prepared), 'exists': prepared.is_file()}
-    context['operation'] = {'entry': 'commit', 'method': 'REDACTED_1326'}
+    context['operation'] = {'entry': 'commit', 'method': 'REDACTED_32'}
     return context
 
 def _bind_draft_sources(document: dict[str, Any]) -> dict[str, Any]:
     if document.get('schema_version') == 6:
         prepared = copy_module.deepcopy(document)
-        forbidden = {'REDACTED_1327', 'corpus_usage', 'REDACTED_1328', 'quality_review'}
+        forbidden = {'REDACTED_33', 'corpus_usage', 'REDACTED_34', 'quality_review'}
         if forbidden.intersection(prepared):
-            raise StageContractError('REDACTED_1329')
+            raise StageContractError('REDACTED_35')
         for beat in prepared.get('beats', []):
             if {'language_source', 'language_reference'}.intersection(beat):
-                raise StageContractError('REDACTED_1330')
+                raise StageContractError('REDACTED_36')
         _normalize_tts_caption_boundaries(prepared)
         return prepared
     prepared = copy_module.deepcopy(document)
@@ -334,10 +338,10 @@ def _bind_draft_sources(document: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(beat, dict) or beat.get('voice_mode') != 'tts':
             continue
         if 'language_reference' in beat:
-            raise StageContractError('REDACTED_1331')
+            raise StageContractError('REDACTED_37')
         source = beat.pop('language_source', None)
         if not isinstance(source, dict) or 'adapted_line' in source:
-            raise StageContractError('REDACTED_1332')
+            raise StageContractError('REDACTED_38')
         beat['language_reference'] = bind_adapted_line(source, str(beat.get('text', '')))
     return prepared
 
@@ -345,63 +349,63 @@ def _provisional_copy(document: dict[str, Any]) -> dict[str, Any]:
     if document.get('schema_version') == 6:
         prepared = _bind_draft_sources(document)
         if any(('audio_path' in b or 'audio_duration_us' in b for b in prepared.get('beats', []))):
-            raise StageContractError('REDACTED_1333')
+            raise StageContractError('REDACTED_39')
         return prepared
     provisional = _bind_draft_sources(document)
     for beat in provisional.get('beats', []):
         if isinstance(beat, dict) and beat.get('voice_mode') == 'tts':
             if 'audio_path' in beat or 'audio_duration_us' in beat:
-                raise StageContractError('REDACTED_1334')
-            beat['audio_path'] = 'REDACTED_1335'
+                raise StageContractError('REDACTED_40')
+            beat['audio_path'] = 'REDACTED_41'
             beat['audio_duration_us'] = 1
     return provisional
 
 def _canonical_voice_nodes(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
     sequence = document.get('resolved_voice_sequence')
     if not isinstance(sequence, list) or not sequence:
-        raise StageContractError('REDACTED_1336')
+        raise StageContractError('REDACTED_42')
     by_event: dict[str, dict[str, Any]] = {}
     for index, node in enumerate(sequence, start=1):
         if not isinstance(node, dict) or int(node.get('sequence_index', -1)) != index:
-            raise StageContractError('REDACTED_1337')
+            raise StageContractError('REDACTED_43')
         event_id = str(node.get('event_id', '')).strip()
         if not event_id or event_id in by_event:
-            raise StageContractError('REDACTED_1338')
+            raise StageContractError('REDACTED_44')
         by_event[event_id] = node
     beats = document.get('beats', [])
     if [str(beat.get('event_id', '')) for beat in beats] != list(by_event):
-        raise StageContractError('REDACTED_1339')
+        raise StageContractError('REDACTED_45')
     if ''.join((str(node.get('final_text', '')) for node in sequence)) != str(document.get('script', '')):
-        raise StageContractError('REDACTED_1340')
+        raise StageContractError('REDACTED_46')
     for beat in beats:
         node = by_event[str(beat['event_id'])]
         if str(beat.get('text', '')) != str(node.get('final_text', '')):
-            raise StageContractError(f"{beat['event_id']}REDACTED_1341")
+            raise StageContractError(f"{beat['event_id']}REDACTED_47")
         expected_mode = str(node.get('voice_mode') or ('original' if node.get('kind') == 'original' else 'tts'))
         if beat.get('voice_mode') != expected_mode:
-            raise StageContractError(f"{beat['event_id']}REDACTED_1342")
+            raise StageContractError(f"{beat['event_id']}REDACTED_48")
     return by_event
 
 def _copy_revision_baseline_path(package_root: Path, operation_id: str, recovery_key: str='') -> Path:
-    if not re.fullmatch('REDACTED_1343', operation_id):
-        raise StageContractError('REDACTED_1344')
-    if recovery_key and (not re.fullmatch('REDACTED_1345', recovery_key)):
-        raise StageContractError('REDACTED_1346')
+    if not re.fullmatch('REDACTED_49', operation_id):
+        raise StageContractError('REDACTED_50')
+    if recovery_key and (not re.fullmatch('REDACTED_51', recovery_key)):
+        raise StageContractError('REDACTED_52')
     suffix = f'-{recovery_key}' if recovery_key else ''
-    return package_root / 'REDACTED_1301' / 'REDACTED_1347' / f'{operation_id}{suffix}REDACTED_454'
+    return package_root / 'REDACTED_31' / 'REDACTED_53' / f'{operation_id}{suffix}REDACTED_54'
 
 def prepare_copy_revision(package_root: Path, package_name: str, slots: list[str], operation_id: str, instruction: str, *, creative_user_quotes: list[str] | None=None, creative_reference_quotes: list[str] | None=None, creative_reference_selection: dict[str, Any] | None=None, creative_facts_quotes: list[str] | None=None, audio_only: bool=False, regenerate_tts: list[str] | None=None, recovery_key: str='') -> dict[str, Any]:
     slots = normalize_slots(slots)
     stories = _load_ready_stories(package_root, slots)
     copies = {}
-    draft_path = package_root / 'REDACTED_1301' / 'copy-draft.json'
+    draft_path = package_root / 'REDACTED_31' / 'copy-draft.json'
     draft_baseline = not all((path.is_file() for path in _copy_paths(package_root, slots).values()))
     draft_copies = load_stage_bundle(draft_path, phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, allow_slot_superset=True) if draft_baseline else {}
     for slot, path in _copy_paths(package_root, slots).items():
         if draft_baseline:
             document = draft_copies.get(slot)
             if not isinstance(document, dict):
-                raise StageContractError(f'{slot}REDACTED_1348')
+                raise StageContractError(f'{slot}REDACTED_55')
             copies[slot] = document
             continue
         document = read_json(path)
@@ -409,31 +413,31 @@ def prepare_copy_revision(package_root: Path, package_name: str, slots: list[str
         validation_view.pop('workflow_rejection', None)
         assert_current_stage(package_root, 'copy', slot, upstream_documents={('copy', slot): validation_view})
         copies[slot] = document
-    text_only = draft_baseline or all((document.get('REDACTED_1349', {}).get('script_delivery') for document in copies.values()))
+    text_only = draft_baseline or all((document.get('REDACTED_56', {}).get('script_delivery') for document in copies.values()))
     _validate_copy_content(package_root, slots, stories, copies, draft=text_only, enforce_current_schema=True)
     if not text_only:
         _validate_materialized_sound_outputs(package_root, slots, copies)
     for slot, document in copies.items():
         if document.get('schema_version') != CURRENT_COPY_SCHEMA_VERSION:
-            raise StageContractError(f'{slot}REDACTED_1350')
+            raise StageContractError(f'{slot}REDACTED_57')
         if document.get('packaging_owner') != 'execution':
-            raise StageContractError(f'{slot}REDACTED_1351')
+            raise StageContractError(f'{slot}REDACTED_58')
         if document.get('overlays'):
-            raise StageContractError(f'{slot}REDACTED_1352')
+            raise StageContractError(f'{slot}REDACTED_59')
         nodes = list(_canonical_voice_nodes(document).values())
         if not any((node.get('voice_mode') == 'tts' for node in nodes)):
-            raise StageContractError(f'{slot}REDACTED_1353')
+            raise StageContractError(f'{slot}REDACTED_60')
     regeneration = _audio_regeneration_targets(copies, regenerate_tts or [], package_root=package_root, draft_baseline=draft_baseline)
     if regeneration and (not audio_only):
-        raise StageContractError('REDACTED_1354')
+        raise StageContractError('REDACTED_61')
     baseline_path = _copy_revision_baseline_path(package_root, operation_id, recovery_key)
     baseline = {'schema_version': 1, 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'package': {'root': str(package_root), 'name': package_name}, 'slots': slots, 'instruction': str(instruction).strip(), 'creative_user_quotes': list(creative_user_quotes or []), 'creative_reference_quotes': list(creative_reference_quotes or []), 'creative_reference_selection': copy_module.deepcopy(creative_reference_selection or {}), 'creative_facts_quotes': list(creative_facts_quotes or []), 'story_identities': {slot: _file_state(_story_paths(package_root, slots)[slot]) for slot in slots}, 'copy_identities': {slot: _file_state(draft_path if draft_baseline else _copy_paths(package_root, slots)[slot]) for slot in slots}, 'copies': copy_module.deepcopy(copies), 'draft_baseline': draft_baseline}
     if recovery_key and baseline_path.is_file():
         if read_json(baseline_path) != baseline:
-            raise StageContractError('REDACTED_1355')
+            raise StageContractError('REDACTED_62')
     else:
         write_json_batch({baseline_path: baseline}, allowed_root=package_root)
-    return {'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'baseline': _file_state(baseline_path), 'mode': 'audio_only' if audio_only else 'text_revision', 'regenerate_tts': regeneration, **({'REDACTED_1356': recovery_key} if recovery_key else {})}
+    return {'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'baseline': _file_state(baseline_path), 'mode': 'audio_only' if audio_only else 'text_revision', 'regenerate_tts': regeneration, **({'REDACTED_63': recovery_key} if recovery_key else {})}
 
 def _audio_regeneration_targets(copies: dict[str, dict], targets: list[str], *, package_root: Path | None=None, draft_baseline: bool=False) -> list[dict]:
     normalized = []
@@ -442,21 +446,21 @@ def _audio_regeneration_targets(copies: dict[str, dict], targets: list[str], *, 
         slot, separator, number = str(target).partition(':')
         slot = slot.upper()
         if not separator or not number.isdecimal() or slot not in copies:
-            raise StageContractError('REDACTED_1357')
+            raise StageContractError('REDACTED_64')
         index = int(number)
         beats = copies[slot].get('beats', [])
         if index >= len(beats) or beats[index].get('voice_mode') != 'tts':
-            raise StageContractError(f'{target}REDACTED_1358')
+            raise StageContractError(f'{target}REDACTED_65')
         beat = beats[index]
         if draft_baseline:
             if package_root is None:
-                raise StageContractError(f'{target}REDACTED_1359')
+                raise StageContractError(f'{target}REDACTED_66')
             if receipt is None:
                 receipt_path = package_root / TTS_DIRECTORY / 'podcast_tts_generation.json'
                 receipt = read_json(receipt_path) if receipt_path.is_file() else {}
             matches = [r for r in receipt.get('nodes', []) if isinstance(r, dict) and r.get('slot') == slot and (r.get('node') == index)]
             if len(matches) != 1:
-                raise StageContractError(f'{target}REDACTED_1360')
+                raise StageContractError(f'{target}REDACTED_67')
             saved = matches[0]
             try:
                 from scripts.aheng_phase_common import TTS_VOICE_PROFILES
@@ -465,13 +469,13 @@ def _audio_regeneration_targets(copies: dict[str, dict], targets: list[str], *, 
             profile = TTS_VOICE_PROFILES.get(saved.get('speaker'), {})
             voice = receipt.get('voice', {})
             path = (package_root / str(saved.get('path', ''))).resolve()
-            if saved.get('backend') != 'REDACTED_1361' or profile.get('backend') != 'REDACTED_1361' or voice.get('backend') != 'REDACTED_1361' or (voice.get('display_name') != saved.get('speaker')) or (voice.get('speaker') != profile.get('speaker')) or (voice.get('resource_id') != profile.get('resource_id')) or (beat.get('tts_backend') not in (None, '', 'REDACTED_1361')) or (saved.get('authored_text') != beat['text']) or (not path.is_relative_to((package_root / TTS_DIRECTORY / slot).resolve())) or (not path.is_file()):
-                raise StageContractError(f'{target}REDACTED_1362')
+            if saved.get('backend') != 'REDACTED_68' or profile.get('backend') != 'REDACTED_68' or voice.get('backend') != 'REDACTED_68' or (voice.get('display_name') != saved.get('speaker')) or (voice.get('speaker') != profile.get('speaker')) or (voice.get('resource_id') != profile.get('resource_id')) or (beat.get('tts_backend') not in (None, '', 'REDACTED_68')) or (saved.get('authored_text') != beat['text']) or (not path.is_relative_to((package_root / TTS_DIRECTORY / slot).resolve())) or (not path.is_file()):
+                raise StageContractError(f'{target}REDACTED_69')
             stat = path.stat()
             if saved.get('bytes') != stat.st_size or saved.get('modified_ns') != stat.st_mtime_ns:
-                raise StageContractError(f'{target}REDACTED_1363')
-        elif beat.get('tts_backend') != 'REDACTED_1361':
-            raise StageContractError(f'{target}REDACTED_1364')
+                raise StageContractError(f'{target}REDACTED_70')
+        elif beat.get('tts_backend') != 'REDACTED_68':
+            raise StageContractError(f'{target}REDACTED_71')
         row = {'slot': slot, 'node': index, 'text': str(beats[index]['text'])}
         if row not in normalized:
             normalized.append(row)
@@ -481,10 +485,10 @@ def configure_audio_copy_revision(revision: dict, targets: list[str]) -> dict:
     identity = revision.get('baseline', {})
     path = Path(str(identity.get('path', '')))
     if not path.is_file() or _file_state(path) != identity:
-        raise StageContractError('REDACTED_1365')
+        raise StageContractError('REDACTED_72')
     baseline = read_json(path)
     if baseline.get('operation_id') != revision.get('operation_id'):
-        raise StageContractError('REDACTED_1366')
+        raise StageContractError('REDACTED_73')
     if not targets and revision.get('mode') == 'audio_only':
         targets = [f"{row['slot']}:{row['node']}" for row in revision.get('regenerate_tts', [])]
     return {**copy_module.deepcopy(revision), 'mode': 'audio_only', 'regenerate_tts': _audio_regeneration_targets(baseline['copies'], targets, package_root=Path(baseline['package']['root']) if baseline.get('draft_baseline') else None, draft_baseline=bool(baseline.get('draft_baseline')))}
@@ -494,7 +498,7 @@ def _copy_revision_duration_budget(story: dict[str, Any], document: dict[str, An
     return creative_authoring.writing_duration_budget(creative_authoring._creative_duration_contract(str(story.get('conversion_mode', '')), {'text': instruction, 'duration_requirement': requirement}))
 
 def _copy_revision_narration_limit(instruction: str) -> int | None:
-    matches = re.findall('REDACTED_1367', str(instruction))
+    matches = re.findall('REDACTED_74', str(instruction))
     return min(map(int, matches)) if matches else None
 
 def _tts_revision_runs(nodes: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
@@ -530,29 +534,29 @@ def _exact_tts_replacements(runs: list[str], before: str, after: str, slot: str)
                     right += 1
                     continue
                 if left <= lower:
-                    raise authoring.AuthoringError(f'{slot}REDACTED_1368')
+                    raise authoring.AuthoringError(f'{slot}REDACTED_75')
             edits.append({'before': run[left:right], 'after': run[left:offset] + after + run[offset + len(before):right]})
     return edits
 
 def _exact_price_revision_response(instruction: str, slots: list[str], copies: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
     text = str(instruction).strip()
-    if not re.search('REDACTED_1369', text):
+    if not re.search('REDACTED_76', text):
         return None
-    target_match = re.search('REDACTED_1370', text)
+    target_match = re.search('REDACTED_77', text)
     if not target_match:
-        target_match = re.search('REDACTED_1371', text)
+        target_match = re.search('REDACTED_78', text)
     if not target_match:
         return None
     target = target_match.group(1)
     result: dict[str, list[dict[str, str]]] = {}
     for slot in slots:
         runs = _tts_revision_text_runs(copies[slot])
-        candidates = list(dict.fromkeys(re.findall('REDACTED_1372', ''.join(runs))))
+        candidates = list(dict.fromkeys(re.findall('REDACTED_79', ''.join(runs))))
         if len(candidates) != 1:
-            raise authoring.AuthoringError(f'{slot}REDACTED_1373')
+            raise authoring.AuthoringError(f'{slot}REDACTED_80')
         current = candidates[0]
         if current == target:
-            raise authoring.AuthoringError(f'{slot}REDACTED_1374{target}')
+            raise authoring.AuthoringError(f'{slot}REDACTED_81{target}')
         result[slot] = _exact_tts_replacements(runs, current, target, slot)
     return {'slots': result}
 
@@ -572,7 +576,7 @@ def _copy_revision_review_requirements(package_root: Path, slots: list[str], ope
         rejection = read_json(path).get('workflow_rejection', {})
         reason = str(rejection.get('reason', '')).strip()
         source = str(rejection.get('source', '')).strip()
-        if rejection.get('operation_id') == operation.get('operation_id') and reason and (not (source == 'REDACTED_1375' and reason == selected_requirement)) and (reason not in review_requirements):
+        if rejection.get('operation_id') == operation.get('operation_id') and reason and (not (source == 'REDACTED_82' and reason == selected_requirement)) and (reason not in review_requirements):
             review_requirements.append(reason)
     return review_requirements
 
@@ -618,10 +622,10 @@ def _copy_revision_boundary(package_root: Path, operation: dict[str, Any], slots
         if current:
             paragraphs.append(''.join(current))
         editable[slot] = paragraphs
-        if 'REDACTED_1376' in budgets[slot]:
-            narration_budgets[slot] = max(0, budgets[slot]['REDACTED_1376'] - retained_characters)
+        if 'REDACTED_83' in budgets[slot]:
+            narration_budgets[slot] = max(0, budgets[slot]['REDACTED_83'] - retained_characters)
     selected_requirement = creative_requirement_from_quotes(str(operation.get('user_text', '')), operation.get('creative_user_quotes', []), fallback_to_operation=False)
-    controlled_recovery = operation.get('revision_context', {}).get('copy_rework', {}).get('REDACTED_1356')
+    controlled_recovery = operation.get('revision_context', {}).get('copy_rework', {}).get('REDACTED_63')
     if controlled_recovery:
         selected_requirement = str(operation.get('user_text', '')).strip()
         limit = _copy_revision_narration_limit(selected_requirement)
@@ -660,11 +664,11 @@ def _apply_literal_copy_edits(document: dict[str, Any], edits: Any, *, sources: 
     nodes = list(_canonical_voice_nodes(document).values())
     runs = _tts_revision_runs(nodes)
     if not isinstance(edits, list):
-        raise authoring.AuthoringError('REDACTED_1377')
+        raise authoring.AuthoringError('REDACTED_84')
     spans: dict[str, list[tuple[int, int, str]]] = {}
     for edit in edits:
         if not isinstance(edit, dict) or set(edit) != {'before', 'after'} or (not isinstance(edit['before'], str)) or (not edit['before']) or (not isinstance(edit['after'], str)):
-            raise authoring.AuthoringError('REDACTED_1378')
+            raise authoring.AuthoringError('REDACTED_85')
         before, after = (edit['before'], edit['after'])
         hits = []
         for run in runs:
@@ -674,7 +678,7 @@ def _apply_literal_copy_edits(document: dict[str, Any], edits: Any, *, sources: 
                 hits.append((run, offset, offset + len(before)))
                 offset = text.find(before, offset + 1)
         if len(hits) != 1:
-            raise authoring.AuthoringError('REDACTED_1379')
+            raise authoring.AuthoringError('REDACTED_86')
         run, left, right = hits[0]
         touched = []
         cursor = 0
@@ -693,7 +697,7 @@ def _apply_literal_copy_edits(document: dict[str, Any], edits: Any, *, sources: 
                 identity = str(node['event_id'])
                 a, b = (max(0, left - cursor), min(end, right) - cursor)
                 if any((a < y and x < b for x, y, _ in spans.get(identity, []))):
-                    raise authoring.AuthoringError('REDACTED_1380')
+                    raise authoring.AuthoringError('REDACTED_87')
                 spans.setdefault(identity, []).append((a, b, after if cursor <= left else ''))
             cursor = end
     result = {}
@@ -708,13 +712,13 @@ def _apply_literal_copy_edits(document: dict[str, Any], edits: Any, *, sources: 
 
 def _compile_copy_revision(package_root: Path, slots: list[str], stories: dict[str, dict[str, Any]], baseline: dict[str, Any], response: dict[str, Any], operation: dict[str, Any], revision: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     if not isinstance(response, dict) or set(response) != {'slots'}:
-        raise authoring.AuthoringError('REDACTED_1381')
+        raise authoring.AuthoringError('REDACTED_88')
     returned_slots = response.get('slots')
     if not isinstance(returned_slots, dict) or set(returned_slots) != set(slots):
-        raise authoring.AuthoringError('REDACTED_1382')
+        raise authoring.AuthoringError('REDACTED_89')
     source_copies = baseline.get('copies')
     if not isinstance(source_copies, dict) or not set(slots) <= set(source_copies):
-        raise StageContractError('REDACTED_1383')
+        raise StageContractError('REDACTED_90')
     prepared = {slot: copy_module.deepcopy(source_copies[slot]) for slot in slots}
     budgets = {slot: _copy_revision_duration_budget(stories[slot], prepared[slot], str(operation.get('user_text', ''))) for slot in slots}
     for slot in slots:
@@ -723,14 +727,14 @@ def _compile_copy_revision(package_root: Path, slots: list[str], stories: dict[s
         caption_context = caption_context_for_package(package_root)
         caption_names = sorted(set(caption_context['names'] + document.get('caption_layout', {}).get('names', [])))
         changed_caption_events = set()
-        previous = document.get('REDACTED_1384', {})
+        previous = document.get('REDACTED_91', {})
         sources = copy_module.deepcopy(previous.get('tts_event_sources', {}))
         edited_texts = _apply_literal_copy_edits(document, slot_result, sources=sources)
         retired_prefixes = _retired_original_prefixes(document)
         revised_narration = ''.join(edited_texts.values())
         repeated_prefixes = [prefix for prefix in retired_prefixes if prefix in revised_narration]
         if repeated_prefixes:
-            raise authoring.AuthoringError(f'{slot}REDACTED_1385' + 'REDACTED_191'.join(repeated_prefixes))
+            raise authoring.AuthoringError(f'{slot}REDACTED_92' + 'REDACTED_93'.join(repeated_prefixes))
         try:
             from scripts.aheng_direction import _normalize_caption_units
         except ImportError:
@@ -767,7 +771,7 @@ def _compile_copy_revision(package_root: Path, slots: list[str], stories: dict[s
                 beat.pop('audio_duration_us', None)
             retained.append(node)
         if not retained:
-            raise authoring.AuthoringError(f'{slot}REDACTED_1386')
+            raise authoring.AuthoringError(f'{slot}REDACTED_94')
         for index, node in enumerate(retained, 1):
             node['sequence_index'] = index
         old_indices = {str(beat['event_id']): index for index, beat in enumerate(document['beats'])}
@@ -777,12 +781,12 @@ def _compile_copy_revision(package_root: Path, slots: list[str], stories: dict[s
         document['beats'] = [beats[str(node['event_id'])] for node in retained]
         document['script'] = ''.join((str(node['final_text']) for node in retained))
         document['reference_input'] = authoring.primary_reference(stories[slot], load_zigou_corpus)
-        document['REDACTED_1384'] = {'omitted_tts_event_ids': sorted(omitted), 'tts_event_sources': {key: value for key, value in sources.items() if key in new_indices}, 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': str(operation.get('operation_id', '')), 'instruction': str(operation.get('user_text', '')), 'baseline': copy_module.deepcopy(revision['baseline']), 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
-        if operation.get('revision_context', {}).get('copy_rework', {}).get('REDACTED_1356'):
+        document['REDACTED_91'] = {'omitted_tts_event_ids': sorted(omitted), 'tts_event_sources': {key: value for key, value in sources.items() if key in new_indices}, 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': str(operation.get('operation_id', '')), 'instruction': str(operation.get('user_text', '')), 'baseline': copy_module.deepcopy(revision['baseline']), 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
+        if operation.get('revision_context', {}).get('copy_rework', {}).get('REDACTED_63'):
             limit = _copy_revision_narration_limit(str(operation.get('user_text', '')))
             narration_characters = sum((creative_authoring._spoken_character_count(str(node.get('final_text', ''))) for node in retained if node.get('voice_mode') == 'tts'))
             if limit is not None and narration_characters > limit:
-                raise authoring.AuthoringError(f'{slot}REDACTED_1387{narration_characters}REDACTED_1388{limit}')
+                raise authoring.AuthoringError(f'{slot}REDACTED_95{narration_characters}REDACTED_96{limit}')
         issues = caption_layout_issues(document, names=caption_names, event_ids=changed_caption_events)
         if issues:
             raise StageContractError('; '.join(issues))
@@ -793,7 +797,7 @@ def _compile_copy_revision(package_root: Path, slots: list[str], stories: dict[s
 
 def _retained_copy_after_direction_restore(package_root: Path, slots: list[str], *, operation: dict[str, Any] | None=None) -> dict[str, Any] | None:
     operation = operation if operation is not None else current_operation_for_package(package_root)
-    recovery = operation.get('REDACTED_1389', {})
+    recovery = operation.get('REDACTED_97', {})
     if recovery.get('kind') != 'retained_copy_direction':
         return None
     if slots and set(slots).isdisjoint(recovery.get('scope_slots', [])):
@@ -802,17 +806,17 @@ def _retained_copy_after_direction_restore(package_root: Path, slots: list[str],
     revision = operation.get('revision_context', {}).get('copy_rework', {})
     original_production = operation.get('kind') == 'full_production' and (not revision)
     if operation.get('kind') != 'copy' and (not original_production) or not operation_id or recovery.get('restored_operation_id') != operation_id or (not original_production and revision.get('operation_id') != operation_id) or (not slots) or (not set(slots) <= set(operation.get('scope_slots', []))) or (not set(slots) <= set(recovery.get('scope_slots', []))):
-        raise StageContractError('REDACTED_1390')
+        raise StageContractError('REDACTED_98')
     copies = {}
     paths = _copy_paths(package_root, slots)
     for slot, path in paths.items():
         if _file_state(path) != recovery.get('retained_copies', {}).get(slot):
-            raise StageContractError(f'{slot}REDACTED_1391')
+            raise StageContractError(f'{slot}REDACTED_99')
         document = assert_current_stage(package_root, 'copy', slot)
-        receipt = document.get('REDACTED_1384', {})
-        parents = [row.get('projection', {}) for row in document['REDACTED_1349']['inputs'] if row.get('consumes') == 'direction']
+        receipt = document.get('REDACTED_91', {})
+        parents = [row.get('projection', {}) for row in document['REDACTED_56']['inputs'] if row.get('consumes') == 'direction']
         if not original_production and (receipt.get('operation_id') != operation_id or receipt.get('baseline') != revision.get('baseline') or receipt.get('mode') != revision.get('mode')) or len(parents) != 1 or parents[0].get('direction_task_id') != recovery.get('direction_task_id'):
-            raise StageContractError(f'{slot}REDACTED_1392')
+            raise StageContractError(f'{slot}REDACTED_100')
         copies[slot] = document
     _validate_materialized_sound_outputs(package_root, slots, copies)
     return {'ok': True, 'phase': PHASE, 'slots': slots, 'operation': 'retained_copy_reused', 'reused': True, 'outputs': [str(paths[slot]) for slot in slots], 'model_call_count': 0, 'materialization_count': 0}
@@ -824,7 +828,7 @@ def visual_gap_copy_revisions(package_root: Path, slots: list[str], operation: d
         if not path.is_file():
             continue
         rejection = read_json(path).get('workflow_rejection', {})
-        if rejection.get('operation_id') == operation.get('operation_id') and str(rejection.get('source', '')).startswith('REDACTED_1393') and rejection.get('copy_revision_instruction'):
+        if rejection.get('operation_id') == operation.get('operation_id') and str(rejection.get('source', '')).startswith('REDACTED_101') and rejection.get('copy_revision_instruction'):
             result[slot] = rejection
     return result
 
@@ -835,7 +839,7 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
     recovery = visual_gap_copy_revisions(package_root, requested_slots, operation)
     if recovery and (not isinstance(revision, dict)):
         if len(requested_slots) != 1 or set(recovery) != set(requested_slots):
-            raise StageContractError('REDACTED_1394')
+            raise StageContractError('REDACTED_102')
         import hashlib
         slot = requested_slots[0]
         feedback = recovery[slot]
@@ -844,22 +848,22 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
         revision = prepare_copy_revision(package_root, package_name, [slot], str(operation['operation_id']), instruction, recovery_key=key, creative_reference_selection=operation.get('creative_reference_selection'), creative_facts_quotes=operation.get('creative_facts_quotes'))
         operation = {**operation, 'kind': 'copy', 'scope_slots': [slot], 'user_text': instruction, 'creative_user_quotes': [], 'creative_reference_quotes': [], 'revision_context': {'copy_rework': revision}}
     if operation.get('kind') != 'copy' or not isinstance(revision, dict):
-        raise StageContractError('REDACTED_1395')
+        raise StageContractError('REDACTED_103')
     operation_id = str(operation.get('operation_id', ''))
     if revision.get('operation_id') != operation_id:
-        raise StageContractError('REDACTED_1396')
+        raise StageContractError('REDACTED_104')
     baseline_identity = revision.get('baseline')
     if not isinstance(baseline_identity, dict):
-        raise StageContractError('REDACTED_1397')
+        raise StageContractError('REDACTED_105')
     baseline_path = Path(str(baseline_identity.get('path', ''))).resolve()
-    if baseline_path != _copy_revision_baseline_path(package_root, operation_id, revision.get('REDACTED_1356', '')).resolve():
-        raise StageContractError('REDACTED_1398')
+    if baseline_path != _copy_revision_baseline_path(package_root, operation_id, revision.get('REDACTED_63', '')).resolve():
+        raise StageContractError('REDACTED_106')
     if _file_state(baseline_path) != baseline_identity:
-        raise StageContractError('REDACTED_1399')
+        raise StageContractError('REDACTED_107')
     baseline = read_json(baseline_path)
     baseline_slots = normalize_slots(baseline.get('slots', []))
     if baseline.get('contract_version') != COPY_REVISION_CONTRACT_VERSION or baseline.get('operation_id') != operation_id or baseline.get('package') != {'root': str(package_root), 'name': package_name} or (normalize_slots(operation.get('scope_slots', [])) != baseline_slots) or (not set(requested_slots) <= set(baseline_slots)) or (baseline.get('instruction') != str(operation.get('user_text', '')).strip()) or (baseline.get('creative_user_quotes', []) != operation.get('creative_user_quotes', [])) or (baseline.get('creative_reference_quotes', []) != operation.get('creative_reference_quotes', [])) or (baseline.get('creative_reference_selection', {}) != operation.get('creative_reference_selection', {})) or (baseline.get('creative_facts_quotes', []) != operation.get('creative_facts_quotes', [])):
-        raise StageContractError('REDACTED_1400')
+        raise StageContractError('REDACTED_108')
     slots = baseline_slots
     stories = _load_ready_stories(package_root, slots)
     retained = _retained_copy_after_direction_restore(package_root, slots, operation=operation)
@@ -869,7 +873,7 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
     changed_story_slots = [slot for slot in slots if _file_state(story_paths[slot]) != baseline.get('story_identities', {}).get(slot)]
     if changed_story_slots:
         source_voice_overrides = operation.get('source_voice_overrides', {})
-        draft_path = package_root / 'REDACTED_1301' / 'copy-draft.json'
+        draft_path = package_root / 'REDACTED_31' / 'copy-draft.json'
         direction_task_ids = {str(stories[slot].get('direction_task_id', '')) for slot in slots}
         draft = read_json(draft_path) if draft_path.is_file() else {}
         registered_voice_recompile = isinstance(source_voice_overrides, dict) and any((isinstance(value, dict) and value.get('mode') == 'replace_unintelligible_original_with_tts' and str(value.get('user_quote', '')).strip() and str(value.get('source', '')).strip() and value.get('source_event_ids') for value in source_voice_overrides.values())) and (draft.get('operation_id') == operation_id) and (len(direction_task_ids) == 1) and (next(iter(direction_task_ids), '') == str(draft.get('direction_task_id', '')))
@@ -878,10 +882,10 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
             _validate_copy_content(package_root, slots, stories, prepared, draft=True)
             return {'ok': True, 'phase': PHASE, 'slots': slots, 'prepared_copy_bundle': str(draft_path), 'model_call_count': 0, 'operation': 'registered_source_voice_override_direction_draft', 'changed_story_slots': changed_story_slots}
     if any((_file_state(story_paths[slot]) != baseline.get('story_identities', {}).get(slot) for slot in slots)):
-        raise StageContractError('REDACTED_1401')
+        raise StageContractError('REDACTED_109')
     source_copies = baseline.get('copies', {})
     if not isinstance(source_copies, dict):
-        raise StageContractError('REDACTED_1402')
+        raise StageContractError('REDACTED_110')
     audio_only = revision.get('mode') == 'audio_only'
     if audio_only:
         copies = {slot: copy_module.deepcopy(source_copies[slot]) for slot in slots}
@@ -890,7 +894,7 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
                 if beat.get('voice_mode') == 'tts':
                     beat.pop('audio_path', None)
                     beat.pop('audio_duration_us', None)
-            document['REDACTED_1384'] = {**{key: copy_module.deepcopy(document.get('REDACTED_1384', {})[key]) for key in ('omitted_tts_event_ids', 'tts_event_sources') if key in document.get('REDACTED_1384', {})}, 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'instruction': str(operation.get('user_text', '')), 'baseline': copy_module.deepcopy(baseline_identity), 'mode': 'audio_only', 'model_call_count': 0, 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
+            document['REDACTED_91'] = {**{key: copy_module.deepcopy(document.get('REDACTED_91', {})[key]) for key in ('omitted_tts_event_ids', 'tts_event_sources') if key in document.get('REDACTED_91', {})}, 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'instruction': str(operation.get('user_text', '')), 'baseline': copy_module.deepcopy(baseline_identity), 'mode': 'audio_only', 'model_call_count': 0, 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
         _validate_copy_content(package_root, slots, stories, copies, draft=True)
         compiled_budgets = {}
     else:
@@ -899,11 +903,11 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
         exact_response = _exact_price_revision_response(instruction, slots, source_copies)
         dialogue_events = []
         if exact_response is None:
-            writing_materials = read_json(package_root / 'REDACTED_1297' / 'materials.json')
+            writing_materials = read_json(package_root / 'REDACTED_29' / 'materials.json')
             dialogue_events = creative_authoring.writing_dialogue_spans(creative_authoring.compile_dialogue_registry(package_root, writing_materials), writing_materials)
         runner = authoring.CodexRunner(model=model, timeout_seconds=timeout_seconds)
         identity = {'stage': 'copy_revision', 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'writing_input_contract': 'revision_source_roles_v6', 'operation_id': operation_id, 'baseline': baseline_identity, 'slots': slots, 'review_requirements': _copy_revision_review_requirements(package_root, slots, operation)}
-        response_path = package_root / 'REDACTED_1301' / f'REDACTED_1403{baseline_path.stem}REDACTED_454'
+        response_path = package_root / 'REDACTED_31' / f'REDACTED_111{baseline_path.stem}REDACTED_54'
         store_facts = None
         fact_model_call_count = 0
         dish_research = []
@@ -930,7 +934,7 @@ def author_copy_revision(package_root: Path, package_name: str, slots: list[str]
             boundary = _copy_revision_boundary(package_root, operation, slots, stories, source_copies, budgets, dialogue_events=dialogue_events, store_facts=store_facts, dish_research=dish_research)
             response = runner(boundary.prompt, boundary.schema, writing_boundary=boundary, response_record_path=response_path, work_identity=identity)
         copies, compiled_budgets = _compile_copy_revision(package_root, slots, stories, baseline, response, operation, revision)
-    draft_path = package_root / 'REDACTED_1301' / 'copy-draft.json'
+    draft_path = package_root / 'REDACTED_31' / 'copy-draft.json'
     saved_bundle = read_json(draft_path) if draft_path.is_file() else {}
     saved_slots = normalize_slots(saved_bundle.get('slots', slots))
     if set(slots) < set(saved_slots):
@@ -949,16 +953,16 @@ def prepare_original_deletion_modification(package_root: Path, package_name: str
         view.pop('workflow_rejection', None)
         assert_current_stage(package_root, 'copy', slot, upstream_documents={('copy', slot): view})
     _validate_copy_content(package_root, slots, stories, copies, draft=False)
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_29' / 'materials.json'
     registry = {row['source_event_id']: row for row in creative_authoring.compile_dialogue_registry(package_root, read_json(materials_path))}
     grouped = {}
     for target in targets:
         parts = target.split(':')
         if len(parts) != 4 or not all((value.isdecimal() for value in parts[2:])):
-            raise StageContractError('REDACTED_1404')
+            raise StageContractError('REDACTED_112')
         slot, event_id = parts[:2]
         if slot not in copies:
-            raise StageContractError('REDACTED_1405')
+            raise StageContractError('REDACTED_113')
         grouped.setdefault((slot, event_id), []).append((int(parts[2]), int(parts[3])))
     changes = []
     for (slot, event_id), ranges in grouped.items():
@@ -966,15 +970,15 @@ def prepare_original_deletion_modification(package_root: Path, package_name: str
         text = str(node.get('final_text', ''))
         ranges.sort()
         if node.get('kind') != 'original' or not ranges or any((not 0 <= start < end <= len(text) for start, end in ranges)) or any((left[1] > right[0] for left, right in zip(ranges, ranges[1:]))):
-            raise StageContractError('REDACTED_1406')
+            raise StageContractError('REDACTED_114')
         event = registry.get(node.get('source_event_id'), {})
         selected = node.get('selected_text_unit_ids', [])
         if not isinstance(selected, list) or not selected or any((not isinstance(value, str) for value in selected)):
-            raise StageContractError('REDACTED_1407')
+            raise StageContractError('REDACTED_115')
         selected_set = set(selected)
         units = [row for row in event.get('dialogue_units', []) if row['unit_id'] in selected_set]
         if [row['unit_id'] for row in units] != selected or ''.join((row['text'] for row in units)).rstrip() != text:
-            raise StageContractError('REDACTED_1407')
+            raise StageContractError('REDACTED_115')
         cursor, addressed = (0, [])
         for unit in units:
             end = min(cursor + len(unit['text']), len(text))
@@ -982,23 +986,23 @@ def prepare_original_deletion_modification(package_root: Path, package_name: str
             cursor = end
         boundaries = {0, len(text)} | {start for start, _, _ in addressed} | {end for _, end, _ in addressed}
         if any((start not in boundaries or end not in boundaries for start, end in ranges)):
-            raise StageContractError('REDACTED_1408')
+            raise StageContractError('REDACTED_116')
         kept = [(start, end, unit) for start, end, unit in addressed if not any((left <= start and end <= right for left, right in ranges))]
         final_text = ''.join((text[start:end] for start, end, _ in kept))
         if len(kept) == len(units):
-            raise StageContractError('REDACTED_1409')
+            raise StageContractError('REDACTED_117')
         if not kept and len(_canonical_voice_nodes(copies[slot])) <= 1:
-            raise StageContractError('REDACTED_1410')
+            raise StageContractError('REDACTED_118')
         if ''.join(node.get('caption_units', [])) != text:
-            raise StageContractError('REDACTED_1411')
+            raise StageContractError('REDACTED_119')
         changes.append({'slot': slot, 'event_id': event_id, 'source_event_id': node['source_event_id'], 'original_text': text, 'final_text': final_text, 'operation_id': operation_id, 'original_text_unit_ids': selected, 'selected_text_unit_ids': [unit['unit_id'] for _, _, unit in kept], 'delete_ranges': [{'start': start, 'end': end, 'text': text[start:end]} for start, end in ranges], 'retained_character_start': kept[0][0] if kept else None, 'transcript_character_start': kept[0][2]['transcript_character_start'] if kept else None, 'user_quote': user_quote})
     if {row['slot'] for row in changes} != set(slots):
-        raise StageContractError('REDACTED_1412')
+        raise StageContractError('REDACTED_120')
     baseline_path = _copy_revision_baseline_path(package_root, operation_id)
     baseline = {'operation_id': operation_id, 'package_root': str(package_root.resolve()), 'copies': copies, 'changes': changes, 'retained_audio_identities': {str((package_root / beat['audio_path']).resolve()): _file_state(package_root / beat['audio_path']) for document in copies.values() for beat in document.get('beats', []) if beat.get('voice_mode') == 'tts'}, 'materials_identity': _file_state(materials_path), 'story_identities': {slot: _file_state(path) for slot, path in _story_paths(package_root, slots).items()}}
     if baseline_path.exists() and read_json(baseline_path) != baseline:
-        raise StageContractError('REDACTED_1413')
-    write_json_batch({baseline_path: baseline}, allowed_root=package_root / 'REDACTED_1301')
+        raise StageContractError('REDACTED_121')
+    write_json_batch({baseline_path: baseline}, allowed_root=package_root / 'REDACTED_31')
     return {'targets': list(targets), 'operation_id': operation_id, 'baseline_path': str(baseline_path), 'baseline_identity': _file_state(baseline_path)}
 
 def _apply_original_deletion_modification(package_root, slots):
@@ -1007,14 +1011,14 @@ def _apply_original_deletion_modification(package_root, slots):
     if operation.get('kind') != 'copy' or not isinstance(revision, dict):
         return None
     if not set(slots) <= set(operation.get('scope_slots', [])):
-        raise StageContractError('REDACTED_1414')
+        raise StageContractError('REDACTED_122')
     operation_id = str(operation['operation_id'])
     path = _copy_revision_baseline_path(package_root, operation_id)
     if revision.get('operation_id') != operation_id or Path(revision.get('baseline_path', '')).resolve() != path.resolve() or _file_state(path) != revision.get('baseline_identity'):
-        raise StageContractError('REDACTED_1415')
+        raise StageContractError('REDACTED_123')
     baseline = read_json(path)
-    if baseline.get('operation_id') != operation_id or baseline.get('package_root') != str(package_root.resolve()) or baseline.get('materials_identity') != _file_state(package_root / 'REDACTED_1297' / 'materials.json') or any((_file_state(Path(audio_path)) != identity for audio_path, identity in baseline['retained_audio_identities'].items())) or any((_file_state(_story_paths(package_root, [slot])[slot]) != identity for slot, identity in baseline['story_identities'].items())):
-        raise StageContractError('REDACTED_1416')
+    if baseline.get('operation_id') != operation_id or baseline.get('package_root') != str(package_root.resolve()) or baseline.get('materials_identity') != _file_state(package_root / 'REDACTED_29' / 'materials.json') or any((_file_state(Path(audio_path)) != identity for audio_path, identity in baseline['retained_audio_identities'].items())) or any((_file_state(_story_paths(package_root, [slot])[slot]) != identity for slot, identity in baseline['story_identities'].items())):
+        raise StageContractError('REDACTED_124')
     prepared = {slot: copy_module.deepcopy(baseline['copies'][slot]) for slot in slots}
     omitted_original_by_slot = {slot: set() for slot in slots}
     for change in baseline['changes']:
@@ -1024,7 +1028,7 @@ def _apply_original_deletion_modification(package_root, slots):
         document = prepared[slot]
         node = _canonical_voice_nodes(document)[change['event_id']]
         if node['final_text'] != change['original_text'] or node.get('source_event_id') != change['source_event_id']:
-            raise StageContractError('REDACTED_1417')
+            raise StageContractError('REDACTED_125')
         captions, cursor = ([], 0)
         for caption in node['caption_units']:
             kept = ''.join((char for offset, char in enumerate(caption, start=cursor) if not any((row['start'] <= offset < row['end'] for row in change['delete_ranges']))))
@@ -1032,14 +1036,14 @@ def _apply_original_deletion_modification(package_root, slots):
             if kept:
                 captions.append(kept)
         if ''.join(captions) != change['final_text']:
-            raise StageContractError('REDACTED_1418')
+            raise StageContractError('REDACTED_126')
         if not change['final_text']:
             omitted_original_by_slot[slot].add(change['event_id'])
             old_beat_indices = {row.get('event_id'): index for index, row in enumerate(document['beats'])}
             document['resolved_voice_sequence'] = [row for row in document['resolved_voice_sequence'] if row.get('event_id') != change['event_id']]
             document['beats'] = [row for row in document['beats'] if row.get('event_id') != change['event_id']]
             if not document['resolved_voice_sequence']:
-                raise StageContractError('REDACTED_1419')
+                raise StageContractError('REDACTED_127')
             for index, row in enumerate(document['resolved_voice_sequence'], 1):
                 row['sequence_index'] = index
             new_beat_indices = {row.get('event_id'): index for index, row in enumerate(document['beats'])}
@@ -1063,40 +1067,40 @@ def _apply_original_deletion_modification(package_root, slots):
         if not omitted_original:
             continue
         document = prepared[slot]
-        previous = document.get('REDACTED_1384', {})
-        document['REDACTED_1384'] = {'omitted_tts_event_ids': list(previous.get('omitted_tts_event_ids', [])), 'omitted_original_event_ids': sorted(set(previous.get('omitted_original_event_ids', [])) | omitted_original), 'tts_event_sources': copy_module.deepcopy(previous.get('tts_event_sources', {})), 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'instruction': str(operation.get('user_text', '')).strip(), 'baseline': copy_module.deepcopy(revision['baseline_identity']), 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
+        previous = document.get('REDACTED_91', {})
+        document['REDACTED_91'] = {'omitted_tts_event_ids': list(previous.get('omitted_tts_event_ids', [])), 'omitted_original_event_ids': sorted(set(previous.get('omitted_original_event_ids', [])) | omitted_original), 'tts_event_sources': copy_module.deepcopy(previous.get('tts_event_sources', {})), 'contract_version': COPY_REVISION_CONTRACT_VERSION, 'operation_id': operation_id, 'instruction': str(operation.get('user_text', '')).strip(), 'baseline': copy_module.deepcopy(revision['baseline_identity']), 'creative_user_quotes': list(operation.get('creative_user_quotes', [])), 'creative_reference_quotes': list(operation.get('creative_reference_quotes', []))}
     return prepared
 
 def prepare_original_onset_modification(package_root: Path, package_name: str, slots: list[str], targets: list[str], user_quote: str) -> dict[str, Any]:
-    draft_path = package_root / 'REDACTED_1301' / 'copy-draft.json'
+    draft_path = package_root / 'REDACTED_31' / 'copy-draft.json'
     copies = load_stage_bundle(draft_path, phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, allow_slot_superset=True)
-    materials = read_json(package_root / 'REDACTED_1297' / 'materials.json')
+    materials = read_json(package_root / 'REDACTED_29' / 'materials.json')
     registry = {row['source_event_id']: row for row in creative_authoring.compile_dialogue_registry(package_root, materials)}
     changes = []
     seen = set()
     for target in targets:
         parts = target.split(':')
         if len(parts) != 3 or not parts[2].isdigit():
-            raise StageContractError('REDACTED_1420')
+            raise StageContractError('REDACTED_128')
         slot, event_id, count_text = parts
         count = int(count_text)
         if slot not in copies or (slot, event_id) in seen:
-            raise StageContractError('REDACTED_1421')
+            raise StageContractError('REDACTED_129')
         seen.add((slot, event_id))
         node = _canonical_voice_nodes(copies[slot]).get(event_id, {})
         text = str(node.get('final_text', ''))
         boundary_mode = original_onset_boundary_mode(user_quote) if count == 0 else None
         effective_start_only = bool(count == 0 and boundary_mode)
         if node.get('kind') != 'original' or not 0 <= count < len(text) or (count == 0 and (not effective_start_only)):
-            raise StageContractError('REDACTED_1422')
+            raise StageContractError('REDACTED_130')
         event = registry.get(node.get('source_event_id'), {})
         selected = set(node.get('selected_text_unit_ids', []))
         units = [row for row in event.get('dialogue_units', []) if row['unit_id'] in selected]
         if not units or ''.join((row['text'] for row in units)).rstrip() != text:
-            raise StageContractError('REDACTED_1423')
+            raise StageContractError('REDACTED_131')
         body_start = int(units[0]['transcript_character_start']) + count
         if not any((row['transcript_character_start'] == body_start for row in units)):
-            raise StageContractError('REDACTED_1424')
+            raise StageContractError('REDACTED_132')
         changes.append({'slot': slot, 'event_id': event_id, 'source_event_id': node['source_event_id'], 'original_text': text, 'removed_prefix': text[:count], 'final_text': text[count:], 'transcript_character_start': body_start, 'user_quote': user_quote, **({'boundary_mode': boundary_mode} if effective_start_only else {})})
     return {'targets': list(targets), 'draft_identity': _file_state(draft_path), 'changes': changes}
 
@@ -1106,7 +1110,7 @@ def _apply_original_onset_modification(package_root: Path, bundle_path: Path, co
     if operation.get('kind') != 'copy' or not isinstance(revision, dict):
         return copies
     if _file_state(bundle_path) != revision.get('draft_identity'):
-        raise StageContractError('REDACTED_1425')
+        raise StageContractError('REDACTED_133')
     prepared = copy_module.deepcopy(copies)
     for change in revision['changes']:
         slot = change['slot']
@@ -1115,7 +1119,7 @@ def _apply_original_onset_modification(package_root: Path, bundle_path: Path, co
         document = prepared[slot]
         node = _canonical_voice_nodes(document).get(change['event_id'], {})
         if node.get('final_text') != change['original_text'] or node.get('source_event_id') != change['source_event_id']:
-            raise StageContractError('REDACTED_1426')
+            raise StageContractError('REDACTED_134')
         remaining = len(change['removed_prefix'])
         captions = []
         for caption in node['caption_units']:
@@ -1127,7 +1131,7 @@ def _apply_original_onset_modification(package_root: Path, bundle_path: Path, co
         beat = next((row for row in document['beats'] if row['event_id'] == change['event_id']))
         beat.update(text=node['final_text'], caption_units=list(captions))
         beat.pop('subtitle_units', None)
-        requirement = document.get('REDACTED_1427', {}).get('current_requirement', {})
+        requirement = document.get('REDACTED_135', {}).get('current_requirement', {})
         required_by_slot = requirement.get('required_original_quotes', {})
         if isinstance(required_by_slot, dict):
             original_words = ''.join((character for character in change['original_text'] if character.isalnum()))
@@ -1136,20 +1140,20 @@ def _apply_original_onset_modification(package_root: Path, bundle_path: Path, co
     return prepared
 
 def _materialize_original_voice_positions(package_root: Path, copies: dict[str, dict[str, Any]], *, event_ids_by_slot: dict[str, set[str]] | None=None) -> dict[str, dict[str, Any]]:
-    materials = read_json(package_root / 'REDACTED_1297' / 'materials.json')
+    materials = read_json(package_root / 'REDACTED_29' / 'materials.json')
     registry = creative_authoring.build_creative_input(package_root, validated_materials=materials, retain_timing=True)['dialogue_events']
     prepared = copy_module.deepcopy(copies)
     boundary_issues: list[str] = []
     for slot, document in prepared.items():
         text_sequence = document.get('resolved_voice_sequence')
         if not isinstance(text_sequence, list) or not text_sequence:
-            raise StageContractError('REDACTED_1428')
+            raise StageContractError('REDACTED_136')
         requested_events = None if event_ids_by_slot is None else event_ids_by_slot.get(slot, set())
         if requested_events == set():
             continue
         selected_sequence = text_sequence if requested_events is None else [node for node in text_sequence if node.get('event_id') in requested_events]
         if not selected_sequence:
-            raise StageContractError('REDACTED_1429')
+            raise StageContractError('REDACTED_137')
         try:
             materialized = creative_authoring.materialize_voice_sequence(selected_sequence, registry, package_root=package_root)
         except creative_authoring.VoiceBoundaryError as exc:
@@ -1159,7 +1163,7 @@ def _materialize_original_voice_positions(package_root: Path, copies: dict[str, 
             for field in ('event_id', 'evidence_refs', 'sequence_index'):
                 if field in source:
                     target[field] = copy_module.deepcopy(source[field])
-            target['position_status'] = 'materialized' if target.get('voice_mode') == 'original' else 'REDACTED_1430'
+            target['position_status'] = 'materialized' if target.get('voice_mode') == 'original' else 'REDACTED_138'
         if event_ids_by_slot is None:
             document['resolved_voice_sequence'] = materialized
         else:
@@ -1184,17 +1188,17 @@ def _validate_copy_content(package_root: Path, slots: list[str], stories: dict[s
     onset_changes = onset_revision.get('changes', []) if isinstance(onset_revision, dict) else []
     wrong_schema_slots = [slot for slot in slots if copies[slot].get('schema_version') != _copy_schema_version(stories[slot])]
     if wrong_schema_slots and enforce_current_schema:
-        expected_versions = ', '.join((f'{slot}REDACTED_1431{_copy_schema_version(stories[slot])}' for slot in wrong_schema_slots))
-        raise StageContractError(f'REDACTED_1432{expected_versions}')
+        expected_versions = ', '.join((f'{slot}REDACTED_139{_copy_schema_version(stories[slot])}' for slot in wrong_schema_slots))
+        raise StageContractError(f'REDACTED_140{expected_versions}')
     for slot in slots:
         if copies[slot].get('schema_version') != 6:
             continue
         expected_route = str(stories[slot].get('delivery_story', {}).get('voice_route', '')).strip()
         if copies[slot].get('voice_route') != expected_route:
-            raise StageContractError(f'REDACTED_1433{slot}REDACTED_1434')
-        if 'REDACTED_1427' in copies[slot]:
+            raise StageContractError(f'REDACTED_141{slot}REDACTED_142')
+        if 'REDACTED_135' in copies[slot]:
             _canonical_voice_nodes(copies[slot])
-        required = copies[slot].get('REDACTED_1427', {}).get('current_requirement', {}).get('required_original_quotes', {})
+        required = copies[slot].get('REDACTED_135', {}).get('current_requirement', {}).get('required_original_quotes', {})
         required_quotes = list(required.get(slot, []))
         for change in onset_changes:
             if not isinstance(change, dict) or change.get('slot') != slot:
@@ -1205,17 +1209,17 @@ def _validate_copy_content(package_root: Path, slots: list[str], stories: dict[s
         script = str(copies[slot].get('script', '')).rstrip()
         sequence = copies[slot].get('resolved_voice_sequence', [])
         final_node = sequence[-1] if isinstance(sequence, list) and sequence else {}
-        if re.search('REDACTED_1435', script) is None and (not (isinstance(final_node, dict) and final_node.get('kind') == 'original' and str(final_node.get('final_text', '')).strip() and script.endswith(str(final_node['final_text']).strip()))):
-            raise StageContractError(f'{slot}REDACTED_1436')
+        if re.search('REDACTED_143', script) is None and (not (isinstance(final_node, dict) and final_node.get('kind') == 'original' and str(final_node.get('final_text', '')).strip() and script.endswith(str(final_node['final_text']).strip()))):
+            raise StageContractError(f'{slot}REDACTED_144')
     for slot in slots:
         if copies[slot].get('schema_version') == 6:
             reference = authoring.primary_reference(stories[slot], load_zigou_corpus)
             if copies[slot].get('reference_input') != reference:
-                raise StageContractError('REDACTED_1437')
+                raise StageContractError('REDACTED_145')
     provisional = {slot: _provisional_copy(copies[slot]) for slot in slots} if draft else copies
     lint = lint_copy_set([(slot, stories[slot], provisional[slot]) for slot in slots], package_root=package_root)
     if not lint['passed']:
-        raise StageContractError('REDACTED_1438' + '\n- '.join(lint['hard_errors']))
+        raise StageContractError('REDACTED_146' + '\n- '.join(lint['hard_errors']))
 
 def _validate_materialized_sound_outputs(package_root: Path, slots: list[str], copies: dict[str, dict[str, Any]]) -> None:
     for slot in slots:
@@ -1224,20 +1228,20 @@ def _validate_materialized_sound_outputs(package_root: Path, slots: list[str], c
             if not isinstance(node, dict):
                 continue
             if node.get('voice_mode') == 'original' and node.get('position_status') != 'materialized':
-                raise StageContractError(f'{slot}REDACTED_1439')
+                raise StageContractError(f'{slot}REDACTED_147')
             if node.get('voice_mode') == 'original':
                 ranges = node.get('source_ranges', [])
                 if not ranges or any((int(row.get('source_start_us', -1)) < 0 or int(row.get('source_end_us', -1)) <= int(row.get('source_start_us', -1)) for row in ranges)):
-                    raise StageContractError(f'{slot}REDACTED_1440')
+                    raise StageContractError(f'{slot}REDACTED_148')
                 if any((int(row.get('source_end_us', -1)) <= int(row.get('source_start_us', -1)) for row in node.get('text_to_source_mapping', []))):
-                    raise StageContractError(f'{slot}REDACTED_1441')
+                    raise StageContractError(f'{slot}REDACTED_149')
         for beat in document.get('beats', []):
             if not isinstance(beat, dict) or beat.get('voice_mode') != 'tts':
                 continue
             audio_path = package_root / str(beat.get('audio_path', ''))
             duration_us = beat.get('audio_duration_us')
             if not audio_path.is_file() or not isinstance(duration_us, int) or duration_us <= 0:
-                raise StageContractError(f'{slot}REDACTED_1442')
+                raise StageContractError(f'{slot}REDACTED_150')
 
 def _reindex_retained_tts_receipt(package_root: Path, slots: list[str], copies: dict[str, dict[str, Any]]) -> dict[str, Any]:
     receipt_path = package_root / TTS_DIRECTORY / 'podcast_tts_generation.json'
@@ -1253,18 +1257,18 @@ def _reindex_retained_tts_receipt(package_root: Path, slots: list[str], copies: 
             audio_path = (package_root / relative_path).resolve()
             duration_us = int(beat.get('audio_duration_us', 0) or 0)
             if not audio_path.is_file() or duration_us <= 0:
-                raise StageContractError(f'{slot}REDACTED_1443')
+                raise StageContractError(f'{slot}REDACTED_151')
             stat = audio_path.stat()
             matches = [row for row in slot_nodes if str(row.get('path', '')) == relative_path and str(row.get('authored_text', '')) == str(beat.get('text', '')) and (int(row.get('duration_us', -1)) == duration_us) and (int(row.get('bytes', -1)) == stat.st_size) and (int(row.get('modified_ns', -1)) == stat.st_mtime_ns)]
             if len(matches) != 1:
-                raise StageContractError(f'{slot}REDACTED_1444')
+                raise StageContractError(f'{slot}REDACTED_152')
             prepared.append({**matches[0], 'node': index})
     prepared.sort(key=lambda row: (str(row.get('slot', '')), int(row.get('node', -1))))
     return {**receipt, 'nodes': prepared}
 
 def _without_commit_stamp(document: dict[str, Any]) -> dict[str, Any]:
     value = copy_module.deepcopy(document)
-    receipt = value.get('REDACTED_1349')
+    receipt = value.get('REDACTED_56')
     if isinstance(receipt, dict):
         receipt.pop('committed_modified_ns', None)
     return value
@@ -1273,12 +1277,12 @@ def _verify_published_copy_documents(paths: dict[str, Path], copies: dict[str, d
     for slot, path in paths.items():
         written = read_json(path)
         if _without_commit_stamp(written) != _without_commit_stamp(copies[slot]):
-            raise StageContractError(f'{slot}REDACTED_1445')
+            raise StageContractError(f'{slot}REDACTED_153')
 
 def _verify_published_copies(paths: dict[str, Path], copies: dict[str, dict[str, Any]], receipt_path: Path, receipt: dict[str, Any]) -> None:
     _verify_published_copy_documents(paths, copies)
     if read_json(receipt_path) != receipt:
-        raise StageContractError('REDACTED_1446')
+        raise StageContractError('REDACTED_154')
 
 def _copy_preview_projection(slots: list[str], stories: dict[str, dict[str, Any]], copies: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     result = []
@@ -1294,7 +1298,7 @@ def _copy_preview_projection(slots: list[str], stories: dict[str, dict[str, Any]
                 source_trace['position_status'] = voice_node.get('position_status', 'pending')
                 source_trace['source_ranges'] = copy_module.deepcopy(voice_node.get('source_ranges', []))
             lines.append({'event_id': beat['event_id'], 'voice_mode': beat['voice_mode'], 'text': beat['text'], 'source_trace': source_trace, 'evidence_refs': list(beat['evidence_refs'])})
-        result.append({'slot': slot, 'voice_route': copies[slot].get('voice_route'), 'primary_selling_point': str(copies[slot].get('overlays', [{}])[0].get('text', '')) if copies[slot].get('overlays') else '', 'reference_input': copies[slot].get('reference_input'), 'script': copies[slot]['script'], 'lines': lines, 'review_text': '\n'.join(({'original': 'REDACTED_1447', 'tts': 'REDACTED_1448', 'silent': 'REDACTED_1449'}[line['voice_mode']] + line['text'] for line in lines)), 'quality_status': 'REDACTED_1450'})
+        result.append({'slot': slot, 'voice_route': copies[slot].get('voice_route'), 'primary_selling_point': str(copies[slot].get('overlays', [{}])[0].get('text', '')) if copies[slot].get('overlays') else '', 'reference_input': copies[slot].get('reference_input'), 'script': copies[slot]['script'], 'lines': lines, 'review_text': '\n'.join(({'original': 'REDACTED_155', 'tts': 'REDACTED_156', 'silent': 'REDACTED_157'}[line['voice_mode']] + line['text'] for line in lines)), 'quality_status': 'REDACTED_158'})
     return result
 
 def preview_copies(package_root: Path, package_name: str, slots: list[str], bundle_path: Path) -> dict[str, Any]:
@@ -1312,7 +1316,7 @@ async def _materialize_tts(package_root: Path, slots: list[str], copies: dict[st
     previous_voice = _previous_tts_voice_name(package_root, slots, set(common.TTS_VOICE_PROFILES))
     requirement_text = str(operation.get('user_text', operation.get('instruction', '')))
     existing_dialogue_copy = any((_looks_like_two_voice_dialogue(str(beat.get('text', ''))) for document in copies.values() for beat in document.get('beats', []) if isinstance(beat, dict)))
-    requested_dialogue_voices = {name for name in ('REDACTED_1451', 'REDACTED_1452') if name in requirement_text}
+    requested_dialogue_voices = {name for name in ('REDACTED_159', 'REDACTED_160') if name in requirement_text}
     requested_tts_voice = str(operation.get('requested_tts_voice', '')).strip()
     explicit_requirement_voice = None if requested_tts_voice else common._explicit_tts_voice_from_text(requirement_text)
     reference_voice_by_slot: dict[str, str | None] = {}
@@ -1328,9 +1332,9 @@ async def _materialize_tts(package_root: Path, slots: list[str], copies: dict[st
     if requested_tts_voice:
         common.configure_tts_voice(requested_tts_voice)
         global_voice_name = requested_tts_voice
-    elif existing_dialogue_copy and requested_dialogue_voices == {'REDACTED_1451', 'REDACTED_1452'}:
-        common.configure_tts_voice('REDACTED_1451')
-        global_voice_name = 'REDACTED_1451'
+    elif existing_dialogue_copy and requested_dialogue_voices == {'REDACTED_159', 'REDACTED_160'}:
+        common.configure_tts_voice('REDACTED_159')
+        global_voice_name = 'REDACTED_159'
     elif explicit_requirement_voice:
         common.configure_tts_voice(explicit_requirement_voice)
         global_voice_name = explicit_requirement_voice
@@ -1349,7 +1353,7 @@ async def _materialize_tts(package_root: Path, slots: list[str], copies: dict[st
     prepared = {slot: _bind_draft_sources(copies[slot]) for slot in slots}
     jobs: list[tuple[str, int, str]] = []
     for slot in slots:
-        canonical = _canonical_voice_nodes(prepared[slot]) if 'REDACTED_1427' in prepared[slot] else {}
+        canonical = _canonical_voice_nodes(prepared[slot]) if 'REDACTED_135' in prepared[slot] else {}
         for index, beat in enumerate(prepared[slot].get('beats', [])):
             if beat.get('voice_mode') != 'tts':
                 continue
@@ -1361,7 +1365,7 @@ async def _materialize_tts(package_root: Path, slots: list[str], copies: dict[st
     regeneration = {'operation_id': str(operation.get('operation_id', '')), 'targets': [row for row in requested_regeneration if row.get('slot') in slots]}
     dialogue_tts = _two_voice_dialogue_requested(requirement_text) or any((_looks_like_two_voice_dialogue(text) for _slot, _index, text in jobs))
     if dialogue_tts and regeneration['targets']:
-        raise StageContractError('REDACTED_1453')
+        raise StageContractError('REDACTED_161')
     if dialogue_tts:
         generated, dialogue_metadata = await _generate_two_voice_dialogue_jobs(common, jobs)
     elif global_voice_name is None:
@@ -1392,41 +1396,41 @@ async def _materialize_tts(package_root: Path, slots: list[str], copies: dict[st
         units = _semantic_units_for_beat(prepared[slot], beat)
         alignment_identity = _tts_alignment_identity((package_root / audio_path).resolve(), text, units, duration_us)
         prior = next((row for (saved_slot, _), row in prior_nodes.items() if saved_slot == slot and row.get('alignment_identity') == alignment_identity), {})
-        anchors = copy_module.deepcopy(prior['semantic_time_anchors']) if prior.get('alignment_identity') == alignment_identity and isinstance(prior.get('semantic_time_anchors'), list) and prior['semantic_time_anchors'] else _align_existing_tts_semantic_units((package_root / audio_path).resolve(), text, units, duration_us)
+        anchors = copy_module.deepcopy(prior['semantic_time_anchors']) if prior.get('alignment_identity') == alignment_identity and isinstance(prior.get('semantic_time_anchors'), list) and prior['semantic_time_anchors'] else _align_existing_tts_semantic_units((package_root / audio_path).resolve(), text, units, duration_us, locate_spoken_units=operation.get('editorial_reference_policy') == 'verified_work_v1')
         records.append({'slot': slot, 'node': index, 'speaker': str(metadata.get('speaker', common.PODCAST_DISPLAY_NAME)), 'backend': str(metadata.get('backend', common.PODCAST_BACKEND)), 'authored_text': text, 'visible_chars': common.visible_chars(text), 'duration_us': duration_us, 'chars_per_second': round(speed, 3), 'thought_groups': [text], 'path': audio_path, 'bytes': stat.st_size, 'modified_ns': stat.st_mtime_ns, 'semantic_time_anchors': anchors, 'alignment_identity': alignment_identity, **({'tts_audio_cleanup': copy_module.deepcopy(generated_records[slot, index]['tts_audio_cleanup'])} if isinstance(generated_records.get((slot, index), {}).get('tts_audio_cleanup'), dict) else {}), **{key: copy_module.deepcopy(generated_records[slot, index][key]) for key in ('regeneration_operation_id', 'superseded_audio', 'generation') if key in generated_records.get((slot, index), {})}})
         _checkpoint_tts_alignment(package_root, records[-1])
     records.sort(key=lambda row: (str(row.get('slot', '')), int(row.get('node', -1))))
     routed_voice_names = list(dict.fromkeys((routed_voice_by_slot[slot] for slot in slots)))
-    receipt_voice = {'display_name': 'REDACTED_1454', 'backend': 'multi_voice_dialogue', 'voices': ['REDACTED_1451', 'REDACTED_1452'], 'turn_order': 'alternating_by_line'} if dialogue_tts else {'display_name': common.PODCAST_DISPLAY_NAME, 'speaker': common.PODCAST_SPEAKER, 'resource_id': common.PODCAST_RESOURCE_ID, 'backend': common.PODCAST_BACKEND, 'target_chars_per_second': None if common.PODCAST_BACKEND == 'REDACTED_1361' else common.TARGET_CPS, 'speed_policy': 'natural_trained_voice' if common.PODCAST_BACKEND == 'REDACTED_1361' else 'target_cps'} if global_voice_name is not None or len(routed_voice_names) == 1 else {'display_name': 'REDACTED_1455', 'backend': 'creator_voice_by_slot', 'voices_by_slot': {slot: {'display_name': routed_voice_by_slot[slot], 'speaker': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]]['speaker'], 'resource_id': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]].get('resource_id', ''), 'backend': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]]['backend']} for slot in slots}}
+    receipt_voice = {'display_name': 'REDACTED_162', 'backend': 'multi_voice_dialogue', 'voices': ['REDACTED_159', 'REDACTED_160'], 'turn_order': 'alternating_by_line'} if dialogue_tts else {'display_name': common.PODCAST_DISPLAY_NAME, 'speaker': common.PODCAST_SPEAKER, 'resource_id': common.PODCAST_RESOURCE_ID, 'backend': common.PODCAST_BACKEND, 'target_chars_per_second': None if common.PODCAST_BACKEND == 'REDACTED_68' else common.TARGET_CPS, 'speed_policy': 'natural_trained_voice' if common.PODCAST_BACKEND == 'REDACTED_68' else 'target_cps'} if global_voice_name is not None or len(routed_voice_names) == 1 else {'display_name': 'REDACTED_163', 'backend': 'creator_voice_by_slot', 'voices_by_slot': {slot: {'display_name': routed_voice_by_slot[slot], 'speaker': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]]['speaker'], 'resource_id': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]].get('resource_id', ''), 'backend': common.TTS_VOICE_PROFILES[routed_voice_by_slot[slot]]['backend']} for slot in slots}}
     receipt = {'voice': receipt_voice, 'nodes': records}
     return (prepared, receipt)
 
 async def _generate_tts_jobs_serially(common: Any, jobs: list[tuple[str, int, str]], *, regeneration: dict | None=None) -> list[tuple[str, int, float]]:
-    if getattr(common, 'PODCAST_BACKEND', 'sami') == 'REDACTED_1361':
+    if getattr(common, 'PODCAST_BACKEND', 'sami') == 'REDACTED_68':
         if jobs:
             release_local_timing_model('medium')
         return await common.make_tts_batch(jobs, **{'regeneration': regeneration} if regeneration else {})
     if regeneration:
-        raise StageContractError('REDACTED_1456')
+        raise StageContractError('REDACTED_164')
     generated: list[tuple[str, int, float]] = []
     for slot, index, text in jobs:
         generated.append(await common.make_tts(slot, index, text))
     return generated
 
 def _two_voice_dialogue_requested(requirement_text: str) -> bool:
-    return bool(re.search('REDACTED_1457', str(requirement_text)))
+    return bool(re.search('REDACTED_165', str(requirement_text)))
 
 def _dialogue_turn_lines(text: str) -> list[str]:
     turns = [line.strip() for line in str(text).splitlines() if line.strip()]
     if not turns:
         return []
     if not _looks_like_two_voice_dialogue(text):
-        raise StageContractError('REDACTED_1458')
+        raise StageContractError('REDACTED_166')
     return turns
 
 def _looks_like_two_voice_dialogue(text: str) -> bool:
     turns = [line.strip() for line in str(text).splitlines() if line.strip()]
-    return len(turns) >= 2 and all((re.fullmatch('REDACTED_1459', line) for line in turns))
+    return len(turns) >= 2 and all((re.fullmatch('REDACTED_167', line) for line in turns))
 
 async def _generate_two_voice_dialogue_jobs(common: Any, jobs: list[tuple[str, int, str]]) -> tuple[list[tuple[str, int, float]], dict[tuple[str, int], dict[str, Any]]]:
     if not jobs:
@@ -1435,12 +1439,12 @@ async def _generate_two_voice_dialogue_jobs(common: Any, jobs: list[tuple[str, i
     turn_number = 0
     for slot, beat, text in jobs:
         for local_index, turn_text in enumerate(_dialogue_turn_lines(text)):
-            expanded.append({'slot': slot, 'beat': beat, 'local_index': local_index, 'turn_number': turn_number, 'text': turn_text, 'voice': 'REDACTED_1451' if turn_number % 2 == 0 else 'REDACTED_1452', 'temporary_node': 1000 + turn_number})
+            expanded.append({'slot': slot, 'beat': beat, 'local_index': local_index, 'turn_number': turn_number, 'text': turn_text, 'voice': 'REDACTED_159' if turn_number % 2 == 0 else 'REDACTED_160', 'temporary_node': 1000 + turn_number})
             turn_number += 1
     if turn_number < 2:
-        raise StageContractError('REDACTED_1460')
+        raise StageContractError('REDACTED_168')
     generated_by_turn: dict[int, tuple[str, int, float]] = {}
-    for voice_name in ('REDACTED_1451', 'REDACTED_1452'):
+    for voice_name in ('REDACTED_159', 'REDACTED_160'):
         rows = [row for row in expanded if row['voice'] == voice_name]
         common.configure_tts_voice(voice_name)
         generated = await common.make_tts_batch([(row['slot'], row['temporary_node'], row['text']) for row in rows])
@@ -1451,25 +1455,25 @@ async def _generate_two_voice_dialogue_jobs(common: Any, jobs: list[tuple[str, i
     for slot, beat, text in jobs:
         rows = [row for row in expanded if row['slot'] == slot and row['beat'] == beat]
         inputs = [(common.PACKAGE / generated_by_turn[row['turn_number']][0]).resolve() for row in rows]
-        digest = hashlib.sha256(('REDACTED_1461' + text).encode()).hexdigest()[:16]
-        target = common.TTS_ROOT / slot / f'{beat:02d}REDACTED_1462{digest}REDACTED_560'
+        digest = hashlib.sha256(('REDACTED_169' + text).encode()).hexdigest()[:16]
+        target = common.TTS_ROOT / slot / f'{beat:02d}REDACTED_170{digest}REDACTED_18'
         target.parent.mkdir(parents=True, exist_ok=True)
-        command = ['ffmpeg', 'REDACTED_1011', 'REDACTED_1012', 'error', 'REDACTED_1021']
+        command = ['ffmpeg', 'REDACTED_171', 'REDACTED_172', 'error', 'REDACTED_173']
         for path in inputs:
-            command.extend(['REDACTED_1015', str(path)])
+            command.extend(['REDACTED_21', str(path)])
         if len(inputs) == 1:
-            command.extend(['REDACTED_1057', 'REDACTED_1463'])
+            command.extend(['REDACTED_174', 'REDACTED_175'])
         else:
-            command.extend(['REDACTED_1085', ''.join((f'[{index}REDACTED_1464' for index in range(len(inputs)))) + f'REDACTED_1465{len(inputs)}REDACTED_1466', 'REDACTED_1057', 'REDACTED_1467'])
-        command.extend(['REDACTED_1063', 'libopus', 'REDACTED_1468', 'REDACTED_1469', str(target)])
+            command.extend(['REDACTED_176', ''.join((f'[{index}REDACTED_177' for index in range(len(inputs)))) + f'REDACTED_178{len(inputs)}REDACTED_179', 'REDACTED_174', 'REDACTED_180'])
+        command.extend(['REDACTED_181', 'libopus', 'REDACTED_182', 'REDACTED_183', str(target)])
         subprocess.run(command, check=True)
         duration_us = common.probe_duration_us(target)
         speed = common.visible_chars(text) * 1000000 / duration_us
         relative = target.relative_to(common.PACKAGE).as_posix()
         stat = target.stat()
-        common._write_tts_receipt([{'slot': slot, 'node': beat, 'authored_text': text, 'path': relative, 'bytes': stat.st_size, 'modified_ns': stat.st_mtime_ns, 'duration_us': duration_us, 'backend': 'multi_voice_dialogue', 'speaker': 'REDACTED_1454', 'dialogue_turns': [{'index': row['local_index'], 'voice': row['voice'], 'text': row['text']} for row in rows]}])
+        common._write_tts_receipt([{'slot': slot, 'node': beat, 'authored_text': text, 'path': relative, 'bytes': stat.st_size, 'modified_ns': stat.st_mtime_ns, 'duration_us': duration_us, 'backend': 'multi_voice_dialogue', 'speaker': 'REDACTED_162', 'dialogue_turns': [{'index': row['local_index'], 'voice': row['voice'], 'text': row['text']} for row in rows]}])
         outputs.append((relative, duration_us, speed))
-        metadata[slot, beat] = {'speaker': 'REDACTED_1454', 'backend': 'multi_voice_dialogue'}
+        metadata[slot, beat] = {'speaker': 'REDACTED_162', 'backend': 'multi_voice_dialogue'}
     return (outputs, metadata)
 
 def ensure_existing_tts_alignments(package_root: Path, slot: str, document: dict[str, Any]) -> dict[str, Any]:
@@ -1483,7 +1487,7 @@ def ensure_existing_tts_alignments(package_root: Path, slot: str, document: dict
         audio_path = (package_root / str(beat.get('audio_path', ''))).resolve()
         duration_us = int(beat.get('audio_duration_us', 0) or 0)
         if not audio_path.is_file() or duration_us <= 0:
-            raise StageContractError(f'{slot}REDACTED_1470')
+            raise StageContractError(f'{slot}REDACTED_184')
         text = str(beat.get('text', ''))
         units = _semantic_units_for_beat(document, beat)
         identity = _tts_alignment_identity(audio_path, text, units, duration_us)
@@ -1514,42 +1518,42 @@ def prepare_locked_audio_cleanup(package_root: Path, operation: dict[str, Any], 
     slot = str(operation.get('target_slot', ''))
     presentation_followup = operation.get('kind') == 'subtitle' and operation.get('revision_context', {}).get('presentation_only') is True
     if operation.get('kind') != 'cloud_cut_tts' and (not presentation_followup) or operation.get('visual_layout') != 'single_track' or operation.get('scope_slots') != [slot] or (slots != [slot]):
-        raise StageContractError('REDACTED_1471')
+        raise StageContractError('REDACTED_185')
     output = _copy_paths(package_root, [slot])[slot]
     document = assert_current_stage(package_root, 'copy', slot)
     current_identity = _file_state(output)
     locked_identity = operation.get('locked_copy_identity', {})
     presentation_identity_handoff = presentation_followup and str(locked_identity.get('path', '')) == str(current_identity.get('path', ''))
     if locked_identity != current_identity and (not presentation_identity_handoff) or document.get('voice_route') != 'tts_only':
-        raise StageContractError('REDACTED_1472')
+        raise StageContractError('REDACTED_186')
     source = locked_cloud_script_source(operation)
     if source is not None and locked_script_source(document) != source:
-        raise StageContractError('REDACTED_1473')
+        raise StageContractError('REDACTED_187')
     regeneration_targets = _audio_regeneration_targets({slot: document}, regenerate_tts or [])
     regenerated_nodes = {row['node'] for row in regeneration_targets}
     receipt = read_json(package_root / TTS_DIRECTORY / 'podcast_tts_generation.json')
     rows = [row for row in receipt.get('nodes', []) if str(row.get('slot', '')).upper() == slot]
     speakers = {row.get('speaker') for row in rows}
     if len(speakers) != 1 or not rows:
-        raise StageContractError('REDACTED_1474')
+        raise StageContractError('REDACTED_188')
     common.configure_tts_voice(str(next(iter(speakers))))
     if regeneration_targets:
         common.configure_tts_voice_from_text(user_text, fallback_name=common.PODCAST_DISPLAY_NAME)
-    if common.PODCAST_BACKEND != 'REDACTED_1361':
-        raise StageContractError('REDACTED_1475')
+    if common.PODCAST_BACKEND != 'REDACTED_68':
+        raise StageContractError('REDACTED_189')
     raw_identities = []
     for index, beat in enumerate(document.get('beats', [])):
         target = (package_root / str(beat.get('audio_path', ''))).resolve()
-        if target.parent != (package_root / TTS_DIRECTORY / slot).resolve() or target.suffix != 'REDACTED_560' or (not (target.name == f'{index:02d}REDACTED_560' or any(((package_root / str(row.get('path', ''))).resolve() == target and row.get('authored_text') == beat.get('text') for row in rows)))):
-            raise StageContractError('REDACTED_1476')
+        if target.parent != (package_root / TTS_DIRECTORY / slot).resolve() or target.suffix != 'REDACTED_18' or (not (target.name == f'{index:02d}REDACTED_18' or any(((package_root / str(row.get('path', ''))).resolve() == target and row.get('authored_text') == beat.get('text') for row in rows)))):
+            raise StageContractError('REDACTED_190')
         raw = target.with_name(target.stem + '_trained.wav')
         if index in regenerated_nodes:
             continue
         if beat.get('voice_mode') != 'tts' or common._reusable_tts_raw({'slot': slot, 'beat': index, 'text': str(beat.get('text', '')), 'raw': raw}, rows) is None:
-            raise StageContractError(f'{slot}:{index}REDACTED_1477')
+            raise StageContractError(f'{slot}:{index}REDACTED_191')
         raw_identities.append(_file_state(raw))
     if not raw_identities and (not regeneration_targets):
-        raise StageContractError('REDACTED_1478')
+        raise StageContractError('REDACTED_192')
     binding = {'operation_id': operation['operation_id'], 'slot': slot, 'baseline_copy_identity': current_identity, 'speaker': common.PODCAST_DISPLAY_NAME, 'raw_identities': raw_identities, 'cleanup_version': common.TRAINED_TTS_AUDIO_CLEANUP_VERSION}
     if regeneration_targets:
         import uuid
@@ -1564,10 +1568,10 @@ async def commit_locked_audio_cleanup(package_root: Path, operation: dict[str, A
     document = assert_current_stage(package_root, 'copy', slot)
     for identity in binding['raw_identities']:
         if _file_state(Path(identity['path'])) != identity:
-            raise StageContractError('REDACTED_1479')
+            raise StageContractError('REDACTED_193')
     if _file_state(output) != binding['baseline_copy_identity']:
-        if document.get('REDACTED_1480') != binding:
-            raise StageContractError('REDACTED_1481')
+        if document.get('REDACTED_194') != binding:
+            raise StageContractError('REDACTED_195')
         _validate_materialized_sound_outputs(package_root, [slot], {slot: document})
         return {'locked_copy_identity': _file_state(output), 'tts_identity': [_file_state((package_root / beat['audio_path']).resolve()) for beat in document['beats']], 'materialization_count': 0, 'audio_cleanup_count': 0, 'reused': True}
     result = await ensure_locked_tts_materialized(package_root, slot, cleanup_rework=binding)
@@ -1592,14 +1596,14 @@ async def ensure_locked_tts_materialized(package_root: Path, slot: str, *, clean
         common.configure_tts_voice(str(cleanup_rework['speaker']))
         expected_profile = cleanup_rework.get('voice_profile')
         if expected_profile and common.TTS_VOICE_PROFILES[common.PODCAST_DISPLAY_NAME] != expected_profile:
-            raise StageContractError('REDACTED_1482')
+            raise StageContractError('REDACTED_196')
     beats = document.get('beats', [])
     if document.get('voice_route') != 'tts_only' or not isinstance(beats, list) or (not beats):
-        raise StageContractError(f'{slot}REDACTED_1483')
+        raise StageContractError(f'{slot}REDACTED_197')
     missing: list[tuple[int, str]] = []
     for index, beat in enumerate(beats):
         if not isinstance(beat, dict) or beat.get('voice_mode') != 'tts':
-            raise StageContractError(f'{slot}REDACTED_1484')
+            raise StageContractError(f'{slot}REDACTED_198')
         path = (package_root / str(beat.get('audio_path', ''))).resolve()
         duration = int(beat.get('audio_duration_us', 0) or 0)
         if cleanup_rework or not path.is_file() or duration <= 0:
@@ -1639,11 +1643,11 @@ async def ensure_locked_tts_materialized(package_root: Path, slot: str, *, clean
             row['alignment_identity'] = _tts_alignment_identity((package_root / str(beat['audio_path'])).resolve(), str(beat.get('text', '')), _semantic_units_for_beat(document, beat), int(beat['audio_duration_us']))
             _checkpoint_tts_alignment(package_root, row)
     records.sort(key=lambda row: (str(row.get('slot', '')), int(row.get('node', -1))))
-    receipt = {'voice': {'display_name': common.PODCAST_DISPLAY_NAME, 'speaker': common.PODCAST_SPEAKER, 'resource_id': common.PODCAST_RESOURCE_ID, 'backend': common.PODCAST_BACKEND, 'target_chars_per_second': None if common.PODCAST_BACKEND == 'REDACTED_1361' else common.TARGET_CPS, 'speed_policy': 'natural_trained_voice' if common.PODCAST_BACKEND == 'REDACTED_1361' else 'target_cps'}, 'nodes': records}
+    receipt = {'voice': {'display_name': common.PODCAST_DISPLAY_NAME, 'speaker': common.PODCAST_SPEAKER, 'resource_id': common.PODCAST_RESOURCE_ID, 'backend': common.PODCAST_BACKEND, 'target_chars_per_second': None if common.PODCAST_BACKEND == 'REDACTED_68' else common.TARGET_CPS, 'speed_policy': 'natural_trained_voice' if common.PODCAST_BACKEND == 'REDACTED_68' else 'target_cps'}, 'nodes': records}
     writes = {receipt_path: receipt}
     if missing:
         if cleanup_rework:
-            document['REDACTED_1480'] = copy_module.deepcopy(cleanup_rework)
+            document['REDACTED_194'] = copy_module.deepcopy(cleanup_rework)
         writes[copy_path] = document
     write_json_batch(writes, allowed_root=package_root, after_write=(lambda: _verify_published_copies({slot: copy_path}, {slot: document}, receipt_path, receipt)) if missing else None)
     return {'materialization_count': 0 if cleanup_rework else len(missing), 'audio_cleanup_count': len(missing) if cleanup_rework else 0, 'tts_identity': [_file_state((package_root / str(beat['audio_path'])).resolve()) for beat in beats]}
@@ -1655,13 +1659,13 @@ def validate_copies(package_root: Path, slots: list[str], *, prepared_copies: di
         from aheng_stage_contracts import locked_script_source
     current = prepared_copies if prepared_copies is not None else {slot: assert_current_stage(package_root, 'copy', slot) for slot in slots}
     if set(current) != set(slots):
-        raise StageContractError('REDACTED_1485')
+        raise StageContractError('REDACTED_199')
     if all((locked_script_source(document) for document in current.values())):
         for slot, document in current.items():
             locked_copy_execution_context(document)
             for beat in document['beats']:
                 if not (package_root / str(beat.get('audio_path', ''))).is_file() or int(beat.get('audio_duration_us', 0)) <= 0:
-                    raise StageContractError(f'{slot}REDACTED_1486')
+                    raise StageContractError(f'{slot}REDACTED_200')
         return current
     stories = _load_ready_stories(package_root, slots)
     paths = _copy_paths(package_root, slots)
@@ -1669,7 +1673,7 @@ def validate_copies(package_root: Path, slots: list[str], *, prepared_copies: di
     _validate_copy_content(package_root, slots, stories, copies, draft=False, enforce_current_schema=False)
     lint = lint_copy_set([(slot, stories[slot], copies[slot]) for slot in slots], package_root=package_root)
     if not lint['passed']:
-        raise StageContractError('REDACTED_1487' + '\n- '.join(lint['hard_errors']))
+        raise StageContractError('REDACTED_201' + '\n- '.join(lint['hard_errors']))
     for slot in slots:
         validate_audio_candidates(_story_paths(package_root, slots)[slot], paths[slot], stories[slot], copy_document=copies[slot])
     return copies
@@ -1681,7 +1685,7 @@ def load_formal_copy_chain_for_mechanical_update(package_root: Path, slots: list
         from aheng_stage_contracts import locked_script_source
     copies = prepared_copies if prepared_copies is not None else {slot: assert_current_stage(package_root, 'copy', slot) for slot in slots}
     if set(copies) != set(slots):
-        raise StageContractError('REDACTED_1488')
+        raise StageContractError('REDACTED_202')
     locked = {slot for slot in slots if locked_script_source(copies[slot])}
     if locked:
         ordinary_slots = [slot for slot in slots if slot not in locked]
@@ -1693,10 +1697,10 @@ def load_formal_copy_chain_for_mechanical_update(package_root: Path, slots: list
     stories: dict[str, dict[str, Any]] = {}
     for slot, path in story_paths.items():
         if not path.is_file():
-            raise StageContractError(f'{slot}REDACTED_1489')
+            raise StageContractError(f'{slot}REDACTED_203')
         story = read_json(path)
         if story.get('workflow_rejection'):
-            raise StageContractError(f'{slot}REDACTED_1490')
+            raise StageContractError(f'{slot}REDACTED_204')
         assert_story_voice_spine(story)
         stories[slot] = story
     _validate_copy_content(package_root, slots, stories, copies, draft=False, enforce_current_schema=False)
@@ -1713,16 +1717,16 @@ def _complete_subtitle_text(instruction: str) -> str | None:
         value = None
     if isinstance(value, dict) and 'subtitle_text' in value:
         if set(value) != {'subtitle_text'} or not isinstance(value['subtitle_text'], str):
-            raise StageContractError('REDACTED_1491')
+            raise StageContractError('REDACTED_205')
         body = value['subtitle_text']
     else:
-        match = re.fullmatch('REDACTED_1492', text)
+        match = re.fullmatch('REDACTED_206', text)
         if match is None:
             return None
         body = match.group('body')
     body = ''.join((line.strip() for line in body.splitlines())).strip()
-    if not body or 'REDACTED_401' in body:
-        raise StageContractError('REDACTED_1493')
+    if not body or 'REDACTED_207' in body:
+        raise StageContractError('REDACTED_208')
     return body
 
 def _distribute_subtitle_text(document: dict[str, Any], text: str, *, protected_names=None) -> dict[str, list[str]]:
@@ -1733,12 +1737,12 @@ def _distribute_subtitle_text(document: dict[str, Any], text: str, *, protected_
     beats = document.get('beats', [])
     units = [(str(beat['event_id']), str(unit)) for beat in beats for unit in [''.join(beat.get('subtitle_units', beat.get('caption_units', [])))]]
     if not units or len({str(beat['event_id']) for beat in beats}) != len(beats):
-        raise StageContractError('REDACTED_1494')
+        raise StageContractError('REDACTED_209')
     positions = [index for index, character in enumerate(text) if _normalize_text(character)]
     target = ''.join((text[index] for index in positions))
     count = len(units)
     if len(target) < count:
-        raise StageContractError('REDACTED_1495')
+        raise StageContractError('REDACTED_210')
     max_chars = len(target)
     boundaries = [0, *positions[1:], len(text)]
     names = list(protected_names if protected_names is not None else document.get('caption_layout', {}).get('names', []))
@@ -1785,14 +1789,14 @@ def _distribute_subtitle_text(document: dict[str, Any], text: str, *, protected_
                 chunk = valid_chunk(start, end)
                 if chunk is None:
                     continue
-                boundary_penalty = int(end < len(target) and chunk[-1] not in 'REDACTED_1496')
+                boundary_penalty = int(end < len(target) and chunk[-1] not in 'REDACTED_211')
                 candidate = (score[0] + row[-1], score[1] + boundary_penalty, score[2] + abs(len(source) - (end - start)))
                 if end not in next_frontier or candidate < next_frontier[end]:
                     next_frontier[end], parent[end] = (candidate, start)
         frontier = next_frontier
         parents.append(parent)
     if len(target) not in frontier:
-        raise StageContractError('REDACTED_1497')
+        raise StageContractError('REDACTED_212')
     assigned: list[str] = []
     end = len(target)
     for parent in reversed(parents):
@@ -1800,8 +1804,8 @@ def _distribute_subtitle_text(document: dict[str, Any], text: str, *, protected_
         assigned.append(str(chunks[start, end]))
         end = start
     assigned.reverse()
-    if re.sub('REDACTED_1498', '', ''.join(assigned)) != re.sub('REDACTED_1498', '', text):
-        raise StageContractError('REDACTED_1499')
+    if re.sub('REDACTED_213', '', ''.join(assigned)) != re.sub('REDACTED_213', '', text):
+        raise StageContractError('REDACTED_214')
     result: dict[str, list[str]] = {}
     for (event_id, _old), unit in zip(units, assigned, strict=True):
         try:
@@ -1815,8 +1819,8 @@ def _subtitle_changes(instruction: str) -> tuple[dict[str, list[str]], list[tupl
     text = instruction.strip()
     by_event: dict[str, list[str]] = {}
     replacements: list[tuple[str, str]] = []
-    replace_all = any((token in text for token in ('REDACTED_1500', 'REDACTED_1501', 'REDACTED_1502')))
-    ordinal_match = re.search('REDACTED_1503', text)
+    replace_all = any((token in text for token in ('REDACTED_215', 'REDACTED_216', 'REDACTED_217')))
+    ordinal_match = re.search('REDACTED_218', text)
     occurrence_ordinal = int(ordinal_match.group(1)) if ordinal_match else None
     try:
         value = json.loads(text)
@@ -1836,15 +1840,15 @@ def _subtitle_changes(instruction: str) -> tuple[dict[str, list[str]], list[tupl
             if old and new:
                 replacements.append((old, new))
     if not by_event and (not replacements):
-        natural_text = re.sub('REDACTED_1504', '', text).strip()
-        natural = re.search('REDACTED_1505', natural_text)
+        natural_text = re.sub('REDACTED_219', '', text).strip()
+        natural = re.search('REDACTED_220', natural_text)
         if natural:
-            old = natural.group(1).strip('REDACTED_1506')
-            new = natural.group(2).strip('REDACTED_1506')
+            old = natural.group(1).strip('REDACTED_221')
+            new = natural.group(2).strip('REDACTED_221')
             if old and new:
                 replacements.append((old, new))
     if not by_event and (not replacements):
-        raise StageContractError('REDACTED_1507')
+        raise StageContractError('REDACTED_222')
     return (by_event, replacements, replace_all, occurrence_ordinal)
 
 def prepare_subtitle_modification(package_root: Path, package_name: str, slots: list[str], instruction: str, *, presentation_only: bool=False) -> dict[str, Any]:
@@ -1862,7 +1866,7 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
         by_event, replacements, replace_all, occurrence_ordinal = ({}, [], False, None)
     elif complete_text is not None:
         if len(slots) != 1:
-            raise StageContractError('REDACTED_1508')
+            raise StageContractError('REDACTED_223')
         by_event = _distribute_subtitle_text(copies[slots[0]], complete_text, protected_names=caption_context['names'])
         replacements, replace_all, occurrence_ordinal = ([], False, None)
     else:
@@ -1871,7 +1875,7 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
     known_events = {str(beat.get('event_id', '')) for document in copies.values() for beat in document.get('beats', []) if isinstance(beat, dict)}
     unknown_events = sorted(set(by_event) - known_events)
     if unknown_events:
-        raise StageContractError(f'REDACTED_1509{unknown_events}')
+        raise StageContractError(f'REDACTED_224{unknown_events}')
     occurrences: dict[tuple[str, str], list[tuple[str, str, int, int]]] = {}
     for old, new in replacements:
         matches: list[tuple[str, str, int, int]] = []
@@ -1891,13 +1895,13 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
                         matches.append((slot, event_id, index, position))
                         start = position + len(old)
         if not matches:
-            raise StageContractError(f'REDACTED_1510{old}')
+            raise StageContractError(f'REDACTED_225{old}')
         if occurrence_ordinal is not None:
             if occurrence_ordinal < 1 or occurrence_ordinal > len(matches):
-                raise StageContractError(f'REDACTED_1511{old}REDACTED_1512{len(matches)}REDACTED_1513{occurrence_ordinal}REDACTED_1514')
+                raise StageContractError(f'REDACTED_226{old}REDACTED_227{len(matches)}REDACTED_228{occurrence_ordinal}REDACTED_229')
             matches = [matches[occurrence_ordinal - 1]]
         elif len(matches) > 1 and (not replace_all):
-            raise StageContractError(f'REDACTED_1511{old}REDACTED_1515{len(matches)}REDACTED_1516')
+            raise StageContractError(f'REDACTED_226{old}REDACTED_230{len(matches)}REDACTED_231')
         occurrences[old, new] = matches
     for slot, document in copies.items():
         for beat in document.get('beats', []):
@@ -1919,7 +1923,7 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
                     unit = display_units[index]
                     for position in sorted(positions, reverse=True):
                         if unit[position:position + len(old)] != old:
-                            raise StageContractError(f'{slot}/{event_id}REDACTED_1517')
+                            raise StageContractError(f'{slot}/{event_id}REDACTED_232')
                         unit = unit[:position] + new + unit[position + len(old):]
                     display_units[index] = unit
                     changed.append({'slot': slot, 'event_id': event_id, 'unit_index': index, 'occurrence_positions': sorted(positions), 'from': old, 'to': new})
@@ -1941,7 +1945,7 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
             if document.get('caption_layout') or changed_events == {beat['event_id'] for beat in document['beats']}:
                 document['caption_layout'] = {'version': 1, 'names': names}
     if not changed and (not presentation_only):
-        raise StageContractError('REDACTED_1518')
+        raise StageContractError('REDACTED_233')
     try:
         from scripts.aheng_stage_contracts import locked_script_source
     except ImportError:
@@ -1954,7 +1958,7 @@ def prepare_subtitle_modification(package_root: Path, package_name: str, slots: 
         for beat in copies[slot]['beats']:
             displayed = beat.get('subtitle_units', beat['caption_units'])
             if not displayed or any((not str(unit).strip() for unit in displayed)):
-                raise StageContractError(f'{slot}REDACTED_1519')
+                raise StageContractError(f'{slot}REDACTED_234')
     bundle = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, artifacts=copies)
     for slot in slots:
         bind_stage_inputs(package_root, PHASE, bundle['artifacts'][slot], slot, expected=bundle['workflow_inputs'][slot])
@@ -1964,9 +1968,9 @@ def publish_subtitle_modification(package_root: Path, package_name: str, prepare
     slots = normalize_slots(prepared.get('slots', []))
     bundle = prepared.get('bundle')
     if not isinstance(bundle, dict) or not isinstance(bundle.get('artifacts'), dict):
-        raise StageContractError('REDACTED_1520')
+        raise StageContractError('REDACTED_235')
     paths = _copy_paths(package_root, slots)
-    write_json_batch({paths[slot]: bundle['artifacts'][slot] for slot in slots}, allowed_root=package_root / 'REDACTED_1325', after_write=lambda: _verify_published_copy_documents(paths, {slot: bundle['artifacts'][slot] for slot in slots}))
+    write_json_batch({paths[slot]: bundle['artifacts'][slot] for slot in slots}, allowed_root=package_root / 'REDACTED_30', after_write=lambda: _verify_published_copy_documents(paths, {slot: bundle['artifacts'][slot] for slot in slots}))
     return {'ok': True, 'phase': PHASE, 'operation': 'subtitle_display_only', 'slots': slots, 'changed': list(prepared.get('changed', [])), 'preserved': ['script', 'spoken_text', 'audio', 'visual_program']}
 
 def _script_delivery_documents(package_root, slots, operation, bundle_path=None):
@@ -1977,28 +1981,28 @@ def _script_delivery_documents(package_root, slots, operation, bundle_path=None)
         from content_package_gate import direction_task_binding_for_package
         from tts_writing_facts import direction_facts_need_refresh
     if operation.get('delivery_target') != 'script' or not operation.get('operation_id') or (not slots) or (not set(slots) <= set(operation.get('scope_slots', []))):
-        raise StageContractError('REDACTED_1521')
+        raise StageContractError('REDACTED_236')
     binding = direction_task_binding_for_package(package_root, slot=slots[0])
     task_id = binding['direction_task_id']
     if direction_facts_need_refresh(package_root, task_id):
-        raise StageContractError('REDACTED_1522')
-    draft_path = bundle_path or package_root / 'REDACTED_1523'
+        raise StageContractError('REDACTED_237')
+    draft_path = bundle_path or package_root / 'REDACTED_238'
     bundle = read_json(draft_path)
     if operation.get('kind') == 'copy':
-        owned = all((bundle.get('artifacts', {}).get(slot, {}).get('REDACTED_1384', {}).get('operation_id') == operation['operation_id'] for slot in slots))
+        owned = all((bundle.get('artifacts', {}).get(slot, {}).get('REDACTED_91', {}).get('operation_id') == operation['operation_id'] for slot in slots))
     else:
         owned = bundle.get('operation_id') == operation['operation_id'] and bundle.get('direction_task_id') == task_id
     if not owned:
-        raise StageContractError('REDACTED_1524')
+        raise StageContractError('REDACTED_239')
     stories = _load_ready_stories(package_root, slots)
     if any((stories[slot].get('direction_task_id') != task_id for slot in slots)):
-        raise StageContractError('REDACTED_1525')
+        raise StageContractError('REDACTED_240')
     copies = load_stage_bundle(draft_path, phase=PHASE, package_root=package_root, package_name=package_root.name, slots=slots, allow_slot_superset=True)
     _validate_copy_content(package_root, slots, stories, copies)
     draft_identity = {**_file_state(draft_path), 'sha256': hashlib.sha256(draft_path.read_bytes()).hexdigest()}
     for slot, document in copies.items():
-        body = {k: v for k, v in document.items() if k != 'REDACTED_1349'}
-        document['REDACTED_1349']['script_delivery'] = {'operation_id': operation['operation_id'], 'direction_task_id': task_id, 'draft': draft_identity, 'slot': slot, 'content_sha256': hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()}
+        body = {k: v for k, v in document.items() if k != 'REDACTED_56'}
+        document['REDACTED_56']['script_delivery'] = {'operation_id': operation['operation_id'], 'direction_task_id': task_id, 'draft': draft_identity, 'slot': slot, 'content_sha256': hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()}
     return copies
 
 def script_delivery_evidence(package_root, slots, operation=None):
@@ -2012,9 +2016,9 @@ def _script_delivery_readback(package_root, slots, copies):
     evidence = {}
     for slot, path in paths.items():
         document = assert_current_stage(package_root, 'copy', slot)
-        if document['REDACTED_1349'].get('committed_modified_ns') != path.stat().st_mtime_ns:
-            raise StageContractError(f'{slot}REDACTED_1526')
-        evidence[slot] = {**_file_state(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'REDACTED_1527': document['REDACTED_1349']['script_delivery']}
+        if document['REDACTED_56'].get('committed_modified_ns') != path.stat().st_mtime_ns:
+            raise StageContractError(f'{slot}REDACTED_241')
+        evidence[slot] = {**_file_state(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'REDACTED_242': document['REDACTED_56']['script_delivery']}
     return evidence
 
 async def commit_copies(package_root: Path, package_name: str, slots: list[str], bundle_path: Path) -> dict[str, Any]:
@@ -2064,12 +2068,12 @@ def locked_copy_execution_context(document: dict[str, Any]) -> dict[str, Any]:
     beats = document.get('beats', [])
     voices = document.get('resolved_voice_sequence', [])
     if not beats or len(beats) != len(voices) or document.get('voice_route') != 'tts_only':
-        raise StageContractError('REDACTED_1528')
+        raise StageContractError('REDACTED_243')
     for beat, voice in zip(beats, voices, strict=True):
         if beat.get('voice_mode') != 'tts' or voice.get('voice_mode') != 'tts' or beat.get('event_id') != voice.get('event_id') or (beat.get('text') != voice.get('final_text')) or (''.join(beat.get('caption_units', [])) != beat.get('text')):
-            raise StageContractError('REDACTED_1529')
+            raise StageContractError('REDACTED_244')
     if ''.join((row['text'] for row in beats)) != document.get('script'):
-        raise StageContractError('REDACTED_1530')
+        raise StageContractError('REDACTED_245')
     return {'conversion_mode': 'long_conversion', 'duration_requirement': {'kind': 'none'}, 'writing_context': {'event_spine': [{'event_id': row['event_id'], 'statement': row['text'], 'voice_mode': 'tts'} for row in beats]}, 'delivery_story': {'voice_route': 'tts_only', 'beats': [{'delivery_event_id': row['event_id'], 'origin': 'tts_bridge', 'statement': row['text']} for row in beats]}}
 
 def prepare_locked_script(package_root: Path, slot: str, source: Path, *, replace_existing: bool=False) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -2080,39 +2084,39 @@ def prepare_locked_script(package_root: Path, slot: str, source: Path, *, replac
     source = source.expanduser().resolve()
     output = _copy_paths(package_root, [slot])[slot]
     source_identity = _file_state(source)
-    if source.suffix.casefold() in {'REDACTED_535', 'REDACTED_1255'}:
+    if source.suffix.casefold() in {'REDACTED_246', 'REDACTED_247'}:
         text = source.read_text(encoding='utf-8-sig').strip()
         if not text:
-            raise StageContractError('REDACTED_1531')
+            raise StageContractError('REDACTED_248')
         sequence = [{'kind': 'tts_bridge', 'caption_units': [text]}]
         reference_sample_id = None
     else:
         saved = read_json(source)
         if saved.get('workflow_rejection'):
-            raise StageContractError('REDACTED_1532')
+            raise StageContractError('REDACTED_249')
         request = saved.get('request', {})
         if request.get('output_scope', {}).get('requested_slots') != [slot]:
-            raise StageContractError('REDACTED_1533')
+            raise StageContractError('REDACTED_250')
         compiled = creative_authoring.compile_writing_result(saved.get('result'), request)
         article = compiled['stories'][0]
         sequence = article['voice_sequence']
         reference_sample_id = article['reference_sample_id']
     if not sequence or any((row.get('kind') != 'tts_bridge' for row in sequence)):
-        raise StageContractError('REDACTED_1534')
+        raise StageContractError('REDACTED_251')
     if output.is_file():
         saved_current = read_json(output)
         same_source = saved_current.get('script_origin', {}).get('source_path') == str(source)
-        source_is_current = any((isinstance(row, dict) and row.get('path') == source_identity['path'] and (row.get('bytes') == source_identity['bytes']) and (row.get('modified_ns') == source_identity['modified_ns']) for row in saved_current.get('REDACTED_1349', {}).get('inputs', [])))
+        source_is_current = any((isinstance(row, dict) and row.get('path') == source_identity['path'] and (row.get('bytes') == source_identity['bytes']) and (row.get('modified_ns') == source_identity['modified_ns']) for row in saved_current.get('REDACTED_56', {}).get('inputs', [])))
         if same_source and source_is_current:
             current = assert_current_stage(package_root, 'copy', slot)
             validate_copies(package_root, [slot], prepared_copies={slot: current})
             if _file_state(source) != source_identity:
-                raise StageContractError('REDACTED_1535')
+                raise StageContractError('REDACTED_252')
             return (current, source_identity)
         if same_source and (not replace_existing):
-            raise StageContractError('REDACTED_1536')
+            raise StageContractError('REDACTED_253')
         if not replace_existing:
-            raise StageContractError('REDACTED_1537')
+            raise StageContractError('REDACTED_254')
     beats, voices = ([], [])
     caption_context = caption_context_for_package(package_root)
     for index, row in enumerate(sequence):
@@ -2120,7 +2124,7 @@ def prepare_locked_script(package_root: Path, slot: str, source: Path, *, replac
         text = ''.join(captions)
         if _looks_like_two_voice_dialogue(str(row.get('caption_units', [''])[0])):
             text = str(row['caption_units'][0]).strip()
-        event_id = f'{slot}REDACTED_1538{index + 1:02d}'
+        event_id = f'{slot}REDACTED_255{index + 1:02d}'
         beats.append({'beat_index': index, 'event_id': event_id, 'voice_mode': 'tts', 'text': text, 'caption_units': captions, 'evidence_refs': []})
         voices.append({'sequence_index': index + 1, 'event_id': event_id, 'kind': 'tts_bridge', 'voice_mode': 'tts', 'final_text': text, 'caption_units': captions, 'source_event_ids': row.get('supports_source_event_ids', []), 'source_ranges': [], 'text_to_source_mapping': []})
     document = {'schema_version': 6, 'slot': slot, 'voice_route': 'tts_only', 'script': ''.join((row['text'] for row in beats)), 'beats': beats, 'resolved_voice_sequence': voices, 'packaging_owner': 'execution', 'caption_layout': caption_context, 'script_origin': {**script_origin_for_authoring_path('locked_copy_entry'), 'source_path': str(source)}}
@@ -2129,14 +2133,14 @@ def prepare_locked_script(package_root: Path, slot: str, source: Path, *, replac
     _canonical_voice_nodes(document)
     locked_copy_execution_context(document)
     if _file_state(source) != source_identity:
-        raise StageContractError('REDACTED_1535')
+        raise StageContractError('REDACTED_252')
     return (document, source_identity)
 
 async def commit_locked_script(package_root: Path, slot: str, source: Path, *, expected_source_identity: dict[str, Any] | None=None, existing_tts_identities: list[dict[str, Any]] | None=None, replace_existing: bool=False, operation_id: str='') -> Path:
     source = source.expanduser().resolve()
     document, source_identity = prepare_locked_script(package_root, slot, source, replace_existing=replace_existing)
     if expected_source_identity is not None and source_identity != expected_source_identity:
-        raise StageContractError('REDACTED_1539')
+        raise StageContractError('REDACTED_256')
     output = _copy_paths(package_root, [slot])[slot]
     current_source = None
     current_document: dict[str, Any] | None = None
@@ -2158,11 +2162,11 @@ async def commit_locked_script(package_root: Path, slot: str, source: Path, *, e
         if current_tts == registered_tts:
             return output
     if output.is_file() and (not replace_existing):
-        raise StageContractError('REDACTED_1540')
+        raise StageContractError('REDACTED_257')
     if registered_tts:
         beats = [row for row in document.get('beats', []) if isinstance(row, dict)]
         if len(registered_tts) != len(beats):
-            raise StageContractError('REDACTED_1541')
+            raise StageContractError('REDACTED_258')
         package_root = package_root.expanduser().resolve()
         receipt_path = package_root / TTS_DIRECTORY / 'podcast_tts_generation.json'
         receipt = read_json(receipt_path) if receipt_path.is_file() else {'nodes': []}
@@ -2177,15 +2181,15 @@ async def commit_locked_script(package_root: Path, slot: str, source: Path, *, e
             try:
                 relative_audio = audio_path.relative_to(package_root).as_posix()
             except ValueError as exc:
-                raise StageContractError('REDACTED_1542') from exc
+                raise StageContractError('REDACTED_259') from exc
             if not audio_path.is_file() or _file_state(audio_path) != expected_tts:
-                raise StageContractError('REDACTED_1543')
+                raise StageContractError('REDACTED_260')
             duration_us = common.probe_duration_us(audio_path)
             if duration_us <= 0:
-                raise StageContractError('REDACTED_1544')
+                raise StageContractError('REDACTED_261')
             beat['audio_path'] = relative_audio
             beat['audio_duration_us'] = duration_us
-            nodes.append({'slot': slot, 'node': index, 'speaker': 'REDACTED_1545', 'backend': 'existing_tts', 'authored_text': str(beat.get('text', '')), 'visible_chars': common.visible_chars(str(beat.get('text', ''))), 'duration_us': duration_us, 'path': relative_audio, 'bytes': expected_tts['bytes'], 'modified_ns': expected_tts['modified_ns']})
+            nodes.append({'slot': slot, 'node': index, 'speaker': 'REDACTED_262', 'backend': 'existing_tts', 'authored_text': str(beat.get('text', '')), 'visible_chars': common.visible_chars(str(beat.get('text', ''))), 'duration_us': duration_us, 'path': relative_audio, 'bytes': expected_tts['bytes'], 'modified_ns': expected_tts['modified_ns']})
         receipt['nodes'] = nodes
         expected = stage_input_identities(package_root, 'copy', slot, consumer_document=document)
         prepared = copy_module.deepcopy(document)
@@ -2194,29 +2198,29 @@ async def commit_locked_script(package_root: Path, slot: str, source: Path, *, e
         writes: dict[Path, Any] = {output: prepared, receipt_path: receipt}
         if output.is_file():
             if not operation_id.strip():
-                raise StageContractError('REDACTED_1546')
-            writes[package_root / 'REDACTED_1301' / 'operations' / operation_id / 'replaced-copy.json'] = {'schema_version': 1, 'operation_id': operation_id, 'slot': slot, 'copy_identity': _file_state(output), 'copy': read_json(output), 'tts_nodes': previous_slot_nodes}
+                raise StageContractError('REDACTED_263')
+            writes[package_root / 'REDACTED_31' / 'operations' / operation_id / 'replaced-copy.json'] = {'schema_version': 1, 'operation_id': operation_id, 'slot': slot, 'copy_identity': _file_state(output), 'copy': read_json(output), 'tts_nodes': previous_slot_nodes}
         write_json_batch(writes, allowed_root=package_root, after_write=lambda: _verify_published_copies({slot: output}, {slot: prepared}, receipt_path, receipt))
         return output
     expected = stage_input_identities(package_root, 'copy', slot, consumer_document=document)
     prepared, tts_receipt = await _materialize_tts(package_root, [slot], {slot: document})
     _validate_materialized_sound_outputs(package_root, [slot], prepared)
     if _file_state(source) != source_identity:
-        raise StageContractError('REDACTED_1547')
+        raise StageContractError('REDACTED_264')
     bind_stage_inputs(package_root, 'copy', prepared[slot], slot, expected=expected)
     receipt_path = package_root / TTS_DIRECTORY / 'podcast_tts_generation.json'
     write_json_batch({output: prepared[slot], receipt_path: tts_receipt}, allowed_root=package_root, after_write=lambda: _verify_published_copies({slot: output}, prepared, receipt_path, tts_receipt))
     return output
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description='REDACTED_1548')
+    parser = argparse.ArgumentParser(description='REDACTED_265')
     parser.add_argument('command', choices=('context', 'preview', 'validate', 'revise', 'commit'))
-    parser.add_argument('REDACTED_1549', required=True)
-    parser.add_argument('REDACTED_1550')
-    parser.add_argument('REDACTED_1551', action='append', default=[])
-    parser.add_argument('REDACTED_1552', help='REDACTED_1553')
-    parser.add_argument('REDACTED_1554')
-    parser.add_argument('REDACTED_1555', type=int, default=1200)
+    parser.add_argument('REDACTED_266', required=True)
+    parser.add_argument('REDACTED_267')
+    parser.add_argument('REDACTED_268', action='append', default=[])
+    parser.add_argument('REDACTED_269', help='REDACTED_270')
+    parser.add_argument('REDACTED_271')
+    parser.add_argument('REDACTED_272', type=int, default=1200)
     return parser
 
 async def async_main(argv: list[str] | None=None) -> int:
@@ -2227,7 +2231,7 @@ async def async_main(argv: list[str] | None=None) -> int:
         result = build_copy_context(package_root, package_name, slots)
     elif args.command == 'preview':
         if not args.input:
-            raise StageContractError('REDACTED_1556')
+            raise StageContractError('REDACTED_273')
         result = preview_copies(package_root, package_name, slots, Path(args.input))
     elif args.command == 'validate':
         result = {'ok': True, 'phase': PHASE, 'slots': list(validate_copies(package_root, slots))}
@@ -2235,7 +2239,7 @@ async def async_main(argv: list[str] | None=None) -> int:
         result = author_copy_revision(package_root, package_name, slots, model=args.model, timeout_seconds=args.timeout_seconds)
     else:
         if not args.input:
-            raise StageContractError('REDACTED_1557')
+            raise StageContractError('REDACTED_274')
         result = await commit_copies(package_root, package_name, slots, Path(args.input))
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -2246,6 +2250,6 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except creative_authoring.VoiceBoundaryError as exc:
-        raise SystemExit(json.dumps({'error': {'code': 'original_voice_boundary_unresolved', 'stage': PHASE, 'repairable': False, 'message': str(exc), 'issues': exc.issues, 'REDACTED_1266': 'REDACTED_1558'}}, ensure_ascii=False)) from exc
+        raise SystemExit(json.dumps({'error': {'code': 'original_voice_boundary_unresolved', 'stage': PHASE, 'repairable': False, 'message': str(exc), 'issues': exc.issues, 'REDACTED_275': 'REDACTED_276'}}, ensure_ascii=False)) from exc
     except (StageContractError, ValueError, OSError, KeyError) as exc:
         raise SystemExit(str(exc)) from exc

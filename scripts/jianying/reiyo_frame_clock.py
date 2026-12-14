@@ -14,7 +14,7 @@ def frame_realization_for_build(project):
     path = Path(project['transaction']['path']) / 'build_result.json'
     build = json.loads(path.read_bytes())
     if build.get('plan') != project['plan']:
-        raise NativeClockError('REDACTED_11684')
+        raise NativeClockError('REDACTED_1')
     return build.get('native_frame_realization')
 
 class FrameClock:
@@ -22,7 +22,7 @@ class FrameClock:
     def __init__(self, fps, frame_extensions=()):
         self.fps = Fraction(str(fps))
         if not 0 < self.fps <= 240:
-            raise NativeClockError('REDACTED_11685')
+            raise NativeClockError('REDACTED_2')
         self.frame_us = Fraction(1000000, 1) / self.fps
         self.frame_extensions = list(frame_extensions)
 
@@ -32,7 +32,7 @@ class FrameClock:
     def index(self, microseconds):
         value = Fraction(microseconds)
         if value < 0:
-            raise NativeClockError('REDACTED_11686')
+            raise NativeClockError('REDACTED_3')
         index = math.ceil(value / self.frame_us)
         if index and self.time(index - 1) == value:
             return index - 1
@@ -51,7 +51,7 @@ class FrameClock:
         end = start + int(timerange['duration'])
         first, last = (self.index(start), self.index(end))
         if last <= first:
-            raise NativeClockError(f'REDACTED_11687{self.fps}REDACTED_11688{first}REDACTED_11689{last}')
+            raise NativeClockError(f'REDACTED_4{self.fps}REDACTED_5{first}REDACTED_6{last}')
         begin, finish = (self.at(start), self.at(end))
         return {'start': begin, 'duration': finish - begin}
 
@@ -74,7 +74,7 @@ def omit_zero_frame_speaker_fragments(schedule, fps, protected_span_ids=()):
 def expression_sound_on_native_clock(item, fps):
     anchor = item.get('selection', {}).get('anchor', {})
     if not isinstance(anchor.get('time_us'), int) or isinstance(anchor.get('time_us'), bool):
-        raise NativeClockError('REDACTED_11690')
+        raise NativeClockError('REDACTED_7')
     clock = FrameClock(fps)
     realized = copy.deepcopy(item)
     native_anchor = clock.at(anchor['time_us'])
@@ -91,14 +91,14 @@ def expression_sound_on_native_clock(item, fps):
     return realized
 
 def _float32(value):
-    return struct.unpack('REDACTED_11292', struct.pack('REDACTED_11292', float(value)))[0]
+    return struct.unpack('REDACTED_8', struct.pack('REDACTED_8', float(value)))[0]
 
 def _picture_speed(source_duration, target_duration):
     ratio = Fraction(source_duration, target_duration)
     speed = _float32(ratio)
     if Fraction(speed) > ratio:
-        bits = struct.unpack('REDACTED_11691', struct.pack('REDACTED_11292', speed))[0]
-        speed = struct.unpack('REDACTED_11292', struct.pack('REDACTED_11691', bits - 1))[0]
+        bits = struct.unpack('REDACTED_9', struct.pack('REDACTED_8', speed))[0]
+        speed = struct.unpack('REDACTED_8', struct.pack('REDACTED_9', bits - 1))[0]
     return speed
 
 def _coverage(document, track_name, materials, *, rendered):
@@ -114,7 +114,7 @@ def _coverage(document, track_name, materials, *, rendered):
                     with wave.open(path, 'rb') as stream:
                         rate, count = (stream.getframerate(), stream.getnframes())
                 except (OSError, wave.Error) as exc:
-                    raise NativeClockError('REDACTED_11692' + path) from exc
+                    raise NativeClockError('REDACTED_10' + path) from exc
                 rows[path] = {'sample_rate': rate, 'sample_count': count, 'events': {}}
             row = rows[path]
             source, target = (segment['source_timerange'], segment['target_timerange'])
@@ -124,7 +124,7 @@ def _coverage(document, track_name, materials, *, rendered):
             left = max(0, round(Fraction(source.get('start', 0) * row['sample_rate'], 1000000)))
             right = min(row['sample_count'], round((source.get('start', 0) + duration) * row['sample_rate'] / 1000000))
             if right <= left:
-                raise NativeClockError('REDACTED_11693')
+                raise NativeClockError('REDACTED_11')
             row['events'][left] = row['events'].get(left, 0) + 1
             row['events'][right] = row['events'].get(right, 0) - 1
     for row in rows.values():
@@ -137,12 +137,12 @@ def _coverage(document, track_name, materials, *, rendered):
             depth += delta
             previous = at
         if depth:
-            raise NativeClockError('REDACTED_11694')
+            raise NativeClockError('REDACTED_12')
         row['coverage_with_multiplicity'] = coverage
     return rows
 
 def _geometry_points(original, realized, clock):
-    properties = {'REDACTED_11293', 'REDACTED_11294', 'REDACTED_11295', 'REDACTED_11296', 'UNIFORM_SCALE'}
+    properties = {'REDACTED_13', 'REDACTED_14', 'REDACTED_15', 'REDACTED_16', 'UNIFORM_SCALE'}
     old_target, old_source = (original['target_timerange'], original['source_timerange'])
     new_target, new_source = (realized['target_timerange'], realized['source_timerange'])
     for group in realized.get('common_keyframes', []):
@@ -151,7 +151,7 @@ def _geometry_points(original, realized, clock):
         points = group.get('keyframe_list', [])
         old_times = [point.get('time_offset', 0) for point in points]
         if old_times != sorted(old_times):
-            raise NativeClockError('REDACTED_11695')
+            raise NativeClockError('REDACTED_17')
         for point, source_time in zip(points, old_times):
             global_time = old_target.get('start', 0) + Fraction((source_time - old_source.get('start', 0)) * old_target['duration'], old_source['duration'])
             global_time = round(global_time)
@@ -160,7 +160,7 @@ def _geometry_points(original, realized, clock):
         clusters = []
         for point in points:
             if point.get('curveType', 'Line') != 'Line':
-                raise NativeClockError('REDACTED_11696')
+                raise NativeClockError('REDACTED_18')
             if clusters and clusters[-1][0]['time_offset'] == point['time_offset']:
                 clusters[-1].append(point)
             else:
@@ -186,7 +186,7 @@ def _voice_frame_extensions(document, voice_track, materials, speech, clock):
         source_duration = Fraction(last_sample * 1000000, pcm['sample_rate']) - source.get('start', 0)
         rate = _float32(segment.get('speed', 1))
         if not math.isfinite(rate) or rate <= 0:
-            raise NativeClockError('REDACTED_11697')
+            raise NativeClockError('REDACTED_19')
         speed = Fraction(str(rate))
         required = math.ceil(source_duration / speed / clock.frame_us)
         first = clock.index(target['start'])
@@ -217,7 +217,7 @@ def _fit_picture_frames(track, clock, synchronized_segments):
         capacities = [clock.index(row['target_timerange']['start'] + picture_display_capacity_us(row['source_timerange']['duration'], minimum_rate=minimum_rate)) - clock.index(row['target_timerange']['start']) if source_frame_capacity > 0 else 0 for row, source_frame_capacity in zip(run, source_frame_capacities)]
         preferred = [clock.index(row['target_timerange']['start'] + row['target_timerange']['duration']) - clock.index(row['target_timerange']['start']) for row in run]
         if any((capacity < 1 for capacity in capacities)) or not len(run) <= end - start <= sum(capacities):
-            raise NativeClockError(f'REDACTED_11698{clock.fps}REDACTED_11699{len(run)}REDACTED_11700{end - start}REDACTED_11701{capacities}')
+            raise NativeClockError(f'REDACTED_20{clock.fps}REDACTED_21{len(run)}REDACTED_22{end - start}REDACTED_23{capacities}')
         durations = fit_picture_durations(end - start, [1] * len(run), capacities, preferred)
         cursor = start
         for segment, count in zip(run, durations):
@@ -228,13 +228,13 @@ def _fit_picture_frames(track, clock, synchronized_segments):
             cursor += count
     return ranges
 
-def realize_document(document, *, voice_track='REDACTED_10876', picture_tracks=(), synchronized_segments=()):
+def realize_document(document, *, voice_track='REDACTED_24', picture_tracks=(), synchronized_segments=()):
     result = copy.deepcopy(document)
     clock = FrameClock(document['fps'])
     materials = {row['id']: row for kind in ('videos', 'audios', 'texts') for row in document.get('materials', {}).get(kind, [])}
     speech_before = _coverage(document, voice_track, materials, rendered=False)
     if speech_before != _coverage(document, voice_track, materials, rendered=True):
-        raise NativeClockError('REDACTED_11702')
+        raise NativeClockError('REDACTED_25')
     source_clock = clock
     extensions = _voice_frame_extensions(document, voice_track, materials, speech_before, source_clock)
     clock = FrameClock(document['fps'], extensions)
@@ -245,14 +245,14 @@ def realize_document(document, *, voice_track='REDACTED_10876', picture_tracks=(
         for original, segment in zip(original_track['segments'], track['segments']):
             target = original.get('target_timerange')
             if not target:
-                raise NativeClockError('REDACTED_11703')
+                raise NativeClockError('REDACTED_26')
             fitted_picture = fitted.get(segment['id'])
             nominal_target = fitted_picture[0] if fitted_picture else target
             segment['target_timerange'] = clock.span(nominal_target)
             source = original.get('source_timerange')
             speed = _float32(original.get('speed', 1))
             if not math.isfinite(speed) or speed <= 0:
-                raise NativeClockError('REDACTED_11697')
+                raise NativeClockError('REDACTED_19')
             if source:
                 if track['type'] == 'video':
                     if fitted_picture:
@@ -280,10 +280,20 @@ def realize_document(document, *, voice_track='REDACTED_10876', picture_tracks=(
     speech_selected = _coverage(result, voice_track, materials, rendered=False)
     speech_renderable = _coverage(result, voice_track, materials, rendered=True)
     if speech_before != speech_selected:
-        raise NativeClockError('REDACTED_11704')
+        raise NativeClockError('REDACTED_27')
     if speech_before != speech_renderable:
-        raise NativeClockError('REDACTED_11705')
+        raise NativeClockError('REDACTED_28')
     return (result, {'version': 2 if extensions else 1, 'method': 'explicit_rational_ceiling_frame_boundaries', 'frame_extensions': extensions, 'fps': str(clock.fps), 'segments': records, 'speech_selected_samples_preserved': True, 'speech_renderable_samples_preserved': True, 'speech_sample_coverage': speech_before, 'actual_listening': False, 'final_join_review_required': True, 'native_app_save_verified': False})
+
+def _extend_native_still(material, source_range):
+    if getattr(material, 'material_type', None) != 'photo':
+        return False
+    from PIL import Image
+    with Image.open(material.path) as image:
+        if getattr(image, 'is_animated', False):
+            return False
+    material.duration = max(material.duration, source_range['start'] + source_range['duration'])
+    return True
 
 def _held_visual_tail(source, source_range, duration, output_dir):
     import hashlib
@@ -297,22 +307,22 @@ def _held_visual_tail(source, source_range, duration, output_dir):
     stat = source.stat()
     identity = {'source': str(source), 'bytes': stat.st_size, 'modified_ns': stat.st_mtime_ns, 'selected_source': source_range, 'native_source_duration_us': duration}
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
-    target = guard_ffmpeg_output(Path(output_dir) / ('frame_tail_' + key + 'REDACTED_1051'), 'visual_proxy')
+    target = guard_ffmpeg_output(Path(output_dir) / ('frame_tail_' + key + 'REDACTED_29'), 'visual_proxy')
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.is_file() or _probe_media_duration_us(target) < duration:
         pending = target.with_suffix('.pending.mp4')
         try:
-            completed = subprocess.run(['ffmpeg', 'REDACTED_1011', 'REDACTED_1012', 'error', 'REDACTED_1021', 'REDACTED_2710', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_2711', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_1013', f"{source_range['start'] / 1000000:.6f}", 'REDACTED_1015', str(source), 'REDACTED_1017', f"REDACTED_11706{source_range['duration'] / 1000000:.6f}REDACTED_11707{(duration - source_range['duration'] + 100000) / 1000000:.6f}", 'REDACTED_1056', f'{duration / 1000000:.6f}', 'REDACTED_1016', 'REDACTED_1059', 'libx264', 'REDACTED_1060', 'medium', 'REDACTED_1061', '18', 'REDACTED_2710', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_2405', 'yuv420p', 'REDACTED_1090', 'REDACTED_1091', str(pending)], capture_output=True, text=True)
+            completed = subprocess.run(['ffmpeg', 'REDACTED_30', 'REDACTED_31', 'error', 'REDACTED_32', 'REDACTED_33', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_34', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_35', f"{source_range['start'] / 1000000:.6f}", 'REDACTED_36', str(source), 'REDACTED_37', f"REDACTED_38{source_range['duration'] / 1000000:.6f}REDACTED_39{(duration - source_range['duration'] + 100000) / 1000000:.6f}", 'REDACTED_40', f'{duration / 1000000:.6f}', 'REDACTED_41', 'REDACTED_42', 'libx264', 'REDACTED_43', 'medium', 'REDACTED_44', '18', 'REDACTED_33', str(PROJECT_BUILD_MEDIA_THREADS), 'REDACTED_45', 'yuv420p', 'REDACTED_46', 'REDACTED_47', str(pending)], capture_output=True, text=True)
             if completed.returncode != 0 or not pending.is_file() or pending.stat().st_size <= 0:
-                detail = completed.stderr.strip() or 'REDACTED_11708'
-                raise NativeClockError(f'REDACTED_11709{detail}')
+                detail = completed.stderr.strip() or 'REDACTED_48'
+                raise NativeClockError(f'REDACTED_49{detail}')
             _finalize_silent_video_proxy_duration(pending, duration)
             pending.replace(target)
         finally:
             pending.unlink(missing_ok=True)
     return (target, {**identity, 'proxy': str(target), 'held_source_tail_us': duration - source_range['duration']})
 
-def realize_project(project, draft_module, *, voice_track='REDACTED_10876', output_dir=None, picture_tracks=(), synchronized_segments=()):
+def realize_project(project, draft_module, *, voice_track='REDACTED_24', output_dir=None, picture_tracks=(), synchronized_segments=()):
     document, receipt = realize_document(json.loads(project.script.dumps()), voice_track=voice_track, picture_tracks=picture_tracks, synchronized_segments=synchronized_segments)
     realized = {segment['id']: segment for track in document['tracks'] for segment in track['segments']}
     mappings = {row['segment_id']: row for row in receipt['segments']}
@@ -322,12 +332,12 @@ def realize_project(project, draft_module, *, voice_track='REDACTED_10876', outp
         for segment in track.segments:
             row = realized.get(segment.segment_id)
             if row is None:
-                raise NativeClockError('REDACTED_11710')
+                raise NativeClockError('REDACTED_50')
             mapping = mappings[segment.segment_id]
             nominal = source_clock.span(mapping.get('fitted_target', mapping['authored_target']))
-            if isinstance(segment, draft_module.VideoSegment) and source_clock.count(row['target_timerange']) > source_clock.count(nominal):
+            if isinstance(segment, draft_module.VideoSegment) and source_clock.count(row['target_timerange']) > source_clock.count(nominal) and (not _extend_native_still(segment.material_instance, row['source_timerange'])):
                 if output_dir is None:
-                    raise NativeClockError('REDACTED_11711')
+                    raise NativeClockError('REDACTED_51')
                 speed = _float32(row.get('speed', 1))
                 source = mapping['authored_source']
                 first = source_clock.index(source.get('start', 0))
@@ -351,7 +361,7 @@ def realize_project(project, draft_module, *, voice_track='REDACTED_10876', outp
             for group_row in row.get('common_keyframes', []):
                 group = groups.get(group_row['id'])
                 if group is None:
-                    raise NativeClockError('REDACTED_11712')
+                    raise NativeClockError('REDACTED_52')
                 points = {point.kf_id: point for point in group.keyframes}
                 new_points = []
                 for point_row in group_row['keyframe_list']:

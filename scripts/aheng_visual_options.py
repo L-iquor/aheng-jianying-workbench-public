@@ -57,7 +57,7 @@ def _requested_character_genders_from_direction(stories: dict[str, dict[str, Any
     result: dict[str, str] = {}
     for slot in slots:
         story = stories.get(slot, {})
-        for source in story.get('REDACTED_1349', {}).get('inputs', []):
+        for source in story.get('REDACTED_1', {}).get('inputs', []):
             if not isinstance(source, dict) or source.get('consumes') != 'source_story':
                 continue
             projected = source.get('projection', {}).get('story', {})
@@ -89,8 +89,8 @@ def _store_identity_current(candidate: dict[str, Any]) -> bool:
 def _reviewed_store_environment(candidate: dict[str, Any]) -> bool:
     if str(candidate.get('content_focus', '')) != 'other':
         return False
-    picture = 'REDACTED_401'.join((str(candidate.get('visual_statement', '')), str(candidate.get('visible_evidence', '')), 'REDACTED_401'.join((str(value) for value in candidate.get('observed_scenes', [])))))
-    return bool(re.search('REDACTED_6132', picture))
+    picture = 'REDACTED_2'.join((str(candidate.get('visual_statement', '')), str(candidate.get('visible_evidence', '')), 'REDACTED_2'.join((str(value) for value in candidate.get('observed_scenes', [])))))
+    return bool(re.search('REDACTED_3', picture))
 
 def _supports_by_event(allocation: dict[str, Any], slot: str) -> dict[str, list[dict[str, Any]]]:
     return {str(row.get('event_id', '')): [support for support in row.get('supports', []) if isinstance(support, dict) and support.get('eligible_roles')] for row in allocation.get('eligible_supports', {}).get(slot, []) if isinstance(row, dict)}
@@ -157,7 +157,7 @@ def _allocate_lower_track(package_root: Path, slots: list[str], audio_programs: 
             if segment.get('mode') == 'original':
                 carriers = [support for support in row.get('supports', []) if isinstance(support, dict) and candidate_is_allowed(support) and (support.get('purpose') == 'original_event_carrier') and ('speaker_base' in support.get('eligible_roles', []))]
                 if len(carriers) != 1:
-                    fail('original_event_carrier_invalid', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', f'REDACTED_6133{event_id}', 'REDACTED_6134')
+                    fail('original_event_carrier_invalid', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', f'REDACTED_6{event_id}', 'REDACTED_7')
                 carrier = carriers[0]
                 source_ranges = segment.get('source_ranges', [])
                 cursor = timeline_start
@@ -185,13 +185,13 @@ def _allocate_lower_track(package_root: Path, slots: list[str], audio_programs: 
                     end = audio_range_end - round((source_end - picture_end) / speech_rate)
                     source_start, source_end = (picture_start, picture_end)
                     source_event_id = str(segment.get('voice_resolution', {}).get('source_event_id', ''))
-                    item = {'lower_track_id': f'{slot}REDACTED_6135{segment_index:02d}-{range_index:02d}', 'carrier_kind': 'original_event_carrier', 'timeline_start_us': cursor, 'timeline_end_us': end, 'visual_candidate_id': str(carrier['visual_candidate_id']), 'visual_support_id': str(carrier['visual_support_id']), 'source_id': str(carrier.get('source_id', segment.get('source_id', ''))), 'source_start_us': source_start, 'source_end_us': source_end, 'playback_rate': (source_end - source_start) / (end - cursor), 'audio_event_ids': [event_id], 'source_event_id': source_event_id, 'playback_instance_id': f'{slot}REDACTED_6136{source_event_id}' if source_event_id else f'{slot}REDACTED_6137{event_id}', 'hidden_lower_track': True}
+                    item = {'lower_track_id': f'{slot}REDACTED_8{segment_index:02d}-{range_index:02d}', 'carrier_kind': 'original_event_carrier', 'timeline_start_us': cursor, 'timeline_end_us': end, 'visual_candidate_id': str(carrier['visual_candidate_id']), 'visual_support_id': str(carrier['visual_support_id']), 'source_id': str(carrier.get('source_id', segment.get('source_id', ''))), 'source_start_us': source_start, 'source_end_us': source_end, 'playback_rate': (source_end - source_start) / (end - cursor), 'audio_event_ids': [event_id], 'source_event_id': source_event_id, 'playback_instance_id': f'{slot}REDACTED_9{source_event_id}' if source_event_id else f'{slot}REDACTED_10{event_id}', 'hidden_lower_track': True}
                     item.update(slot=slot, role='speaker_anchor')
                     fixed[slot].append(item)
                     fixed_uses.append(item)
                     cursor = audio_range_end
                 if cursor != timeline_end:
-                    fail('original_carrier_mapping_incomplete', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', f'REDACTED_6133{event_id}', 'REDACTED_6138')
+                    fail('original_carrier_mapping_incomplete', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', f'REDACTED_6{event_id}', 'REDACTED_11')
                 continue
     selected: list[dict[str, Any]] = []
     selected_candidate_counts: Counter[tuple[str, str]] = Counter()
@@ -226,14 +226,14 @@ def _allocate_lower_track(package_root: Path, slots: list[str], audio_programs: 
                             duration = remaining - visible_minimum
                         if duration <= 0:
                             continue
-                        candidate_choice = {'lower_track_id': f'{slot}REDACTED_6139{segment_index:02d}-{part_index + 1:02d}-{candidate_id}', 'carrier_kind': 'original_picture_gap_carrier' if segment.get('picture_stream_gap') else 'voiceover_hidden_carrier' if segment.get('visual_binding') == 'independent_voiceover' else 'tts_hidden_carrier', 'timeline_start_us': cursor, 'timeline_end_us': cursor + duration, 'visual_candidate_id': candidate_id, 'visual_support_id': str(support['visual_support_id']), 'source_id': str(support.get('source_id', '')), 'source_start_us': a, 'source_end_us': a + round(duration * carrier_rate), 'playback_rate': carrier_rate, 'audio_event_ids': [str(segment.get('delivery_event_id', ''))], 'hidden_lower_track': True, 'slot': slot, 'role': 'speaker_anchor', 'playback_instance_id': f'{slot}REDACTED_6140{segment_index:02d}-{part_index + 1:02d}', 'reserve_for_proof': 'proof' in support.get('allowed_roles', []), '_selected_support': support}
+                        candidate_choice = {'lower_track_id': f'{slot}REDACTED_12{segment_index:02d}-{part_index + 1:02d}-{candidate_id}', 'carrier_kind': 'original_picture_gap_carrier' if segment.get('picture_stream_gap') else 'voiceover_hidden_carrier' if segment.get('visual_binding') == 'independent_voiceover' else 'tts_hidden_carrier', 'timeline_start_us': cursor, 'timeline_end_us': cursor + duration, 'visual_candidate_id': candidate_id, 'visual_support_id': str(support['visual_support_id']), 'source_id': str(support.get('source_id', '')), 'source_start_us': a, 'source_end_us': a + round(duration * carrier_rate), 'playback_rate': carrier_rate, 'audio_event_ids': [str(segment.get('delivery_event_id', ''))], 'hidden_lower_track': True, 'slot': slot, 'role': 'speaker_anchor', 'playback_instance_id': f'{slot}REDACTED_13{segment_index:02d}-{part_index + 1:02d}', 'reserve_for_proof': 'proof' in support.get('allowed_roles', []), '_selected_support': support}
                         rank = (selected_source_counts[slot, str(candidate_choice['source_id']).casefold()], selected_candidate_counts[slot, candidate_id], bool(candidate_choice['reserve_for_proof']), -(int(candidate_choice['timeline_end_us']) - int(candidate_choice['timeline_start_us'])), str(candidate_choice['source_id']).casefold(), int(candidate_choice['source_start_us']), str(candidate_choice['visual_candidate_id']))
                         if choice_rank is None or rank < choice_rank:
                             choice = candidate_choice
                             choice_rank = rank
             if choice is None:
                 affected = [str(anchor['anchor_id']) for anchor in audio_programs[slot].get('semantic_time_anchors', []) if int(anchor['timeline_start_us']) < end and int(anchor['timeline_end_us']) > cursor]
-                fail('tts_aroll_carrier_missing', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', f"REDACTED_6133{segment.get('delivery_event_id')}REDACTED_6141{cursor}", 'REDACTED_6142' + json.dumps({'event_id': str(segment.get('delivery_event_id', '')), 'timeline_start_us': cursor, 'timeline_end_us': end, 'missing_duration_us': end - cursor, 'material_set_infeasible_proven': False}, ensure_ascii=False), *(affected or [str(segment.get('delivery_event_id', ''))]))
+                fail('tts_aroll_carrier_missing', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', f"REDACTED_6{segment.get('delivery_event_id')}REDACTED_14{cursor}", 'REDACTED_15' + json.dumps({'event_id': str(segment.get('delivery_event_id', '')), 'timeline_start_us': cursor, 'timeline_end_us': end, 'missing_duration_us': end - cursor, 'material_set_infeasible_proven': False}, ensure_ascii=False), *(affected or [str(segment.get('delivery_event_id', ''))]))
             choice.pop('reserve_for_proof')
             chosen_support = copy.deepcopy(choice.pop('_selected_support'))
             selected.append(choice)
@@ -247,7 +247,7 @@ def _allocate_lower_track(package_root: Path, slots: list[str], audio_programs: 
         cursor = 0
         for index, row in enumerate(actual):
             if not synchronous_only and int(row['timeline_start_us']) != cursor:
-                fail('canonical_lower_coverage_gap', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', row['lower_track_id'], 'REDACTED_6143', *row.get('audio_event_ids', []))
+                fail('canonical_lower_coverage_gap', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', row['lower_track_id'], 'REDACTED_16', *row.get('audio_event_ids', []))
             cursor = int(row['timeline_end_us'])
             source, left, right = visual_source_interval(row)
             for prior in actual[:index]:
@@ -255,14 +255,14 @@ def _allocate_lower_track(package_root: Path, slots: list[str], audio_programs: 
                 if source == other and max(left, a) < min(right, b):
                     replay_carriers = {'tts_hidden_carrier', 'voiceover_hidden_carrier'}
                     if not (str(row.get('carrier_kind', '')) in replay_carriers or str(prior.get('carrier_kind', '')) in replay_carriers):
-                        fail('canonical_lower_source_overlap', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', row['lower_track_id'], 'REDACTED_6144' + json.dumps({'source_id': row['source_id'], 'source_overlap_us': [max(left, a), min(right, b)], 'lower_track_ids': [prior['lower_track_id'], row['lower_track_id']]}, ensure_ascii=False), *prior.get('audio_event_ids', []), *row.get('audio_event_ids', []))
+                        fail('canonical_lower_source_overlap', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', row['lower_track_id'], 'REDACTED_17' + json.dumps({'source_id': row['source_id'], 'source_overlap_us': [max(left, a), min(right, b)], 'lower_track_ids': [prior['lower_track_id'], row['lower_track_id']]}, ensure_ascii=False), *prior.get('audio_event_ids', []), *row.get('audio_event_ids', []))
         if not synchronous_only and cursor != int(audio_programs[slot]['duration_us']):
-            fail('canonical_lower_coverage_gap', 'visual_option_compile', slot, package_root / 'REDACTED_3225' / f'{slot}REDACTED_454', 'canonical_lower_track', 'REDACTED_6145')
-    return {'lower_track_id': 'REDACTED_6146', 'slots': {slot: sorted([*fixed[slot], *(row for row in selected if row['slot'] == slot)], key=lambda row: int(row['timeline_start_us'])) for slot in slots}, 'selected_supports': selected_supports}
+            fail('canonical_lower_coverage_gap', 'visual_option_compile', slot, package_root / 'REDACTED_4' / f'{slot}REDACTED_5', 'canonical_lower_track', 'REDACTED_18')
+    return {'lower_track_id': 'REDACTED_19', 'slots': {slot: sorted([*fixed[slot], *(row for row in selected if row['slot'] == slot)], key=lambda row: int(row['timeline_start_us'])) for slot in slots}, 'selected_supports': selected_supports}
 
 def _map_window_to_lower(lower: dict[str, Any], start_us: int, end_us: int) -> tuple[str, int, int, float]:
     mapping = slice_source_timeline_mapping(lower, start_us, end_us)
-    return ('REDACTED_2773', int(mapping['source_start_us']), int(mapping['source_end_us']), float(mapping['playback_rate']))
+    return ('REDACTED_20', int(mapping['source_start_us']), int(mapping['source_end_us']), float(mapping['playback_rate']))
 
 def _lower_parts_for_window(lower_tracks: list[dict[str, Any]], candidate_id: str, support_id: str, start_us: int, end_us: int) -> list[dict[str, Any]]:
     cursor = start_us
@@ -311,7 +311,7 @@ def _option_for_slice(slot: str, partition_index: int, window_index: int, start_
     else:
         return None
     if lower_parts:
-        slice_label = 'REDACTED_2773' if len(lower_parts) == 1 else 'REDACTED_6147'
+        slice_label = 'REDACTED_20' if len(lower_parts) == 1 else 'REDACTED_21'
         id_source_start = int(lower_parts[0]['source_start_us'])
         id_source_end = int(lower_parts[-1]['source_end_us'])
         source_start = min((int(part['source_start_us']) for part in lower_parts))
@@ -329,7 +329,7 @@ def _option_for_slice(slot: str, partition_index: int, window_index: int, start_
     visible_parts = lower_parts or [{'source_start_us': source_start, 'source_end_us': source_end}]
     if not lower_parts and any((not any((left <= int(part['source_start_us']) < int(part['source_end_us']) <= right for left, right in visual_support_source_ranges(support))) for part in visible_parts)):
         return None
-    return {'visual_option_id': f"{slot}REDACTED_6148{partition_index + 1:04d}REDACTED_6149{window_index + 1:02d}-{candidate['candidate_id']}-{support['visual_support_id']}-{slice_label}-{id_source_start}-{id_source_end}", 'timeline_start_us': start_us, 'timeline_end_us': end_us, 'source_start_us': source_start, 'source_end_us': source_end, 'evidence_source_start_us': evidence_start, 'evidence_source_end_us': evidence_end, 'playback_rate': playback_rate, 'candidate_id': str(candidate['candidate_id']), 'support_id': str(support['visual_support_id']), 'visual_candidate_id': str(candidate['candidate_id']), 'visual_support_id': str(support['visual_support_id']), 'source_id': str(candidate.get('source_id', '')), 'audio_event_ids': event_ids, 'source_event_id': source_event_id, 'semantic_anchor_ids': [str(anchor.get('anchor_id', '')) for anchor in overlapping_anchors], 'semantic_text': ''.join((str(anchor.get('text', '')) for anchor in overlapping_anchors)), 'multi_dish_fast_cut': role != 'speaker_anchor' and bool(overlapping_anchors) and all((anchor_allows_food_fast_cut(anchor) for anchor in overlapping_anchors)), 'visible_evidence': str(support.get('visible_evidence', '')), 'semantic_support': str(support.get('visible_evidence', '')), 'visual_purpose': purpose, 'visual_role': role, 'character_speaker_carrier': support.get('character_speaker_carrier') is True, 'privacy_projection': _privacy_projection(candidate, source_start, source_end), 'proof_tags': copy.deepcopy(candidate.get('proof_tags', [])), 'broll_content_priority': priority, 'broll_content_class': priority_name, 'classifier_content_class': str(candidate.get('classifier_content_class', '')), 'store_identity_status': 'current' if _store_identity_current(candidate) else 'not_store_identity', 'shot_family_id': str(candidate.get('shot_family_id', '')), 'source_slice_basis': slice_label, 'playback_instance_id': playback_instance_id, 'canonical_lower_parts': copy.deepcopy(lower_parts), 'visible_duration_validity': True, 'density_contribution': 1, 'join_compatibility': 'hard_contract_valid'}
+    return {'visual_option_id': f"{slot}REDACTED_22{partition_index + 1:04d}REDACTED_23{window_index + 1:02d}-{candidate['candidate_id']}-{support['visual_support_id']}-{slice_label}-{id_source_start}-{id_source_end}", 'timeline_start_us': start_us, 'timeline_end_us': end_us, 'source_start_us': source_start, 'source_end_us': source_end, 'evidence_source_start_us': evidence_start, 'evidence_source_end_us': evidence_end, 'playback_rate': playback_rate, 'candidate_id': str(candidate['candidate_id']), 'support_id': str(support['visual_support_id']), 'visual_candidate_id': str(candidate['candidate_id']), 'visual_support_id': str(support['visual_support_id']), 'source_id': str(candidate.get('source_id', '')), 'audio_event_ids': event_ids, 'source_event_id': source_event_id, 'semantic_anchor_ids': [str(anchor.get('anchor_id', '')) for anchor in overlapping_anchors], 'semantic_text': ''.join((str(anchor.get('text', '')) for anchor in overlapping_anchors)), 'multi_dish_fast_cut': role != 'speaker_anchor' and bool(overlapping_anchors) and all((anchor_allows_food_fast_cut(anchor) for anchor in overlapping_anchors)), 'visible_evidence': str(support.get('visible_evidence', '')), 'semantic_support': str(support.get('visible_evidence', '')), 'visual_purpose': purpose, 'visual_role': role, 'character_speaker_carrier': support.get('character_speaker_carrier') is True, 'privacy_projection': _privacy_projection(candidate, source_start, source_end), 'proof_tags': copy.deepcopy(candidate.get('proof_tags', [])), 'broll_content_priority': priority, 'broll_content_class': priority_name, 'classifier_content_class': str(candidate.get('classifier_content_class', '')), 'store_identity_status': 'current' if _store_identity_current(candidate) else 'not_store_identity', 'shot_family_id': str(candidate.get('shot_family_id', '')), 'source_slice_basis': slice_label, 'playback_instance_id': playback_instance_id, 'canonical_lower_parts': copy.deepcopy(lower_parts), 'visible_duration_validity': True, 'density_contribution': 1, 'join_compatibility': 'hard_contract_valid'}
 
 def _merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
     merged: list[tuple[int, int]] = []
@@ -413,7 +413,7 @@ def _project_visual_windows(windows, source_anchors):
         selected = [row for row in overlaps if row.get('anchor_id') in source_ids]
         rows = selected if (window.get('revision_visible_id') or window.get('revision_visible_ids')) and selected else [row for row in overlaps if row.get('event_id') == window.get('event_id') or row.get('anchor_id') in source_ids]
         if not rows:
-            raise ValueError('REDACTED_6150')
+            raise ValueError('REDACTED_24')
         window['text'] = ''.join((str(row.get('text', '')) for row in rows))
         window['source_anchor_ids'] = [row['anchor_id'] for row in rows]
         window['caption_unit_indices'] = list(dict.fromkeys((index for row in rows for index in row.get('caption_unit_indices', [row.get('caption_unit_index')]) if index is not None)))
@@ -466,7 +466,7 @@ def _single_track_visual_anchors(anchors: list[dict[str, Any]], *, maximum_by_ev
             right = start + (end - start) * (index + 1) // count
             overlapping = [row for row in rows if int(row['timeline_start_us']) < right and int(row['timeline_end_us']) > left]
             part = copy.deepcopy(overlapping[0])
-            part.update({'anchor_id': f"{rows[0]['anchor_id']}REDACTED_6151{index + 1:02d}", 'timeline_start_us': left, 'timeline_end_us': right, 'text': ''.join(dict.fromkeys((str(row.get('text', '')) for row in overlapping))), 'source_anchor_ids': list(dict.fromkeys((aid for row in overlapping for aid in row.get('source_anchor_ids', [row['anchor_id']])))), 'spoken_start_us': max(left, int(overlapping[0].get('spoken_start_us', left))), 'spoken_end_us': min(right, int(overlapping[-1].get('spoken_end_us', right))), 'spoken_ranges': [copy.deepcopy(value) for row in overlapping for value in row.get('spoken_ranges', []) if int(value.get('timeline_start_us', -1)) < right and int(value.get('timeline_end_us', -1)) > left], 'timing_source': 'evidence_bounded_visual_partition'})
+            part.update({'anchor_id': f"{rows[0]['anchor_id']}REDACTED_25{index + 1:02d}", 'timeline_start_us': left, 'timeline_end_us': right, 'text': ''.join(dict.fromkeys((str(row.get('text', '')) for row in overlapping))), 'source_anchor_ids': list(dict.fromkeys((aid for row in overlapping for aid in row.get('source_anchor_ids', [row['anchor_id']])))), 'spoken_start_us': max(left, int(overlapping[0].get('spoken_start_us', left))), 'spoken_end_us': min(right, int(overlapping[-1].get('spoken_end_us', right))), 'spoken_ranges': [copy.deepcopy(value) for row in overlapping for value in row.get('spoken_ranges', []) if int(value.get('timeline_start_us', -1)) < right and int(value.get('timeline_end_us', -1)) > left], 'timing_source': 'evidence_bounded_visual_partition'})
             result.append(part)
     return _project_visual_windows(result, anchors)
 
@@ -494,11 +494,11 @@ def _capacity_fitted_cloud_quick_anchors(anchors: list[dict[str, Any]], capaciti
         right = cursor + int(shot_duration)
         overlapping = [row for row in anchors if int(row['timeline_start_us']) < right and int(row['timeline_end_us']) > cursor]
         part = copy.deepcopy(overlapping[0] if overlapping else anchors[0])
-        part.update({'anchor_id': f'{event_id}REDACTED_6152{index + 1:03d}', 'timeline_start_us': cursor, 'timeline_end_us': right, 'timing_source': 'reviewed_capacity_fitted_quick_cut', 'deterministic_quick_cut': True})
+        part.update({'anchor_id': f'{event_id}REDACTED_26{index + 1:03d}', 'timeline_start_us': cursor, 'timeline_end_us': right, 'timing_source': 'reviewed_capacity_fitted_quick_cut', 'deterministic_quick_cut': True})
         result.append(part)
         cursor = right
     if cursor != end:
-        raise ValueError('REDACTED_6153')
+        raise ValueError('REDACTED_27')
     return _project_visual_windows(result, anchors)
 
 def _cloud_support_view(candidate, support):
@@ -512,13 +512,28 @@ def _cloud_support_view(candidate, support):
     view.update(visual_statement=description, visible_evidence=description, evidence_support=[copy.deepcopy(support)])
     return view
 
+def _visible_subject_fit(text, view, established):
+    evidence = str(view.get('visible_evidence', ''))
+    if 'REDACTED_28' in text and re.search('REDACTED_29', text):
+        if re.search('REDACTED_30', evidence):
+            return -1
+        if any((tag in evidence for tag in established)):
+            if re.search('REDACTED_31', evidence):
+                return 0
+            if candidate_face_visibility(view) != 'not_visible_in_observation':
+                return 1
+            return 2 + int(any((re.search(re.escape(tag) + 'REDACTED_32', evidence) for tag in established)))
+    if 'REDACTED_33' not in text and re.search('REDACTED_34', evidence):
+        return -1
+    return 0
+
 def _cloud_relevance(text, view):
     groups = visual_content_groups(text)
-    specific = groups - {'REDACTED_4713', 'REDACTED_4717'}
+    specific = groups - {'REDACTED_35', 'REDACTED_36'}
     group_match = int(bool(specific & candidate_visual_groups(view)))
-    normalized = re.sub('REDACTED_111', '', str(text))
+    normalized = re.sub('REDACTED_37', '', str(text))
     observed = str(view.get('visible_evidence', ''))
-    lexical = sum((normalized[i:i + 2] in observed for i in range(len(normalized) - 1) if re.fullmatch('REDACTED_6154', normalized[i:i + 2])))
+    lexical = sum((normalized[i:i + 2] in observed for i in range(len(normalized) - 1) if re.fullmatch('REDACTED_38', normalized[i:i + 2])))
     return (group_match, *candidate_retrieval_rank(text, view), lexical)
 
 def validate_cloud_required_visuals(slot, materials, program, visual_contract):
@@ -540,7 +555,7 @@ def validate_cloud_required_visuals(slot, materials, program, visual_contract):
         from visual_selection_policy import required_visual_clauses
     missing = [text for text in required if not all((any((observed_requirement_matches(clause, view) for view in views)) for clause in required_visual_clauses(text)))]
     if missing:
-        fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_2897') / f'{slot}REDACTED_454', 'visual_contract.required_visuals', 'REDACTED_6155' + 'REDACTED_1689'.join(missing) + 'REDACTED_6156', *missing)
+        fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_39') / f'{slot}REDACTED_5', 'visual_contract.required_visuals', 'REDACTED_40' + 'REDACTED_41'.join(missing) + 'REDACTED_42', *missing)
 
 def _cloud_required_bindings(slot, required, anchors, pool, views, preserved):
     assigned = {}
@@ -574,7 +589,7 @@ def _cloud_required_bindings(slot, required, anchors, pool, views, preserved):
         elif original not in missing:
             missing.append(original)
     if missing:
-        fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_2897') / f'{slot}REDACTED_454', 'visual_contract.required_visuals', 'REDACTED_6157' + 'REDACTED_1689'.join(missing) + 'REDACTED_6158', *missing)
+        fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_39') / f'{slot}REDACTED_5', 'visual_contract.required_visuals', 'REDACTED_43' + 'REDACTED_41'.join(missing) + 'REDACTED_44', *missing)
     return assigned
 
 def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_program: dict[str, Any], allocation: dict[str, Any], packaging: list[dict[str, Any]], *, prior_program: dict[str, Any] | None=None, forbid_person_visuals: bool=False, rejected_spans: list[dict[str, Any]] | None=None, package_root: Path | None=None, operation_id: str | None=None, previous_selection: tuple[dict[str, Any], dict[str, Any]] | None=None, _legacy_replay_for_recovery: bool=False, visual_contract: dict[str, Any] | None=None) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
@@ -621,7 +636,7 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
         for anchor in anchors:
             shots = previous_result['slot_visual_decisions'][slot][anchor['anchor_id']]['selected_shots']
             if len(shots) != 1:
-                raise ValueError('REDACTED_6159')
+                raise ValueError('REDACTED_45')
             shot = shots[0]
             option = old_pool[shot['visual_option_id']]
             cid = option['visual_candidate_id']
@@ -643,11 +658,11 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
         for index, span in enumerate(prior_program.get('spans', [])):
             events = span.get('supports_delivery_event_ids', [])
             if len(events) != 1:
-                fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_2897') / f'{slot}REDACTED_454', str(span.get('visual_span_id', '')), 'REDACTED_6160')
-            anchor_id = f'{slot}REDACTED_6161{index + 1:03d}'
+                fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_39') / f'{slot}REDACTED_5', str(span.get('visual_span_id', '')), 'REDACTED_46')
+            anchor_id = f'{slot}REDACTED_47{index + 1:03d}'
             spoken = list(dict.fromkeys((str(row.get('text', '')) for row in audio_program.get('semantic_time_anchors', []) if row.get('event_id') == events[0] and int(row['timeline_start_us']) < int(span['timeline_end_us']) and (int(row['timeline_end_us']) > int(span['timeline_start_us'])))))
             if not spoken or not ''.join(spoken).strip():
-                fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_2897') / f'{slot}REDACTED_454', str(span.get('visual_span_id', '')), 'REDACTED_6162')
+                fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_39') / f'{slot}REDACTED_5', str(span.get('visual_span_id', '')), 'REDACTED_48')
             anchors.append({'anchor_id': anchor_id, 'event_id': events[0], 'text': ''.join(spoken), 'timeline_start_us': int(span['timeline_start_us']), 'timeline_end_us': int(span['timeline_end_us']), 'revision_visible_id': str(span['visual_span_id']), 'revision_fast_cut': span.get('multi_dish_fast_cut') is True})
             if span.get('visual_candidate_id') in candidates and span.get('visual_span_id') not in {row.get('visual_span_id') for row in rejected_spans or []}:
                 semantic_match = next((row for row in saved_semantic_preserved if row.get('visual_candidate_id') == span.get('visual_candidate_id') and int(row.get('timeline_start_us', -1)) == int(span['timeline_start_us']) and (int(row.get('timeline_end_us', -1)) == int(span['timeline_end_us']))), None)
@@ -659,6 +674,9 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
                         from aheng_source_cleanup import original_source_interval_from_cleanup_proxy
                     proxy_original = original_source_interval_from_cleanup_proxy(span, package_root=package_root, candidate=candidates[span['visual_candidate_id']])
                 preserved[anchor_id] = {**copy.deepcopy(span), **({'source_id': candidates[span['visual_candidate_id']]['source_id'], 'source_start_us': semantic_match['source_start_us'], 'source_end_us': semantic_match['source_end_us'], 'composition': copy.deepcopy(semantic_match.get('composition', {})), 'retained_catalog_source_end_us': semantic_match.get('retained_catalog_source_end_us', semantic_match['source_end_us'])} if semantic_match is not None else {}), **({'source_id': candidates[span['visual_candidate_id']]['source_id'], 'source_start_us': proxy_original[0], 'source_end_us': proxy_original[1], 'retained_catalog_source_end_us': max([end for support in candidates[span['visual_candidate_id']].get('evidence_support', []) for _start, end in visual_support_source_ranges(support) if _start <= proxy_original[0] < proxy_original[1] <= end], default=proxy_original[1])} if proxy_original is not None else {})}
+    if materials.get('_source_examples') and (not (prior_program or previous_selection or _legacy_replay_for_recovery)):
+        from scripts.aheng_food_view import phrase_views
+        anchors = phrase_views(anchors, audio_program['semantic_time_anchors'], materials['_source_examples'])
     anchors = _project_visual_windows(anchors, audio_program.get('semantic_time_anchors', []))
     used_ids: set[str] = set()
     used_ranges: list[dict[str, Any]] = []
@@ -669,6 +687,26 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
     required_bindings = _cloud_required_bindings(slot, (visual_contract or {}).get('required_visuals', []), anchors, available_pool, support_views, preserved)
     repetition_counts: Counter = Counter()
     previous_context = {}
+    examples = materials.get('_source_examples') if not (prior_program or previous_selection or _legacy_replay_for_recovery) else None
+    if examples:
+        from scripts.aheng_food_view import example_match, measured_start, demonstrated_crop, opening_view, illustrated_span
+    food_views = []
+    preferred_windows = []
+    detail_sources = set()
+    seen_subjects = []
+    chronological = not prior_program and previous_selection is None and (not _legacy_replay_for_recovery) and anchors and (anchors[0].get('deterministic_quick_cut') is True)
+    scheduled_sources = {}
+    preceding_context = {}
+    if chronological:
+        by_event = {}
+        for i, unit in enumerate(anchors):
+            event = unit.get('event_id')
+            preceding_context[i] = by_event.get(event, '')
+            text = str(unit.get('text', ''))
+            if any((any(_cloud_relevance(text, v)) for v in support_views.values())):
+                by_event[event] = text
+            else:
+                by_event.pop(event, None)
     ordered_anchors = sorted(enumerate(anchors), key=lambda item: -(int(item[1]['timeline_end_us']) - int(item[1]['timeline_start_us']))) if anchors and anchors[0].get('deterministic_quick_cut') is True else enumerate(anchors)
     for index, anchor in ordered_anchors:
         retained = preserved.get(str(anchor['anchor_id']))
@@ -677,13 +715,20 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
         needed = int(anchor['timeline_end_us']) - int(anchor['timeline_start_us'])
         quick_recovery_slow_motion = prior_program is not None and needed <= 1000000 and (not retained) and anchor_allows_food_fast_cut(anchor)
         if quick_recovery_slow_motion:
-            anchor['REDACTED_2810'] = True
+            anchor['REDACTED_49'] = True
         if not retained and (not quick_recovery_slow_motion):
             needed = max(visual_anchor_minimum_us(anchor), needed)
         source_needed = picture_source_duration_bounds_us(needed)[0]
         anchor_text = str(anchor.get('text', ''))
+        intro = opening_view(examples, anchors, index) if examples else None
+        view_text = anchor_text
+        if examples:
+            view_text = ''.join((r['text'] for r in audio_program['semantic_time_anchors'] if min(r['timeline_end_us'], anchor['timeline_end_us']) - max(r['timeline_start_us'], anchor['timeline_start_us']) >= 400000))
+        preferences = [source for when, source in materials.get('reviewed_source_preferences', ()) if int(anchor['timeline_start_us']) <= when < int(anchor['timeline_end_us'])]
         food_context = text_requests_food_visual(anchor_text)
-        context_text = previous_context.get(str(anchor.get('event_id', '')), '')
+        pots = Counter((tag for event, time, tags in seen_subjects if event == anchor.get('event_id') and time <= anchor['timeline_start_us'] for tag in tags if isinstance(tag, str) and len(tag) > 1 and tag.endswith('REDACTED_50')))
+        established = [tag for tag, count in pots.items() if count >= 2]
+        context_text = preceding_context[index] if chronological else previous_context.get(str(anchor.get('event_id', '')), '')
         group_choices = []
         group_windows = []
         for support in support_pool.values():
@@ -709,12 +754,18 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
             source_id = str(candidate['source_id'])
             priority, _ = _broll_content_priority(view)
             subject_rank = _cloud_relevance(anchor_text, view)
+            if not _legacy_replay_for_recovery and (not retained) and (previous_selection is None):
+                subject_rank = (_visible_subject_fit(anchor_text, view, established), *subject_rank)
             context_rank = _cloud_relevance(context_text, view)
             candidate_reservations = exclusive_reservations(cid, anchor)
             occupancy = [*candidate_reservations, *([] if retained and previous_selection is not None else [*used_ranges, *future_preserved])]
             group_windows.extend(((source_id, int(a), int(b)) for a, b in visual_support_source_ranges(support) if picture_display_capacity_us(int(b) - int(a), minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN if quick_recovery_slow_motion else BROLL_PLAYBACK_RATE_MIN) >= needed))
             source_domains = list(dict.fromkeys([*_free_source_ranges(source_id, visual_support_source_ranges(support), [*occupancy, *history]), *_free_source_ranges(source_id, visual_support_source_ranges(support), occupancy)]))
+            demo_span = illustrated_span(examples, view_text, source_id, intro) if examples and (not retained) and (not approval) else None
             for start, end in source_domains:
+                illustrated = bool(demo_span and start <= demo_span['start_us'] and (end >= demo_span['end_us']) and (demo_span['end_us'] - demo_span['start_us'] >= source_needed))
+                if illustrated:
+                    start, end = (demo_span['start_us'], demo_span['end_us'])
                 if approval and (not _legacy_replay_for_recovery):
                     start = max(start, int(approval['source_start_us']))
                     end = min(end, int(approval['source_end_us']))
@@ -734,29 +785,64 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
                     selected_minimum_rate = BROLL_QUICK_RECOVERY_RATE_MIN
                     selected_source_needed = picture_source_duration_bounds_us(needed, minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN)[0]
                 selected_source_duration = selected_source_needed if anchor.get('deterministic_quick_cut') is True else max(selected_source_needed, min(needed, end - start))
+                if examples and (not retained) and (not approval) and (not illustrated):
+                    start = measured_start(examples, source_id, start, end, selected_source_duration)
                 try:
                     from scripts.aheng_visual_repetition import merged_ranges
                 except ImportError:
                     from aheng_visual_repetition import merged_ranges
                 repeated_us = sum((b - a for a, b in merged_ranges(((max(start, int(row['source_start_us'])), min(start + selected_source_duration, int(row['source_end_us']))) for row in [*used_ranges, *future_preserved] if str(row.get('source_id', '')).replace('\\', '/').casefold() == source_id.replace('\\', '/').casefold()))))
                 history_overlap_us = sum((b - a for a, b in merged_ranges(((max(start, int(row['source_start_us'])), min(start + selected_source_duration, int(row['source_end_us']))) for row in history if str(row.get('source_id', '')).replace('\\', '/').casefold() == source_id.replace('\\', '/').casefold()))))
-                rank = (-int(bool(approval)), *(-value for value in subject_rank), *(-value for value in context_rank), priority if food_context else 0, *(food_framing_rank(candidate) if food_context else ()), int(selected_minimum_rate < BROLL_PLAYBACK_RATE_MIN), repeated_us, repetition_counts[visual_repetition_key(candidate)], history_overlap_us, source_id.replace('\\', '/').casefold(), start, cid, str(support.get('visual_support_id', '')))
+                preference = preferences.index(source_id) if source_id in preferences else len(preferences)
+                match, example = ((0, 0), None)
+                if examples and (not retained):
+                    match, example = example_match(examples, view_text, source_id, start, start + selected_source_duration)
+                    if illustrated and match[0] >= 0:
+                        match = (3, 0)
+                rank = (-int(bool(approval)), preference, *(-v for v in match), *(-value for value in subject_rank), *(-value for value in context_rank), priority if food_context else 0, *(food_framing_rank(candidate) if food_context else ()), int(selected_minimum_rate < BROLL_PLAYBACK_RATE_MIN), repeated_us, repetition_counts[visual_repetition_key(candidate)], history_overlap_us, source_id.replace('\\', '/').casefold(), start, cid, str(support.get('visual_support_id', '')))
                 own_window = next(((a, b) for a, b in _free_source_ranges(source_id, visual_support_source_ranges(support), occupancy) if a <= start and start + selected_source_duration <= b))
                 if not history_overlap_us:
                     end = min(end, next((b for a, b in _free_source_ranges(source_id, [(start, end)], history) if a <= start < b)))
-                group_choices.append((rank, {'source_id': source_id, 'group_window_start_us': own_window[0], 'group_window_end_us': own_window[1], 'cross_slot_overlap_us': history_overlap_us, 'choice': (candidate, support, start, end, roles, selected_source_duration)}))
+                group_choices.append((rank, {'source_id': source_id, 'example': example, 'illustrated': illustrated, 'menu_only': match == (1, 0), 'group_window_start_us': own_window[0], 'group_window_end_us': own_window[1], 'cross_slot_overlap_us': history_overlap_us, 'choice': (candidate, support, start, end, roles, selected_source_duration)}))
         if group_choices and (not retained):
-            semantic_width = 1 + len(subject_rank) + len(context_rank) + 1
+            semantic_width = 4 + len(subject_rank) + len(context_rank) + 1
             best = min((rank[:semantic_width] for rank, _ in group_choices))
             group_choices = [(rank, row) for rank, row in group_choices if rank[:semantic_width] == best]
             group_windows = [(row['source_id'], row['group_window_start_us'], row['group_window_end_us']) for _, row in group_choices]
         eligible = group_choices if retained else remaining_group_choices(group_choices, group_windows=group_windows, history=history, slot=slot)
+        if chronological and (not retained) and eligible:
+
+            def reverses(item):
+                candidate, _, start, _, _, used = item[1]['choice']
+                src = candidate['source_id']
+                before, after = (scheduled_sources.get(index - 1), scheduled_sources.get(index + 1))
+                return bool(before and before[0] == src and (start < before[2]) or (after and after[0] == src and (start + used > after[1])))
+            preferred = [item for item in eligible if not reverses(item)]
+            if preferred:
+                eligible = preferred
+        if chronological and examples and eligible and (not retained) and (not food_context):
+            overview = examples.get('overview', {})
+            nearby = {overview[scheduled_sources[i][0]] for i in (index - 1, index + 1) if i in scheduled_sources and scheduled_sources[i][0] in overview}
+            if nearby and all((item[1]['menu_only'] for item in eligible)):
+                alternatives = [item for item in eligible if item[1]['source_id'] in overview and overview[item[1]['source_id']] not in nearby and ((item[1]['choice'][0].get('food_framing') or {}).get('clarity') == 'clear') and (_broll_content_priority(item[1]['choice'][0])[0] == 0)]
+                if alternatives:
+                    eligible = alternatives
         selected = min(eligible, key=lambda item: item[0], default=None)
         if selected is None:
-            fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_2897') / f'{slot}REDACTED_454', str(anchor.get('anchor_id', '')), 'REDACTED_6163' if group_choices else 'REDACTED_6164')
+            fail('cloud_cut_visual_gap', 'cloud_quick_match', slot, Path('REDACTED_39') / f'{slot}REDACTED_5', str(anchor.get('anchor_id', '')), 'REDACTED_51' if group_choices else 'REDACTED_52')
+        detail_score = None
+        if package_root and (not retained) and (not _legacy_replay_for_recovery) and (not previous_selection) and (_broll_content_priority(selected[1]['choice'][0])[0] == 0):
+            try:
+                from scripts import aheng_food_view
+            except ImportError:
+                import aheng_food_view
+            selected, detail_score = aheng_food_view.choose([z for z in eligible if _broll_content_priority(z[1]['choice'][0])[0] == 0], package_root, food_views, candidate_face_visibility, ranked_food=food_context, duration_us=needed, taken=preferred_windows, following_us=anchors[index + 1]['timeline_end_us'] - anchors[index + 1]['timeline_start_us'] if index + 1 < len(anchors) and anchors[index + 1].get('deterministic_quick_cut') else 0, wide=bool(re.search('REDACTED_53', anchor_text)))
         chosen = selected[1]['choice']
         candidate, support, start, end, roles, selected_source_duration = chosen
-        if any((any(_cloud_relevance(anchor_text, view)) for view in support_views.values())):
+        preferred_windows.append((candidate['source_id'], start, min(end, start + needed)))
+        if chronological:
+            scheduled_sources[index] = (candidate['source_id'], start, start + selected_source_duration)
+        elif any((any(_cloud_relevance(anchor_text, view)) for view in support_views.values())):
             previous_context[str(anchor.get('event_id', ''))] = anchor_text
         repetition_counts[visual_repetition_key(candidate)] += 1
         cid, sid = (str(candidate['candidate_id']), str(support['visual_support_id']))
@@ -766,13 +852,48 @@ def compile_cloud_visual_selection(slot: str, materials: dict[str, Any], audio_p
         used_ranges.append({'source_id': candidate['source_id'], 'source_start_us': start, 'source_end_us': selected_source_end})
         evidence[key] = {'candidate_id': cid, 'support': {name: copy.deepcopy(value) for name, value in support.items() if name not in {'eligible_roles', 'allowed_roles'}}, 'source_ranges': [[start, end]]}
         refs.append({'evidence_id': key, 'event_ids': [str(anchor['event_id'])], 'source_ranges': [[start, end]], 'eligible_roles': sorted(roles), 'canonical_aroll': False, 'timeline_ranges': [[int(anchor['timeline_start_us']), int(anchor['timeline_end_us'])]], 'anchor_ids': [str(anchor['anchor_id'])]})
-        region_key = json.dumps([slot, 'REDACTED_6165', key, start, end], ensure_ascii=False)
-        option_id = 'REDACTED_6166' + hashlib.sha256(region_key.encode()).hexdigest()[:16]
-        decisions[str(anchor['anchor_id'])] = {'selected_shots': [{'visual_option_id': option_id, 'source_start_us': start, 'composition': apply_food_crop({'scale': 1.0, 'transform_x': 0.0, 'transform_y': 0.0, 'subject': 'current_store_identity_or_environment' if _store_identity_current(candidate) else 'food_or_preparation_action' if _broll_content_priority(candidate)[0] == 0 else 'question_answer_or_real_reaction', 'face_policy': 'forbid' if forbid_person_visuals else 'allow'}, candidate)}], 'selection_reason': 'REDACTED_6167', 'transition_intent': 'opening' if index == 0 else 'advance_detail'}
+        region_key = json.dumps([slot, 'REDACTED_54', key, start, end], ensure_ascii=False)
+        option_id = 'REDACTED_55' + hashlib.sha256(region_key.encode()).hexdigest()[:16]
+        decisions[str(anchor['anchor_id'])] = {'selected_shots': [{'visual_option_id': option_id, 'source_start_us': start, 'composition': apply_food_crop({'scale': 1.0, 'transform_x': 0.0, 'transform_y': 0.0, 'subject': 'current_store_identity_or_environment' if _store_identity_current(candidate) else 'food_or_preparation_action' if _broll_content_priority(candidate)[0] == 0 else 'question_answer_or_real_reaction', 'face_policy': 'forbid' if forbid_person_visuals else 'allow'}, candidate)}], 'selection_reason': 'REDACTED_56', 'transition_intent': 'opening' if index == 0 else 'advance_detail'}
+        seen_subjects.append((anchor.get('event_id'), anchor['timeline_end_us'], set(support_views[cid, sid].get('observed_subjects') or ())))
+        if detail_score is not None:
+            entry = decisions[str(anchor['anchor_id'])]
+            shot = entry['selected_shots'][0]
+            if candidate['source_id'] not in detail_sources and (not re.search('REDACTED_53', anchor_text)):
+                original_scale = shot['composition']['scale']
+                shot['composition'] = aheng_food_view.tighten(shot['composition'], candidate, detail_score)
+                if shot['composition']['scale'] > original_scale:
+                    detail_sources.add(candidate['source_id'])
+            entry['selection_reason'] = 'REDACTED_57'
+        if selected[1].get('illustrated'):
+            decisions[str(anchor['anchor_id'])]['selection_reason'] += 'REDACTED_58' + examples['sha256'][:12]
+        if examples and selected[1].get('example') is not None:
+            sample = examples['examples'][selected[1]['example']]
+            decisions[str(anchor['anchor_id'])]['selection_reason'] += 'REDACTED_59' + sample['source'] + ' ' + sample['title'] + ' ' + examples['sha256'][:12]
         if retained and retained.get('composition'):
             decisions[str(anchor['anchor_id'])]['selected_shots'][0]['composition'] = copy.deepcopy(retained['composition'])
     selected = {slot: {'schema_version': VISUAL_OPTIONS_SCHEMA_VERSION, 'slot': slot, 'visual_layout': SINGLE_TRACK, 'audio_duration_us': int(audio_program['duration_us']), 'editing_profile': 'deterministic_quick_cut_v1', 'visible_duration_contract': visible_shot_duration_contract(), 'semantic_time_anchors': anchors, 'audio_segments': [{key: row[key] for key in ('delivery_event_id', 'timeline_start_us', 'timeline_end_us', 'mode')} for row in audio_program['segments']], 'candidate_refs': refs, 'canonical_lower_track': []}, '__joint__': {'schema_version': VISUAL_OPTIONS_SCHEMA_VERSION, 'slots': [slot], 'visual_layout': SINGLE_TRACK, 'selection_mode': 'selected_cuts', 'editing_profile': 'deterministic_quick_cut_v1', 'unique_food_reuse_candidate_ids': sorted(shareable), 'candidate_catalog': {cid: candidates[cid] for cid in sorted(used_ids)}, 'evidence_catalog': evidence, 'predecessor_visual_reservations': reservations}}
-    return (selected, {**({'REDACTED_3250': True} if _legacy_replay_for_recovery else {}), 'slot_visual_decisions': {slot: decisions}, 'slot_selection_summaries': {slot: 'REDACTED_6168'}, 'slot_packaging': {slot: copy.deepcopy(packaging)}})
+    if examples and examples.get('framing'):
+        from scripts.aheng_visible_arrangement import arrange_deterministic_quick_cut, ArrangementInfeasible, ArrangementUnresolved
+        try:
+            fitted = arrange_deterministic_quick_cut([slot], selected, {slot: decisions}, visual_candidate_pool([slot], selected))[slot]
+        except (ArrangementInfeasible, ArrangementUnresolved):
+            fitted = []
+        owners = Counter((aid for row in fitted for aid in row['semantic_anchor_ids']))
+        for row in fitted:
+            if len(row['semantic_anchor_ids']) != 1:
+                continue
+            aid = row['semantic_anchor_ids'][0]
+            candidate = candidates[row['visual_candidate_id']]
+            if owners[aid] != 1 or candidate_face_visibility(candidate) != 'not_visible_in_observation' or re.search('REDACTED_53', row.get('semantic_text', '')):
+                continue
+            entry = decisions[aid]
+            shot = entry['selected_shots'][0]
+            crop = demonstrated_crop(examples, candidate, row['source_start_us'], row['source_end_us'], shot['composition'])
+            if crop:
+                shot['composition'] = crop
+                entry['selection_reason'] += 'REDACTED_60' + examples['sha256'][:12]
+    return (selected, {**({'REDACTED_61': True} if _legacy_replay_for_recovery else {}), 'slot_visual_decisions': {slot: decisions}, 'slot_selection_summaries': {slot: 'REDACTED_62'}, 'slot_packaging': {slot: copy.deepcopy(packaging)}})
 
 def compile_visual_candidate_catalog(package_root: Path, slots: list[str], materials: dict[str, Any], stories: dict[str, dict[str, Any]], copies: dict[str, dict[str, Any]], audio_programs: dict[str, dict[str, Any]], allocation: dict[str, Any], *, visual_layout: str=DUAL_TRACK, visual_revisions: dict[str, dict[str, Any]] | None=None) -> dict[str, dict[str, Any]]:
     visual_layout = resolve_visual_layout(visual_layout, default=DUAL_TRACK)
@@ -816,7 +937,7 @@ def compile_visual_candidate_catalog(package_root: Path, slots: list[str], mater
     matched_reference_images = {identity for candidate in candidates.values() for identity in (str(candidate.get('reference_image', {}).get('reference_id', '')), str(candidate.get('reference_image', {}).get('relative_path', '')), Path(str(candidate.get('reference_image', {}).get('relative_path', ''))).name) if candidate.get('reference_image') and identity in required_reference_images}
     missing_reference_images = required_reference_images - matched_reference_images
     if missing_reference_images:
-        raise VisualSelectionGap(slots[0] if slots else '', [], 'REDACTED_6169' + 'REDACTED_191'.join(sorted(missing_reference_images)))
+        raise VisualSelectionGap(slots[0] if slots else '', [], 'REDACTED_63' + 'REDACTED_64'.join(sorted(missing_reference_images)))
     character_operation: dict[str, Any] = {}
     character_gender_by_slot: dict[str, str] = {}
     if visual_layout == SINGLE_TRACK:
@@ -841,7 +962,7 @@ def compile_visual_candidate_catalog(package_root: Path, slots: list[str], mater
             if row['role'] != 'speaker_anchor':
                 candidate = candidates.get(row['visual_candidate_id'])
                 if candidate is None:
-                    raise ValueError('REDACTED_6170')
+                    raise ValueError('REDACTED_65')
                 reservations.append({**row, 'slot': revision_slot, 'source_id': candidate['source_id']})
     lower_uses = [row for slot in slots for row in lower[slot]]
     minimum = MULTI_DISH_FAST_CUT_MIN_US
@@ -964,7 +1085,7 @@ def compile_visual_candidate_catalog(package_root: Path, slots: list[str], mater
         required_image_candidates = sorted((candidate_id for candidate_id, candidate in candidates.items() if candidate.get('reference_image')))
         for image_index, candidate_id in enumerate(required_image_candidates):
             if not anchors:
-                raise VisualSelectionGap(slot, [], 'REDACTED_6171')
+                raise VisualSelectionGap(slot, [], 'REDACTED_66')
             anchor_index = min(len(anchors) - 1, max(0, round((image_index + 1) * len(anchors) / (len(required_image_candidates) + 1)) - 1))
             anchor = anchors[anchor_index]
             required = anchor.setdefault('required_visual_candidate_ids', [])
@@ -991,7 +1112,7 @@ def compile_visual_candidate_catalog(package_root: Path, slots: list[str], mater
                     target = normalized_visual_text(approval['target_text'])
                     complete_anchor_text = normalized_visual_text(''.join((str(anchor.get('text', '')) for anchor in anchors)))
                     if not anchors or target != complete_anchor_text:
-                        raise VisualSelectionGap(slot, [], 'REDACTED_6172')
+                        raise VisualSelectionGap(slot, [], 'REDACTED_67')
                     ref['anchor_ids'] = [str(anchor['anchor_id']) for anchor in anchors]
                     ref['timeline_ranges'] = [[int(anchors[0]['timeline_start_us']), int(anchors[-1]['timeline_end_us'])]]
                     for anchor in anchors:
@@ -1001,7 +1122,7 @@ def compile_visual_candidate_catalog(package_root: Path, slots: list[str], mater
                 else:
                     matching = [anchor for anchor in anchors if normalized_visual_text(approval['target_text']) in normalized_visual_text(str(anchor.get('text', '')))]
                     if len(matching) != 1:
-                        raise VisualSelectionGap(slot, [], 'REDACTED_6173')
+                        raise VisualSelectionGap(slot, [], 'REDACTED_68')
                     anchor = matching[0]
                     ref['anchor_ids'] = [anchor['anchor_id']]
                     ref['timeline_ranges'] = [[anchor['timeline_start_us'], anchor['timeline_end_us']]]
@@ -1033,7 +1154,7 @@ def _cloud_visual_anchor_ranges(anchors: list[dict[str, Any]]) -> list[dict[str,
             left = start + duration * index // part_count
             right = start + duration * (index + 1) // part_count
             part = copy.deepcopy(anchor)
-            part['anchor_id'] = f"{anchor['anchor_id']}REDACTED_3239{index + 1:02d}"
+            part['anchor_id'] = f"{anchor['anchor_id']}REDACTED_69{index + 1:02d}"
             part['text'] = text
             part['timeline_start_us'] = left
             part['timeline_end_us'] = right
@@ -1060,7 +1181,7 @@ def _group_multi_dish_anchors(anchors: list[dict[str, Any]], copy_document: dict
         consumed_events.add(event_id)
         text = beat_text.get(event_id, '')
         sentence_groups: list[tuple[int, int, str, dict[str, Any]]] = []
-        for match in re.finditer('REDACTED_2006', text):
+        for match in re.finditer('REDACTED_70', text):
             sentence = match.group(0)
             requirement = food_list_visual_context(sentence)
             if requirement:
@@ -1098,7 +1219,7 @@ def _group_multi_dish_anchors(anchors: list[dict[str, Any]], copy_document: dict
             emitted_groups.add(group_index)
             member_rows = [candidate for candidate, __start, __end in positioned if membership.get(str(candidate.get('anchor_id', '')), (None,))[0] == group_index]
             combined_ranges = [copy.deepcopy(item) for candidate in member_rows for item in candidate.get('spoken_ranges', []) if isinstance(item, dict)]
-            grouped.append({'anchor_id': f'{slot}-{event_id}REDACTED_6174{group_index:02d}', 'event_id': event_id, 'voice_mode': str(member_rows[0].get('voice_mode', '')), 'caption_unit_index': int(member_rows[0].get('caption_unit_index', 0)), 'text': ''.join((str(candidate.get('text', '')) for candidate in member_rows)), 'timeline_start_us': min((int(candidate['timeline_start_us']) for candidate in member_rows)), 'timeline_end_us': max((int(candidate['timeline_end_us']) for candidate in member_rows)), 'spoken_start_us': min((int(candidate.get('spoken_start_us', candidate['timeline_start_us'])) for candidate in member_rows)), 'spoken_end_us': max((int(candidate.get('spoken_end_us', candidate['timeline_end_us'])) for candidate in member_rows)), 'spoken_ranges': combined_ranges, 'timing_source': 'multi_dish_spoken_sentence_group', 'source_anchor_ids': [str(candidate.get('anchor_id', '')) for candidate in member_rows], 'multi_dish_broll_requirement': requirement})
+            grouped.append({'anchor_id': f'{slot}-{event_id}REDACTED_71{group_index:02d}', 'event_id': event_id, 'voice_mode': str(member_rows[0].get('voice_mode', '')), 'caption_unit_index': int(member_rows[0].get('caption_unit_index', 0)), 'text': ''.join((str(candidate.get('text', '')) for candidate in member_rows)), 'timeline_start_us': min((int(candidate['timeline_start_us']) for candidate in member_rows)), 'timeline_end_us': max((int(candidate['timeline_end_us']) for candidate in member_rows)), 'spoken_start_us': min((int(candidate.get('spoken_start_us', candidate['timeline_start_us'])) for candidate in member_rows)), 'spoken_end_us': max((int(candidate.get('spoken_end_us', candidate['timeline_end_us'])) for candidate in member_rows)), 'spoken_ranges': combined_ranges, 'timing_source': 'multi_dish_spoken_sentence_group', 'source_anchor_ids': [str(candidate.get('anchor_id', '')) for candidate in member_rows], 'multi_dish_broll_requirement': requirement})
     ordered = sorted(grouped, key=lambda row: (int(row['timeline_start_us']), str(row['anchor_id'])))
     visual_units: list[dict[str, Any]] = []
     for row in ordered:
@@ -1107,18 +1228,18 @@ def _group_multi_dish_anchors(anchors: list[dict[str, Any]], copy_document: dict
         row_voice_modes = {str(value) for value in row.get('voice_modes', [row.get('voice_mode')]) if str(value)}
         row_duration = int(row['timeline_end_us']) - int(row['timeline_start_us'])
         previous_duration = int(previous['timeline_end_us']) - int(previous['timeline_start_us']) if previous else 0
-        can_merge = bool(previous and (not previous.get('multi_dish_broll_requirement')) and (not row.get('multi_dish_broll_requirement')) and (previous_voice_modes == row_voice_modes) and ('silent' not in row_voice_modes) and (not (previous_duration >= 1200000 and re.search('REDACTED_6175', str(previous.get('text', ''))))) and (not (previous_duration >= 1200000 and re.match('REDACTED_6176', str(row.get('text', ''))))) and (not (re.search('REDACTED_6175', str(previous.get('text', ''))) and re.search('REDACTED_6177', str(row.get('text', ''))) and (len(re.sub('REDACTED_111', '', str(row.get('text', '')))) <= 7))) and (not visual_content_groups(str(previous.get('text', ''))) or not visual_content_groups(str(row.get('text', ''))) or visual_content_groups(str(previous.get('text', ''))) == visual_content_groups(str(row.get('text', '')))) and (previous_duration < 1200000 or row_duration < 1200000 or previous.get('event_id') == row.get('event_id')) and (int(row['timeline_end_us']) - int(previous['timeline_start_us']) <= 2500000 or previous_duration < 1000000 or row_duration < 1000000))
+        can_merge = bool(previous and (not previous.get('multi_dish_broll_requirement')) and (not row.get('multi_dish_broll_requirement')) and (previous_voice_modes == row_voice_modes) and ('silent' not in row_voice_modes) and (not (previous_duration >= 1200000 and re.search('REDACTED_72', str(previous.get('text', ''))))) and (not (previous_duration >= 1200000 and re.match('REDACTED_73', str(row.get('text', ''))))) and (not (re.search('REDACTED_72', str(previous.get('text', ''))) and re.search('REDACTED_74', str(row.get('text', ''))) and (len(re.sub('REDACTED_37', '', str(row.get('text', '')))) <= 7))) and (not visual_content_groups(str(previous.get('text', ''))) or not visual_content_groups(str(row.get('text', ''))) or visual_content_groups(str(previous.get('text', ''))) == visual_content_groups(str(row.get('text', '')))) and (previous_duration < 1200000 or row_duration < 1200000 or previous.get('event_id') == row.get('event_id')) and (int(row['timeline_end_us']) - int(previous['timeline_start_us']) <= 2500000 or previous_duration < 1000000 or row_duration < 1000000))
         if not can_merge:
             visual_units.append(copy.deepcopy(row))
             continue
         source_anchor_ids = list(dict.fromkeys([*previous.get('source_anchor_ids', [str(previous.get('anchor_id', ''))]), *row.get('source_anchor_ids', [str(row.get('anchor_id', ''))])]))
         voice_modes = list(dict.fromkeys((value for item in (previous, row) for value in (item.get('voice_modes') if isinstance(item.get('voice_modes'), list) else [item.get('voice_mode')]) if str(value))))
-        previous.update({'anchor_id': f"{slot}-{previous.get('event_id', '')}REDACTED_6178" + hashlib.sha256(json.dumps(source_anchor_ids, ensure_ascii=False).encode('utf-8')).hexdigest()[:8], 'text': str(previous.get('text', '')) + str(row.get('text', '')), 'timeline_end_us': int(row['timeline_end_us']), 'spoken_end_us': int(row.get('spoken_end_us', row['timeline_end_us'])), 'spoken_ranges': [*copy.deepcopy(previous.get('spoken_ranges', [])), *copy.deepcopy(row.get('spoken_ranges', []))], 'source_anchor_ids': source_anchor_ids, 'voice_modes': voice_modes, 'voice_mode': voice_modes[0] if len(voice_modes) == 1 else 'mixed', 'timing_source': 'adjacent_short_phrase_visual_unit'})
+        previous.update({'anchor_id': f"{slot}-{previous.get('event_id', '')}REDACTED_75" + hashlib.sha256(json.dumps(source_anchor_ids, ensure_ascii=False).encode('utf-8')).hexdigest()[:8], 'text': str(previous.get('text', '')) + str(row.get('text', '')), 'timeline_end_us': int(row['timeline_end_us']), 'spoken_end_us': int(row.get('spoken_end_us', row['timeline_end_us'])), 'spoken_ranges': [*copy.deepcopy(previous.get('spoken_ranges', [])), *copy.deepcopy(row.get('spoken_ranges', []))], 'source_anchor_ids': source_anchor_ids, 'voice_modes': voice_modes, 'voice_mode': voice_modes[0] if len(voice_modes) == 1 else 'mixed', 'timing_source': 'adjacent_short_phrase_visual_unit'})
     return _project_visual_windows(visual_units, anchors)
 
 def visual_option_region_id(slot, canonical, evidence_id, start, end):
-    region_key = json.dumps([slot, 'REDACTED_2773' if canonical else 'REDACTED_6165', evidence_id, start, end], ensure_ascii=False)
-    return 'REDACTED_6166' + hashlib.sha256(region_key.encode()).hexdigest()[:16]
+    region_key = json.dumps([slot, 'REDACTED_20' if canonical else 'REDACTED_54', evidence_id, start, end], ensure_ascii=False)
+    return 'REDACTED_55' + hashlib.sha256(region_key.encode()).hexdigest()[:16]
 
 def visual_candidate_pool(slots: list[str], artifacts: dict[str, dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     try:
@@ -1163,7 +1284,7 @@ def visual_candidate_pool(slots: list[str], artifacts: dict[str, dict[str, Any]]
                 anchor_ids = list(available_anchor_ids)
                 projected_ranges = []
                 if not canonical:
-                    anchor_ids = [aid for aid in anchor_ids if aid in anchors_by_id and max(picture_display_capacity_us(end - start, minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN if anchors_by_id[aid].get('REDACTED_2810') is True else BROLL_PLAYBACK_RATE_MIN), preserved_playback_capacity_us(anchors_by_id[aid], source_key, evidence['candidate_id'], start, end)) >= (int(anchors_by_id[aid]['timeline_end_us']) - int(anchors_by_id[aid]['timeline_start_us']) if anchors_by_id[aid].get('REDACTED_2810') is True else visual_anchor_minimum_us(anchors_by_id[aid]))]
+                    anchor_ids = [aid for aid in anchor_ids if aid in anchors_by_id and max(picture_display_capacity_us(end - start, minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN if anchors_by_id[aid].get('REDACTED_49') is True else BROLL_PLAYBACK_RATE_MIN), preserved_playback_capacity_us(anchors_by_id[aid], source_key, evidence['candidate_id'], start, end)) >= (int(anchors_by_id[aid]['timeline_end_us']) - int(anchors_by_id[aid]['timeline_start_us']) if anchors_by_id[aid].get('REDACTED_49') is True else visual_anchor_minimum_us(anchors_by_id[aid]))]
                     if not anchor_ids:
                         continue
                 if canonical:
@@ -1182,7 +1303,7 @@ def visual_candidate_pool(slots: list[str], artifacts: dict[str, dict[str, Any]]
                     anchor_ids = eligible_anchor_ids
                     if not anchor_ids:
                         continue
-                rows.append({'visual_option_id': visual_option_region_id(slot, canonical, ref['evidence_id'], start, end), 'evidence_id': ref['evidence_id'], 'visual_candidate_id': evidence['candidate_id'], 'visual_support_id': str(support['visual_support_id']), 'source_id': str(candidate['source_id']), 'source_start_us': start, 'source_end_us': end, 'evidence_source_start_us': start, 'evidence_source_end_us': end, 'visible_evidence': str(support.get('visible_evidence', candidate.get('visual_statement', ''))), 'proof_tags': local_candidate.get('proof_tags', []), 'visual_purpose': 'proof' if candidate.get('generated_visual_approval') else 'speaker' if canonical or 'speaker_base' in ref['eligible_roles'] else 'fact_proof' if 'proof' in ref['eligible_roles'] else 'establishing', 'character_speaker_carrier': support.get('character_speaker_carrier') is True, 'source_slice_basis': 'REDACTED_6179' if canonical else 'REDACTED_6180', **({'visible_timeline_ranges_us': [list(pair) for pair in projected_ranges]} if canonical else {}), **({'canonical_playback_source_id': str(ref.get('canonical_source_id', '')), 'canonical_playback_event_ids': list(ref.get('canonical_event_ids', []))} if canonical and ref.get('canonical_source_id') else {}), 'semantic_anchor_ids': anchor_ids, 'broll_content_priority': priority, 'broll_content_class': content_class, 'food_framing': copy.deepcopy(candidate.get('food_framing')), 'source_dimensions': copy.deepcopy(candidate.get('source_dimensions')), 'visual_repetition_key': list(visual_repetition_key(candidate)), 'classifier_content_class': local_candidate.get('classifier_content_class', ''), 'store_identity_status': 'current' if _store_identity_current(candidate) else 'not_store_identity'})
+                rows.append({'visual_option_id': visual_option_region_id(slot, canonical, ref['evidence_id'], start, end), 'evidence_id': ref['evidence_id'], 'visual_candidate_id': evidence['candidate_id'], 'visual_support_id': str(support['visual_support_id']), 'source_id': str(candidate['source_id']), 'source_start_us': start, 'source_end_us': end, 'evidence_source_start_us': start, 'evidence_source_end_us': end, 'visible_evidence': str(support.get('visible_evidence', candidate.get('visual_statement', ''))), 'proof_tags': local_candidate.get('proof_tags', []), 'visual_purpose': 'proof' if candidate.get('generated_visual_approval') else 'speaker' if canonical or 'speaker_base' in ref['eligible_roles'] else 'fact_proof' if 'proof' in ref['eligible_roles'] else 'establishing', 'character_speaker_carrier': support.get('character_speaker_carrier') is True, 'source_slice_basis': 'REDACTED_76' if canonical else 'REDACTED_77', **({'visible_timeline_ranges_us': [list(pair) for pair in projected_ranges]} if canonical else {}), **({'canonical_playback_source_id': str(ref.get('canonical_source_id', '')), 'canonical_playback_event_ids': list(ref.get('canonical_event_ids', []))} if canonical and ref.get('canonical_source_id') else {}), 'semantic_anchor_ids': anchor_ids, 'broll_content_priority': priority, 'broll_content_class': content_class, 'food_framing': copy.deepcopy(candidate.get('food_framing')), 'source_dimensions': copy.deepcopy(candidate.get('source_dimensions')), 'visual_repetition_key': list(visual_repetition_key(candidate)), 'classifier_content_class': local_candidate.get('classifier_content_class', ''), 'store_identity_status': 'current' if _store_identity_current(candidate) else 'not_store_identity'})
         rejected = set(artifacts[slot].get('rejected_visual_option_ids', []))
         original_anchor_ids_by_candidate: dict[str, set[str]] = {}
         original_events = {str(row.get('event_id', '')): str(row.get('anchor_id', '')) for row in artifacts[slot].get('semantic_time_anchors', []) if row.get('voice_mode') == 'original' and row.get('anchor_id')}
@@ -1235,35 +1356,35 @@ def _authored_runs(artifact: dict[str, Any], decisions: dict[str, Any], options:
             continue
         selected = decision.get('selected_shots')
         if not isinstance(selected, list) or not selected:
-            raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6181')
+            raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_78')
         start = int(anchor['timeline_start_us'])
         end = max(int(anchor['timeline_end_us']), int(playback_end_by_owner.get(aid, 0)))
         for index, shot in enumerate(selected):
             option_id = shot['visual_option_id']
             option = options.get(option_id)
             if option is None or aid not in option.get('semantic_anchor_ids', []):
-                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6182{option_id}REDACTED_6183')
+                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_79{option_id}REDACTED_80')
             source_start = shot['source_start_us']
-            canonical = option['source_slice_basis'].startswith('REDACTED_2773')
+            canonical = option['source_slice_basis'].startswith('REDACTED_20')
             fast_cut = not canonical and anchor_allows_food_fast_cut(anchor)
             revision = artifact.get('visual_revision')
-            if not fast_cut and anchor.get('REDACTED_2810') is True and isinstance(revision, dict):
+            if not fast_cut and anchor.get('REDACTED_49') is True and isinstance(revision, dict):
                 fast_cut = any((row.get('multi_dish_fast_cut') is True and int(row.get('timeline_start_us', -1)) == start and (int(row.get('timeline_end_us', -1)) == end) for row in revision.get('prior_program', {}).get('spans', [])))
             composition = shot.get('composition')
             if not canonical and (not isinstance(composition, dict)):
-                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6184')
+                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_81')
             if isinstance(composition, dict):
                 if not composition_covers_source(composition, option.get('source_dimensions')):
-                    raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6185')
+                    raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_82')
             if canonical and composition is not None:
-                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6186')
-            source_ranges = [[row['source_start_us'], row['source_end_us']] for row in options.values() if row['evidence_id'] == option['evidence_id'] and row['source_slice_basis'].startswith('REDACTED_2773')] if canonical else [[option['source_start_us'], option['source_end_us']]]
+                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_83')
+            source_ranges = [[row['source_start_us'], row['source_end_us']] for row in options.values() if row['evidence_id'] == option['evidence_id'] and row['source_slice_basis'].startswith('REDACTED_20')] if canonical else [[option['source_start_us'], option['source_end_us']]]
             if canonical and source_start is not None or (not canonical and (type(source_start) is not int or not option['source_start_us'] <= source_start < option['source_end_us'])):
-                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_6187')
+                raise VisualSelectionGap(str(artifact['slot']), [aid], f'{aid}REDACTED_84')
             cid = option['visual_candidate_id']
             left = start + (end - start) * index // len(selected)
             right = start + (end - start) * (index + 1) // len(selected)
-            if runs and (not artifact.get('visual_revision')) and (runs[-1]['selected_option_id'] == option_id or (canonical and runs[-1]['evidence_id'] == option['evidence_id'])) and (runs[-1]['selected_source_start_us'] == source_start) and (bool(runs[-1].get('REDACTED_2810')) == bool(anchor.get('REDACTED_2810'))) and (canonical or right - runs[-1]['start'] <= min(int(visible_shot_duration_contract()['target_max_us']), int(option['source_end_us']) - int(source_start))) and (runs[-1].get('composition') == composition):
+            if runs and (not artifact.get('visual_revision')) and (runs[-1]['selected_option_id'] == option_id or (canonical and runs[-1]['evidence_id'] == option['evidence_id'])) and (runs[-1]['selected_source_start_us'] == source_start) and (bool(runs[-1].get('REDACTED_49')) == bool(anchor.get('REDACTED_49'))) and (canonical or right - runs[-1]['start'] <= min(int(visible_shot_duration_contract()['target_max_us']), int(option['source_end_us']) - int(source_start))) and (runs[-1].get('composition') == composition):
                 runs[-1]['end'] = right
                 runs[-1]['semantic_end'] = end
                 runs[-1]['minimum_visible_us'] = max(int(runs[-1]['minimum_visible_us']), int(visible_shot_duration_contract()['hard_min_us']))
@@ -1271,7 +1392,7 @@ def _authored_runs(artifact: dict[str, Any], decisions: dict[str, Any], options:
                 if aid not in runs[-1]['anchor_ids']:
                     runs[-1]['anchor_ids'].append(aid)
             else:
-                runs.append({'candidate': cid, 'selected_option_id': option_id, 'composition': copy.deepcopy(composition), 'selected_source_start_us': source_start, 'evidence_id': option['evidence_id'], 'selected_source_range': [option['source_start_us'], option['source_end_us']], 'selected_source_ranges': source_ranges, 'start': left, 'end': right, 'anchor_ids': [aid], 'semantic_start': start, 'semantic_end': end, 'multi_dish_fast_cut': fast_cut, 'REDACTED_2810': anchor.get('REDACTED_2810') is True and fast_cut, 'minimum_visible_us': int(visible_shot_duration_contract()['hard_min_us'])})
+                runs.append({'candidate': cid, 'selected_option_id': option_id, 'composition': copy.deepcopy(composition), 'selected_source_start_us': source_start, 'evidence_id': option['evidence_id'], 'selected_source_range': [option['source_start_us'], option['source_end_us']], 'selected_source_ranges': source_ranges, 'start': left, 'end': right, 'anchor_ids': [aid], 'semantic_start': start, 'semantic_end': end, 'multi_dish_fast_cut': fast_cut, 'REDACTED_49': anchor.get('REDACTED_49') is True and fast_cut, 'minimum_visible_us': int(visible_shot_duration_contract()['hard_min_us'])})
     revision = artifact.get('visual_revision')
     if revision:
         runs.extend(preserved_visual_runs(revision))
@@ -1289,23 +1410,23 @@ def solve_semantic_visual_selection(slots: list[str], artifacts: dict[str, dict[
         from aheng_visible_arrangement import solve_overlay_arrangement
     pools = options_by_slot or visual_candidate_pool(slots, artifacts)
     actual = solve_overlay_arrangement(slots, artifacts, decisions, pools)
-    selected = {slot: {'visual_sequence_id': f'{slot}REDACTED_3261', 'visual_option_ids': [row['visual_option_id'] for row in actual[slot]]} for slot in slots}
+    selected = {slot: {'visual_sequence_id': f'{slot}REDACTED_85', 'visual_option_ids': [row['visual_option_id'] for row in actual[slot]]} for slot in slots}
     for slot in slots:
         artifacts[slot]['options'] = actual[slot]
     identity = hashlib.sha256(json.dumps(selected, sort_keys=True).encode()).hexdigest()[:16]
-    return {'semantic_projection_id': 'REDACTED_3262' + identity, 'slots': selected}
+    return {'semantic_projection_id': 'REDACTED_86' + identity, 'slots': selected}
 
 def visual_option_artifact_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {**{slot: package_root / 'REDACTED_3225' / f'{slot}REDACTED_454' for slot in slots}, '__joint__': package_root / 'REDACTED_3225' / 'joint.json'}
+    return {**{slot: package_root / 'REDACTED_4' / f'{slot}REDACTED_5' for slot in slots}, '__joint__': package_root / 'REDACTED_4' / 'joint.json'}
 
 def selected_visual_option_artifacts(slots: list[str], artifacts: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     joint = artifacts.get('__joint__')
     if not isinstance(joint, dict):
-        raise ValueError('REDACTED_6188')
+        raise ValueError('REDACTED_87')
     candidate_catalog = joint.get('candidate_catalog')
     evidence_catalog = joint.get('evidence_catalog')
     if not isinstance(candidate_catalog, dict) or not isinstance(evidence_catalog, dict):
-        raise ValueError('REDACTED_6189')
+        raise ValueError('REDACTED_88')
     used_candidate_ids: set[str] = set()
     used_support_ids: set[str] = set()
 
@@ -1325,10 +1446,10 @@ def selected_visual_option_artifacts(slots: list[str], artifacts: dict[str, dict
     for slot in slots:
         artifact = artifacts.get(slot)
         if not isinstance(artifact, dict):
-            raise ValueError(f'{slot}REDACTED_6190')
+            raise ValueError(f'{slot}REDACTED_89')
         options = artifact.get('options')
         if not isinstance(options, list) or (artifact.get('semantic_time_anchors') and (not options)):
-            raise ValueError(f'{slot}REDACTED_6191')
+            raise ValueError(f'{slot}REDACTED_90')
         collect(options)
         collect(artifact.get('canonical_lower_track', []))
         collect(artifact.get('visual_revision', {}).get('preserved_intervals', []))

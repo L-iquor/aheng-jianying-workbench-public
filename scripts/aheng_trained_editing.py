@@ -31,7 +31,7 @@ def _schema_tokenizer_data(tokenizer):
             after_zero = tokenizer.decode([zero, index], clean_up_tokenization_spaces=False)[1:]
             plain = tokenizer.decode([index], clean_up_tokenization_spaces=False)
             regular.append((index, after_zero, len(after_zero) > len(plain)))
-    return TokenEnforcerTokenizerData(regular, lambda ids: tokenizer.decode(ids, clean_up_tokenization_spaces=False).rstrip('REDACTED_5828'), tokenizer.eos_token_id, False, len(tokenizer))
+    return TokenEnforcerTokenizerData(regular, lambda ids: tokenizer.decode(ids, clean_up_tokenization_spaces=False).rstrip('REDACTED_1'), tokenizer.eos_token_id, False, len(tokenizer))
 
 def _json_string_transition(text, inside=False, escaped=False):
     for char in text:
@@ -41,7 +41,7 @@ def _json_string_transition(text, inside=False, escaped=False):
             escaped = False
         elif inside and char == '\\':
             escaped = True
-        elif char == 'REDACTED_656':
+        elif char == 'REDACTED_2':
             inside = not inside
     return (inside, escaped)
 
@@ -56,7 +56,7 @@ def _install_lmfe_boolean_array_count_fix():
     if getattr(original, '_aheng_boolean_count_fix', False):
         return
     probe = parser_module.JsonSchemaParser({'type': 'array', 'items': {'type': 'boolean'}, 'minItems': 3, 'maxItems': 3})
-    for char in 'REDACTED_5829':
+    for char in 'REDACTED_3':
         probe = probe.add_character(char)
     if ']' not in probe.get_allowed_characters():
         return
@@ -105,17 +105,17 @@ class _SchemaPrefix:
         tokens = sent.tolist()
         prefix = self._prompt_prefixes.setdefault(batch_id, tuple(tokens))
         if tuple(tokens[:len(prefix)]) != prefix:
-            raise ValueError('REDACTED_5830')
+            raise ValueError('REDACTED_4')
         generated = tokens[len(prefix):]
         states = self.token_enforcer.prefix_states
         previous = states.get(tuple(generated[:-1]))
         if generated and tuple(generated) not in states:
             if previous is None:
-                raise ValueError('REDACTED_5831')
+                raise ValueError('REDACTED_5')
             if tokens[-1] not in previous.allowed_tokens.allowed_tokens:
-                raise ValueError('REDACTED_5832' + repr(self._tokenizer.decode(tokens[-8:])))
+                raise ValueError('REDACTED_6' + repr(self._tokenizer.decode(tokens[-8:])))
         decoded = self._tokenizer.decode(tokens[len(prefix):], clean_up_tokenization_spaces=False)
-        if decoded.rstrip().endswith(('REDACTED_1591', ']')):
+        if decoded.rstrip().endswith(('REDACTED_7', ']')):
             try:
                 complete = json.loads(decoded)
             except ValueError:
@@ -128,12 +128,12 @@ class _SchemaPrefix:
                     return [self._tokenizer.eos_token_id]
         state = _json_string_transition(decoded)
         if state is None:
-            raise ValueError('REDACTED_5833')
+            raise ValueError('REDACTED_8')
         missing = {char for char in decoded if ord(char) >= 32} - self._string_characters
         if missing:
             self._string_characters.update(missing)
             self._parser_config.alphabet += ''.join(sorted(missing))
-            self.token_enforcer.root_parser.context.alphabet_without_quotes = self._parser_config.alphabet.replace('REDACTED_656', '')
+            self.token_enforcer.root_parser.context.alphabet_without_quotes = self._parser_config.alphabet.replace('REDACTED_2', '')
         allowed = self.token_enforcer.get_allowed_tokens(generated).allowed_tokens
         for key in list(states):
             if len(key) < len(generated) - 1:
@@ -144,7 +144,7 @@ class _SchemaPrefix:
         invalid = _json_control_tokens(self._tokenizer, *state)
         legal = [token for token in allowed if token not in invalid]
         if not legal:
-            raise ValueError('REDACTED_5834')
+            raise ValueError('REDACTED_9')
         return legal
 
 def schema_generation_options(tokenizer, schema):
@@ -185,42 +185,42 @@ class TrainedEditingRunner:
         self.stage, self.max_new_tokens = (decision_stage, max_new_tokens)
         self.fallback_runner = fallback_runner
         if cache_implementation not in {None, 'dynamic', 'offloaded'}:
-            raise ValueError('REDACTED_5835' + str(cache_implementation))
+            raise ValueError('REDACTED_10' + str(cache_implementation))
         self.cache_implementation = cache_implementation
         self.expand_sdpa_kv = expand_sdpa_kv
         self.python_executable = Path(python_executable).resolve() if python_executable else None
         self.inference_timeout_seconds = inference_timeout_seconds
         self.report = json.loads((self.adapter / 'training-report.json').read_text(encoding='utf-8-sig'))
         if self.report.get('editing_family') != 'goal_directed':
-            raise ValueError('REDACTED_5836')
+            raise ValueError('REDACTED_11')
         stages = self.report.get('decision_stage_counts', {}).get('train')
         if stages is None:
             raw = Path(self.report['source_data']).read_bytes()
             if hashlib.sha256(raw).hexdigest() != self.report['data_sha256']:
-                raise ValueError('REDACTED_5837')
+                raise ValueError('REDACTED_12')
             trained = set(self.report['training_sample_ids'])
             rows = [json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line.strip()]
             rows = [row for row in rows if row['sample_id'] in trained]
             if {row['sample_id'] for row in rows} != trained:
-                raise ValueError('REDACTED_5838')
+                raise ValueError('REDACTED_13')
             stages = {row['decision_stage']: 1 for row in rows}
         if not stages.get(self.stage):
-            raise ValueError('REDACTED_5839' + self.stage)
+            raise ValueError('REDACTED_14' + self.stage)
         if self.stage == 'content_package_visual_matching':
             trained_ids = set(self.report['training_sample_ids'])
             packaging_only = [row for row in self.report.get('partial_output_supervision', {}).get('train', []) if row['sample_id'] in trained_ids and row['decision_stage'] == self.stage and row['supervised_output_fields'] and all((scope.lstrip('/').split('/')[0] == 'slot_packaging' for scope in row['supervised_output_fields']))]
             if len(packaging_only) == stages[self.stage]:
-                raise ValueError('REDACTED_5840')
+                raise ValueError('REDACTED_15')
         if self.stage == 'content_package_packaging':
             consumers = self.report.get('production_consumer_counts', {}).get('train', {})
             if set(consumers) != {'scripts.aheng_editing_model.decide_content_package_editing'}:
-                raise ValueError('REDACTED_5841')
+                raise ValueError('REDACTED_16')
         if self.stage == 'show_editorial':
             consumers = self.report.get('production_consumer_counts', {}).get('train', {})
             if set(consumers) != {'scripts.aheng_show_highlights.analyze'}:
-                raise ValueError('REDACTED_5842')
+                raise ValueError('REDACTED_17')
         if Path(self.report['base_model']).resolve() != self.base_model:
-            raise ValueError('REDACTED_5843')
+            raise ValueError('REDACTED_18')
         self.modality = self.report.get('modality', 'text')
         self.model = self.processor = self.tokenizer = None
 
@@ -228,7 +228,7 @@ class TrainedEditingRunner:
         if self.python_executable and self.python_executable != Path(sys.executable).resolve():
             import subprocess
             payload = {'base_model': str(self.base_model), 'adapter': str(self.adapter), 'decision_stage': self.stage, 'max_new_tokens': self.max_new_tokens, 'cache_implementation': self.cache_implementation, 'expand_sdpa_kv': self.expand_sdpa_kv, 'messages': messages, 'images': images, 'schema': schema}
-            command = [str(self.python_executable), 'REDACTED_4333', 'utf8', 'REDACTED_1274', str(Path(__file__).resolve()), 'REDACTED_5844']
+            command = [str(self.python_executable), 'REDACTED_19', 'utf8', 'REDACTED_20', str(Path(__file__).resolve()), 'REDACTED_21']
             with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8') as process:
                 if on_process_started:
                     on_process_started({'pid': process.pid, 'command': command})
@@ -237,13 +237,13 @@ class TrainedEditingRunner:
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.communicate()
-                    raise TimeoutError('REDACTED_5845')
+                    raise TimeoutError('REDACTED_22')
                 if process.returncode:
-                    raise RuntimeError('REDACTED_5846' + (error or output)[-4000:])
+                    raise RuntimeError('REDACTED_23' + (error or output)[-4000:])
             try:
                 return json.loads(output.splitlines()[-1])['response_text']
             except (ValueError, KeyError, IndexError) as exc:
-                raise ValueError('REDACTED_5847') from exc
+                raise ValueError('REDACTED_24') from exc
         import torch
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer, BitsAndBytesConfig
@@ -268,22 +268,22 @@ class TrainedEditingRunner:
         eos = self.tokenizer.eos_token_id
         eos = eos if isinstance(eos, (list, tuple)) else [eos]
         if len(suffix) >= self.max_new_tokens and int(suffix[-1]) not in eos:
-            raise ValueError('REDACTED_5848')
+            raise ValueError('REDACTED_25')
         return self.tokenizer.decode(suffix, skip_special_tokens=True)
 
     def __call__(self, prompt, schema, *, images=(), response_record_path=None, work_identity=None, recovery_context=None, writing_boundary=None):
         requested_stage = editing_decision_stage(work_identity)
         if requested_stage is not None and requested_stage != self.stage:
             if self.fallback_runner is None:
-                raise ValueError('REDACTED_5849' + requested_stage)
+                raise ValueError('REDACTED_26' + requested_stage)
             return self.fallback_runner(prompt, schema, images=images, response_record_path=response_record_path, work_identity=work_identity, recovery_context=recovery_context, writing_boundary=writing_boundary)
         from jsonschema import Draft202012Validator
         from scripts.aheng_copy_authoring import _stable_identity, saved_response_record_for_work, is_writing_work
         from scripts.build_aheng_editing_training import production_decision_messages
         if writing_boundary is not None or is_writing_work(work_identity):
-            raise ValueError('REDACTED_5850')
+            raise ValueError('REDACTED_27')
         if bool(images) != (self.modality == 'image'):
-            raise ValueError('REDACTED_5851')
+            raise ValueError('REDACTED_28')
         image_identity = []
         for image in images:
             path = Path(image).expanduser().resolve()
@@ -292,7 +292,7 @@ class TrainedEditingRunner:
         messages, projection = production_decision_messages({'original_prompt': prompt, 'output_schema': schema, 'original_images': image_identity})
         record_path = Path(response_record_path).resolve() if response_record_path else None
         if record_path and work_identity is None:
-            raise ValueError('REDACTED_5852')
+            raise ValueError('REDACTED_29')
         identity = _stable_identity(work_identity)
         if record_path:
             previous = saved_response_record_for_work(record_path, work_identity)
@@ -300,7 +300,7 @@ class TrainedEditingRunner:
                 saved = json.loads(previous.read_text(encoding='utf-8-sig'))
                 if saved.get('response_text'):
                     return json.loads(saved['response_text'])
-                raise ValueError('REDACTED_5853' + str(previous))
+                raise ValueError('REDACTED_30' + str(previous))
             record_path = record_path.with_name(f'{record_path.stem}-{identity}{record_path.suffix}')
         request = {'prompt': prompt, 'schema': copy.deepcopy(schema), 'images': image_identity, 'model': str(self.adapter), 'executable': 'local_peft_editing_decision', 'decision_stage': self.stage, 'base_model': str(self.base_model), 'training_data_sha256': self.report['data_sha256'], 'input_projection': projection, 'decoding': 'lm_format_enforcer_original_producer_schema'}
         if self.cache_implementation is not None:
@@ -310,14 +310,14 @@ class TrainedEditingRunner:
         if self.python_executable:
             request['python_executable'] = str(self.python_executable)
         if recovery_context is not None:
-            request['REDACTED_1686'] = copy.deepcopy(recovery_context)
+            request['REDACTED_31'] = copy.deepcopy(recovery_context)
         request['request_identity'] = _stable_identity(request)
         record = {'schema_version': 3, 'work_identity': copy.deepcopy(work_identity), 'work_identity_digest': identity, 'response_request_identity': request['request_identity'], 'requests': [request], 'launched': False, 'exit_code': None, 'response_text': None, 'error': None, 'attempts': []}
 
         def save():
             if record_path:
                 record_path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = record_path.with_name(record_path.name + 'REDACTED_927')
+                temporary = record_path.with_name(record_path.name + 'REDACTED_32')
                 temporary.write_text(json.dumps(record, ensure_ascii=False), encoding='utf-8')
                 os.replace(temporary, record_path)
         save()
@@ -341,14 +341,16 @@ class TrainedEditingRunner:
             raise
 
 def production_editing_runner(fallback_runner, configuration=None):
+    if getattr(fallback_runner, '_aheng_stage_dispatch', False) is True:
+        return fallback_runner
     if configuration is None:
-        configuration = json.loads((ROOT / 'REDACTED_2619').read_text(encoding='utf-8-sig')).get('editing_decision_adapters', {})
+        configuration = json.loads((ROOT / 'REDACTED_33').read_text(encoding='utf-8-sig')).get('editing_decision_adapters', {})
     if not configuration:
         return fallback_runner
     stages = {'content_package_visual_matching', 'content_package_color_grading', 'show_editorial', 'content_package_packaging', 'content_package_expression_planning', 'content_package_sound_binding', 'content_package_goal_selection', 'content_package_visual_direction'}
     unknown = set(configuration) - stages
     if unknown:
-        raise ValueError('REDACTED_5854' + ', '.join(sorted(unknown)))
+        raise ValueError('REDACTED_34' + ', '.join(sorted(unknown)))
     loaded = {}
 
     def dispatch(prompt, schema, *, images=(), work_identity=None, **kwargs):
@@ -368,34 +370,35 @@ def production_editing_runner(fallback_runner, configuration=None):
             if bool(images) == (runner.modality == 'image'):
                 return runner(prompt, schema, images=images, work_identity=work_identity, **kwargs)
         return fallback_runner(prompt, schema, images=images, work_identity=work_identity, **kwargs)
+    dispatch._aheng_stage_dispatch = True
     return dispatch
 
 def main():
-    if sys.argv[1:] == ['REDACTED_5844']:
+    if sys.argv[1:] == ['REDACTED_21']:
         request = json.load(sys.stdin)
         runner = TrainedEditingRunner(request['base_model'], request['adapter'], request['decision_stage'], max_new_tokens=request['max_new_tokens'], cache_implementation=request['cache_implementation'], expand_sdpa_kv=request['expand_sdpa_kv'])
         raw = runner._generate(request['messages'], request['images'], request['schema'])
         print(json.dumps({'response_text': raw}, ensure_ascii=False))
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('REDACTED_5855', type=Path, required=True)
-    parser.add_argument('REDACTED_5856', type=Path, required=True)
-    parser.add_argument('REDACTED_5857', required=True)
-    parser.add_argument('REDACTED_5858', type=Path, required=True)
-    parser.add_argument('REDACTED_820', type=Path, required=True)
-    parser.add_argument('REDACTED_5859', choices=('dynamic', 'offloaded'))
-    parser.add_argument('REDACTED_5860', action='store_true', default=None)
+    parser.add_argument('REDACTED_35', type=Path, required=True)
+    parser.add_argument('REDACTED_36', type=Path, required=True)
+    parser.add_argument('REDACTED_37', required=True)
+    parser.add_argument('REDACTED_38', type=Path, required=True)
+    parser.add_argument('REDACTED_39', type=Path, required=True)
+    parser.add_argument('REDACTED_40', choices=('dynamic', 'offloaded'))
+    parser.add_argument('REDACTED_41', action='store_true', default=None)
     args = parser.parse_args()
     if args.output.exists():
-        raise ValueError('REDACTED_5861')
+        raise ValueError('REDACTED_42')
     from scripts.build_aheng_editing_training import consumed_response_request, production_decision_messages
     source = json.loads(args.request_record.read_text(encoding='utf-8-sig'))
     request = consumed_response_request(source)
     if not request:
-        raise ValueError('REDACTED_5862')
+        raise ValueError('REDACTED_43')
     production_decision_messages({'original_prompt': request['prompt'], 'output_schema': request['schema'], 'original_images': request.get('images', [])})
     runner = TrainedEditingRunner(args.base_model, args.adapter, args.stage, cache_implementation=args.cache_implementation, expand_sdpa_kv=args.expand_sdpa_kv)
-    identity = {'decision_stage': args.stage, 'decoding': 'lm_format_enforcer_original_producer_schema', 'REDACTED_5863': str(args.request_record.resolve()), 'source_request_sha256': hashlib.sha256(args.request_record.read_bytes()).hexdigest(), 'adapter': str(args.adapter.resolve())}
+    identity = {'decision_stage': args.stage, 'decoding': 'lm_format_enforcer_original_producer_schema', 'REDACTED_44': str(args.request_record.resolve()), 'source_request_sha256': hashlib.sha256(args.request_record.read_bytes()).hexdigest(), 'adapter': str(args.adapter.resolve())}
     if args.cache_implementation:
         identity['cache_implementation'] = args.cache_implementation
         identity['cache_transfer_mode'] = 'synchronous_pageable' if args.cache_implementation == 'offloaded' else 'model_default'
@@ -403,6 +406,6 @@ def main():
         identity['sdpa_kv_mode'] = 'expanded_kv' if args.expand_sdpa_kv else 'native_gqa'
     runner(request['prompt'], request['schema'], images=[row['path'] for row in request.get('images', [])], response_record_path=args.output, work_identity=identity)
     from scripts.aheng_copy_authoring import saved_response_record_for_work
-    print(json.dumps({'REDACTED_2849': str(saved_response_record_for_work(args.output.resolve(), identity)), 'decision_stage': args.stage, 'production_activated': False}, ensure_ascii=False))
+    print(json.dumps({'REDACTED_45': str(saved_response_record_for_work(args.output.resolve(), identity)), 'decision_stage': args.stage, 'production_activated': False}, ensure_ascii=False))
 if __name__ == '__main__':
     main()

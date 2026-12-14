@@ -11,8 +11,8 @@ CONTROLS = ('brightness', 'contrast', 'highlights', 'shadows', 'temperature', 't
 NEW_PACKAGE_POLICY = {'mode': 'reference_lighting_groups_v1'}
 
 def lighting_schema():
-    properties = {'scene': {'type': 'string', 'minLength': 1, 'description': 'REDACTED_10288'}, 'illumination': {'type': 'string', 'enum': ['daylight', 'artificial_soft', 'direct_hard', 'mixed']}, 'white_balance': {'type': 'string', 'enum': ['neutral', 'warm', 'cool', 'green', 'magenta', 'mixed']}, 'exposure': {'type': 'string', 'enum': ['dark', 'balanced', 'bright']}}
-    return {'anyOf': [{'type': 'null'}, {'type': 'object', 'properties': properties, 'required': list(properties), 'REDACTED_11': False}], 'description': 'REDACTED_10289'}
+    properties = {'scene': {'type': 'string', 'minLength': 1, 'description': 'REDACTED_1'}, 'illumination': {'type': 'string', 'enum': ['daylight', 'artificial_soft', 'direct_hard', 'mixed']}, 'white_balance': {'type': 'string', 'enum': ['neutral', 'warm', 'cool', 'green', 'magenta', 'mixed']}, 'exposure': {'type': 'string', 'enum': ['dark', 'balanced', 'bright']}}
+    return {'anyOf': [{'type': 'null'}, {'type': 'object', 'properties': properties, 'required': list(properties), 'REDACTED_2': False}], 'description': 'REDACTED_3'}
 
 def _digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:24]
@@ -24,20 +24,20 @@ def _file(path):
 
 def _write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix('REDACTED_927')
+    tmp = path.with_suffix('REDACTED_4')
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     os.replace(tmp, path)
 
 def _reference(policy):
     if not policy.get('reference_manifest'):
-        reference = {'source': 'current_work_goal', 'target_look': 'REDACTED_10290', 'frames': []}
+        reference = {'source': 'current_work_goal', 'target_look': 'REDACTED_5', 'frames': []}
         return (reference, [], _digest(reference))
     path = (ROOT / policy['reference_manifest']).resolve()
     reference = json.loads(path.read_text(encoding='utf-8'))
     images = [(ROOT / row['path']).resolve() for row in reference['frames']]
     identity = {'manifest': reference, 'images': [{'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in images]}
     if not images:
-        raise ValueError('REDACTED_10291')
+        raise ValueError('REDACTED_6')
     return (reference, images, _digest(identity))
 
 def _equivalent_legacy_references(directory, reference, images, reference_ids):
@@ -46,7 +46,7 @@ def _equivalent_legacy_references(directory, reference, images, reference_ids):
     if not remaining or not images:
         return equivalent
     hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in images]
-    for path in sorted(directory.glob('REDACTED_7082')):
+    for path in sorted(directory.glob('REDACTED_7')):
         record = json.loads(path.read_text(encoding='utf-8-sig'))
         old_id = record.get('work_identity', {}).get('reference_id')
         if old_id not in remaining or not record.get('response_text'):
@@ -86,24 +86,24 @@ def _frame(root, candidate, destination):
     if not source.is_absolute():
         source = root / source
     identity = _file(source)
-    still = source.suffix.casefold() in {'REDACTED_2633', 'REDACTED_3523', 'REDACTED_1010', 'REDACTED_3524'}
+    still = source.suffix.casefold() in {'REDACTED_8', 'REDACTED_9', 'REDACTED_10', 'REDACTED_11'}
     at = 0 if still else (int(candidate['source_start_us']) + int(candidate['source_end_us'])) // 2
-    frame = destination / f'REDACTED_8988{_digest([identity, at])}REDACTED_2633'
+    frame = destination / f'REDACTED_12{_digest([identity, at])}REDACTED_8'
     if not frame.is_file():
         frame.parent.mkdir(parents=True, exist_ok=True)
-        command = ['ffmpeg', 'REDACTED_998', 'error', 'REDACTED_1021']
+        command = ['ffmpeg', 'REDACTED_13', 'error', 'REDACTED_14']
         if not still:
-            command.extend(['REDACTED_1013', str(at / 1000000.0)])
-        command.extend(['REDACTED_1015', str(source), 'REDACTED_1020', '1', 'REDACTED_1017', 'REDACTED_10292', str(frame)])
+            command.extend(['REDACTED_15', str(at / 1000000.0)])
+        command.extend(['REDACTED_16', str(source), 'REDACTED_17', '1', 'REDACTED_18', 'REDACTED_19', str(frame)])
         subprocess.run(command, check=True, capture_output=True, timeout=60)
         if not frame.is_file() or frame.stat().st_size <= 0:
-            raise RuntimeError(f'REDACTED_10293{frame}')
+            raise RuntimeError(f'REDACTED_20{frame}')
     return (frame, {'source': identity, 'timestamp_us': at})
 
 def cached_filter_candidates():
     from scripts.jianying.plan_builder import _resolve_runtime
     _, sdk = _resolve_runtime()
-    cache = Path.home() / 'REDACTED_10294'
+    cache = Path.home() / 'REDACTED_21'
     result = {}
     for item in sdk.FilterType:
         folder = cache / item.value.resource_id / item.value.md5
@@ -118,7 +118,7 @@ def _result_schema(keys, filters=None):
     controls = {name: {'type': 'number', 'minimum': -100, 'maximum': 100} for name in CONTROLS}
 
     def obj(props):
-        return {'type': 'object', 'properties': props, 'required': list(props), 'REDACTED_11': False}
+        return {'type': 'object', 'properties': props, 'required': list(props), 'REDACTED_2': False}
     fields = {'diagnosis': obj(diagnosis), 'adjustments': obj(controls)}
     if filters:
         fields['filter'] = {'anyOf': [{'type': 'null'}, obj({'name': {'type': 'string', 'enum': list(filters)}, 'intensity': {'type': 'number', 'minimum': 0, 'maximum': 1}, 'reason': text})]}
@@ -134,7 +134,7 @@ def prepare_color_programs(root, programs, materials, policy, *, runner=None, re
         from aheng_copy_authoring import CodexRunner
         from aheng_stage_contracts import StageContractError
     if policy.get('mode') != NEW_PACKAGE_POLICY['mode']:
-        raise StageContractError('REDACTED_10295')
+        raise StageContractError('REDACTED_22')
     try:
         from scripts.material_result_contract import reference_image_visual_candidates
     except ImportError:
@@ -142,6 +142,15 @@ def prepare_color_programs(root, programs, materials, policy, *, runner=None, re
     root = Path(root)
     reference, reference_images, reference_id = _reference(policy)
     candidates = {row['candidate_id']: row for row in [*materials['visual_candidates'], *reference_image_visual_candidates(materials)]}
+    directory = root / 'REDACTED_23' / 'REDACTED_24'
+    cache_path = directory / 'grades.json'
+    cache = None
+
+    def read_cache():
+        nonlocal cache
+        if cache is None:
+            cache = json.loads(cache_path.read_text(encoding='utf-8')) if cache_path.is_file() else {}
+        return cache
     pending, span_groups = ({}, {})
     for slot, program in programs.items():
         goal = {key: copy.deepcopy(value) for key, value in ((creative_goals or {}).get(slot) or {}).items() if key in ('content_subject', 'audience_goal', 'editing_methods')}
@@ -150,8 +159,11 @@ def prepare_color_programs(root, programs, materials, policy, *, runner=None, re
                 span_groups[id(span)] = span.get('color_grade', {}).get('lighting_group')
                 continue
             treatment = span.get('creative_treatment', {}).get('color', '')
-            if not treatment and (not revision_instruction) and span.get('color_grade', {}).get('lighting_group') and (span['color_grade'].get('reference', {}).get('reference_id') == reference_id) and (span['color_grade'].get('creative_goal', goal) == goal):
-                span_groups[id(span)] = span['color_grade']['lighting_group']
+            prior = span.get('color_grade', {})
+            prior_key = prior.get('lighting_group')
+            same_reference = prior_key and prior.get('reference', {}).get('reference_id') == reference_id
+            if same_reference and (not treatment) and (not revision_instruction) and (prior.get('creative_goal', goal) == goal) and (span['visual_candidate_id'] not in candidates):
+                span_groups[id(span)] = prior_key
                 continue
             candidate = candidates[span['visual_candidate_id']]
             group = _group(candidate)
@@ -164,15 +176,26 @@ def prepare_color_programs(root, programs, materials, policy, *, runner=None, re
                 revision['input_identity'] = revision_identity
             key = _digest([reference_id, group, revision] if revision_instruction else [reference_id, group])
             span_groups[id(span)] = key
-            if span.get('color_grade', {}).get('lighting_group') == key and span['color_grade'].get('reference', {}).get('reference_id') == reference_id:
-                continue
+            if same_reference and (prior_key == key or not revision_instruction):
+                entry = read_cache().get(prior_key)
+                valid = entry is None and prior_key == key
+                expected = group
+                if not revision_instruction and (not treatment) and ('creative_goal' not in prior):
+                    expected = {k: v for k, v in group.items() if k != 'creative_goal'}
+                if entry and entry.get('group') == expected:
+                    representative = entry['representative']['source']
+                    try:
+                        valid = _file(representative['path']) == representative
+                    except FileNotFoundError:
+                        valid = False
+                if valid:
+                    span_groups[id(span)] = prior_key
+                    continue
             pending.setdefault(key, {'group': group, 'spans': []})['spans'].append(span)
     if not pending:
         return programs
-    directory = root / 'REDACTED_1301' / 'REDACTED_10296'
     directory.mkdir(parents=True, exist_ok=True)
-    cache_path = directory / 'grades.json'
-    cache = json.loads(cache_path.read_text(encoding='utf-8')) if cache_path.is_file() else {}
+    cache = read_cache()
     relocated = False
     if not revision_instruction:
         candidates_by_key = {key: [row for row in cache.values() if row.get('group') == item['group'] and row['grade'].get('lighting_group') == _digest([row['grade']['reference']['reference_id'], row['group']])] for key, item in pending.items() if key not in cache}
@@ -228,15 +251,15 @@ def prepare_color_programs(root, programs, materials, policy, *, runner=None, re
                 for sheet in reference_sequence.get('sheets', []):
                     path = Path(sheet['path'])
                     if not path.is_file():
-                        raise FileNotFoundError(f'REDACTED_2698{path}')
+                        raise FileNotFoundError(f'REDACTED_25{path}')
                     images.append(path)
                     sheet['image_number'] = len(images)
                     sheet['file_identity'] = _file(path)
         filters = cached_filter_candidates()
         schema = _result_schema(sorted(missing), filters)
         work = {'kind': 'reference_lighting_grade', 'version': 4, 'filter_candidates': filters, 'reference_id': reference_id, 'groups': missing, 'sequence_by_slot': sequence_by_slot, **({'revision_instruction': revision_instruction} if revision_instruction else {}), **({'reference_frame_sheets': reference_sequence} if reference_sequence else {})}
-        reference_instruction = 'REDACTED_10297' if reference_images else 'REDACTED_10298'
-        prompt = 'REDACTED_10299' + reference_instruction + 'REDACTED_10300' + json.dumps({'reference': reference, 'groups': missing, 'filter_candidates': filters, 'sequence_by_slot': sequence_by_slot, **({'revision_instruction': revision_instruction} if revision_instruction else {}), **({'reference_frame_sheets': reference_sequence} if reference_sequence else {})}, ensure_ascii=False)
+        reference_instruction = 'REDACTED_26' if reference_images else 'REDACTED_27'
+        prompt = 'REDACTED_28' + reference_instruction + 'REDACTED_29' + json.dumps({'reference': reference, 'groups': missing, 'filter_candidates': filters, 'sequence_by_slot': sequence_by_slot, **({'revision_instruction': revision_instruction} if revision_instruction else {}), **({'reference_frame_sheets': reference_sequence} if reference_sequence else {})}, ensure_ascii=False)
         from scripts.aheng_trained_editing import production_editing_runner
         color_runner = production_editing_runner(runner or CodexRunner())
         returned = color_runner(prompt, schema, images=images, response_record_path=directory / 'model-response.json', work_identity=work)

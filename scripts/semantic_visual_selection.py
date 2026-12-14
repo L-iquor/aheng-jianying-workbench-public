@@ -89,14 +89,14 @@ def _attach_transnet_evidence(package_root, request_input, option_to_picture, ro
         if not source.is_file() or end <= start:
             continue
         end = min(end, start + 4000000)
-        observation = predict_cached(source, start, end, package_root / 'REDACTED_1301' / 'REDACTED_10301', model_path=MODEL)
+        observation = predict_cached(source, start, end, package_root / 'REDACTED_1' / 'REDACTED_2', model_path=MODEL)
         pictures[pid]['shot_boundary_evidence'] = observation
         result[pid] = observation
         intervals.append({'id': pid, 'source': str(source), 'start_us': start, 'end_us': end})
         if len(result) >= limit:
             break
     try:
-        measured = searaft_cached(intervals, package_root / 'REDACTED_1301' / 'REDACTED_10302') if intervals else {}
+        measured = searaft_cached(intervals, package_root / 'REDACTED_1' / 'REDACTED_3') if intervals else {}
     except RuntimeError:
         measured = {}
     for pid, motion in measured.items():
@@ -150,7 +150,7 @@ def _picture_catalog(e, slots, artifacts, pool, images):
     pictures, option_to_picture, representatives, physical = ({}, {}, {}, {})
     for slot in slots:
         for row in pool[slot]:
-            if row['source_slice_basis'].startswith('REDACTED_2773'):
+            if row['source_slice_basis'].startswith('REDACTED_4'):
                 continue
             key = (row['source_id'].replace('\\', '/').casefold(), row['source_start_us'], row['source_end_us'])
             pid = physical.setdefault(key, f'P{len(physical) + 1}')
@@ -221,7 +221,7 @@ def compact_response_schema(schema):
     if not repeated:
         return copy.deepcopy(schema)
     schema = copy.deepcopy(schema)
-    definitions = schema.setdefault('REDACTED_1579', {})
+    definitions = schema.setdefault('REDACTED_5', {})
     names = {}
     suffix = 1
     for key in repeated:
@@ -234,20 +234,20 @@ def compact_response_schema(schema):
         if isinstance(node, dict):
             key = candidate(node)
             if not root and key in names:
-                return {'REDACTED_1573': f'REDACTED_2376{names[key]}'}
+                return {'REDACTED_6': f'REDACTED_7{names[key]}'}
             return {key: replace(value) for key, value in node.items()}
         if isinstance(node, list):
             return [replace(value) for value in node]
         return node
     schema = replace(schema)
-    definitions = schema['REDACTED_1579']
+    definitions = schema['REDACTED_5']
     for key, name in names.items():
         definitions[name] = replace(json.loads(key), root=True)
     return schema
 
 def response_contract(base, request, *, compact):
     sparse = bool(request.get('sparse_annotations_version'))
-    fields, definitions = ({}, {'composition': base['output_contract']['REDACTED_1579']['composition']})
+    fields, definitions = ({}, {'composition': base['output_contract']['REDACTED_5']['composition']})
     for slot, paragraphs in request['script'].items():
         choices = {}
         for paragraph in paragraphs:
@@ -256,19 +256,19 @@ def response_contract(base, request, *, compact):
             sid = paragraph['eligible_set']
             allowed = request['eligible_sets'][sid]
             if not compact:
-                definitions[sid] = {'type': 'array', 'REDACTED_1567': True, 'items': {'type': 'string', **({'enum': allowed} if allowed else {})}, **({} if allowed else {'maxItems': 0})}
-            choices[paragraph['id']] = {'type': 'string', 'minLength': 1} if compact else {'REDACTED_1573': f'REDACTED_2376{sid}'}
+                definitions[sid] = {'type': 'array', 'REDACTED_8': True, 'items': {'type': 'string', **({'enum': allowed} if allowed else {})}, **({} if allowed else {'maxItems': 0})}
+            choices[paragraph['id']] = {'type': 'string', 'minLength': 1} if compact else {'REDACTED_6': f'REDACTED_7{sid}'}
         if choices:
-            fields[slot] = {'type': 'object', 'properties': choices, 'required': list(choices), 'REDACTED_11': False}
+            fields[slot] = {'type': 'object', 'properties': choices, 'required': list(choices), 'REDACTED_9': False}
     pictures = list(request['pictures'])
     picture_id_schema = {'type': 'string', **({'enum': pictures} if pictures else {})}
-    definitions['REDACTED_10303'] = picture_id_schema
-    picture_id = {'REDACTED_1573': 'REDACTED_10304'}
-    framing = {'type': 'array', 'items': {'type': 'object', 'properties': {'picture_id': picture_id, 'composition': {'REDACTED_1573': 'REDACTED_2808'}}, 'required': ['picture_id', 'composition'], 'REDACTED_11': False}, **({} if pictures else {'maxItems': 0})}
-    properties = {'paragraph_matches': {'type': 'object', 'properties': fields, 'required': list(fields), 'REDACTED_11': False}, 'picture_framing': framing}
+    definitions['REDACTED_10'] = picture_id_schema
+    picture_id = {'REDACTED_6': 'REDACTED_11'}
+    framing = {'type': 'array', 'items': {'type': 'object', 'properties': {'picture_id': picture_id, 'composition': {'REDACTED_6': 'REDACTED_12'}}, 'required': ['picture_id', 'composition'], 'REDACTED_9': False}, **({} if pictures else {'maxItems': 0})}
+    properties = {'paragraph_matches': {'type': 'object', 'properties': fields, 'required': list(fields), 'REDACTED_9': False}, 'picture_framing': framing}
     required = list(properties)
-    context_definitions = {f'context_{slot}': {'type': 'array', 'REDACTED_1567': True, 'items': {'type': 'string', 'enum': [p['id'] for p in request['script'][slot]]}} for slot in fields}
-    properties['paragraph_context'] = {'type': 'object', 'REDACTED_11': False, 'properties': {slot: {'type': 'object', 'REDACTED_10305': {'enum': list(field['properties'])}, 'REDACTED_11': {'REDACTED_1573': f'REDACTED_10306{slot}'}, **({} if sparse else {'required': list(field['properties'])})} for slot, field in fields.items()}, **({} if sparse else {'required': list(fields)})}
+    context_definitions = {f'context_{slot}': {'type': 'array', 'REDACTED_8': True, 'items': {'type': 'string', 'enum': [p['id'] for p in request['script'][slot]]}} for slot in fields}
+    properties['paragraph_context'] = {'type': 'object', 'REDACTED_9': False, 'properties': {slot: {'type': 'object', 'REDACTED_13': {'enum': list(field['properties'])}, 'REDACTED_9': {'REDACTED_6': f'REDACTED_14{slot}'}, **({} if sparse else {'required': list(field['properties'])})} for slot, field in fields.items()}, **({} if sparse else {'required': list(fields)})}
     if request.get('paragraph_context_version'):
         required.append('paragraph_context')
     coverage_defs = {}
@@ -277,22 +277,22 @@ def response_contract(base, request, *, compact):
             if p['fixed']:
                 continue
             name = 'coverage' if compact else 'coverage_' + p['eligible_set']
-            coverage_defs[name] = {'type': 'array', 'items': {'type': 'object', 'REDACTED_11': False, 'properties': {'subject': {'type': 'string', 'minLength': 1}, 'match_set' if compact else 'picture_ids': {'type': 'string', 'minLength': 1} if compact else {'REDACTED_1573': f"REDACTED_2376{p['eligible_set']}"}}, 'required': ['subject', 'match_set' if compact else 'picture_ids']}}
-    properties['paragraph_coverage'] = {'type': 'object', 'REDACTED_11': False, 'properties': {slot: {'type': 'object', 'REDACTED_11': False, 'properties': {aid: {'REDACTED_1573': 'REDACTED_2376' + ('coverage' if compact else 'coverage_' + p['eligible_set'])} for p in request['script'][slot] if not p['fixed'] for aid in [p['id']]}, **({} if sparse else {'required': list(field['properties'])})} for slot, field in fields.items()}, **({} if sparse else {'required': list(fields)})}
+            coverage_defs[name] = {'type': 'array', 'items': {'type': 'object', 'REDACTED_9': False, 'properties': {'subject': {'type': 'string', 'minLength': 1}, 'match_set' if compact else 'picture_ids': {'type': 'string', 'minLength': 1} if compact else {'REDACTED_6': f"REDACTED_7{p['eligible_set']}"}}, 'required': ['subject', 'match_set' if compact else 'picture_ids']}}
+    properties['paragraph_coverage'] = {'type': 'object', 'REDACTED_9': False, 'properties': {slot: {'type': 'object', 'REDACTED_9': False, 'properties': {aid: {'REDACTED_6': 'REDACTED_7' + ('coverage' if compact else 'coverage_' + p['eligible_set'])} for p in request['script'][slot] if not p['fixed'] for aid in [p['id']]}, **({} if sparse else {'required': list(field['properties'])})} for slot, field in fields.items()}, **({} if sparse else {'required': list(fields)})}
     if compact:
         for slot, field in fields.items():
             shape = properties['paragraph_coverage']['properties'][slot]
             shape.pop('properties')
-            shape['REDACTED_10305'] = {'enum': list(field['properties'])}
-            shape['REDACTED_11'] = {'REDACTED_1573': 'REDACTED_10307'}
+            shape['REDACTED_13'] = {'enum': list(field['properties'])}
+            shape['REDACTED_9'] = {'REDACTED_6': 'REDACTED_15'}
     if request.get('coverage_version'):
         required.append('paragraph_coverage')
     if compact:
         composition_fields = definitions['composition']['properties']
-        delta = {'type': 'object', 'properties': {key: composition_fields[key] for key in ('scale', 'transform_x', 'transform_y')}, 'REDACTED_11': False, 'REDACTED_6723': 1}
-        definitions = {'REDACTED_10303': picture_id_schema, 'framing': {'type': 'object', 'properties': {'subject': composition_fields['subject'], 'face_policy': composition_fields['face_policy'], 'crop': {'anyOf': [{'type': 'string', 'const': 'suggested'}, delta]}}, 'required': ['subject', 'face_policy', 'crop'], 'REDACTED_11': False}}
-        properties['picture_framing'] = {'type': 'object', 'properties': {pid: {'REDACTED_1573': 'REDACTED_10308'} for pid in pictures}, 'REDACTED_11': False}
-        properties['match_sets'] = {'type': 'object', 'REDACTED_11': {'type': 'array', 'items': picture_id, 'REDACTED_1567': True, **({} if pictures else {'maxItems': 0})}}
+        delta = {'type': 'object', 'properties': {key: composition_fields[key] for key in ('scale', 'transform_x', 'transform_y')}, 'REDACTED_9': False, 'REDACTED_16': 1}
+        definitions = {'REDACTED_10': picture_id_schema, 'framing': {'type': 'object', 'properties': {'subject': composition_fields['subject'], 'face_policy': composition_fields['face_policy'], 'crop': {'anyOf': [{'type': 'string', 'const': 'suggested'}, delta]}}, 'required': ['subject', 'face_policy', 'crop'], 'REDACTED_9': False}}
+        properties['picture_framing'] = {'type': 'object', 'properties': {pid: {'REDACTED_6': 'REDACTED_17'} for pid in pictures}, 'REDACTED_9': False}
+        properties['match_sets'] = {'type': 'object', 'REDACTED_9': {'type': 'array', 'items': picture_id, 'REDACTED_8': True, **({} if pictures else {'maxItems': 0})}}
         required.append('match_sets')
     packaging = base['output_contract']['properties'].get('slot_packaging')
     if packaging and request.get('packaging'):
@@ -302,23 +302,23 @@ def response_contract(base, request, *, compact):
         properties['slot_packaging'] = packaging
         required.append('slot_packaging')
         prefixes = tuple((f'packaging_{slot}_' for slot in packaging['properties']))
-        definitions.update({key: copy.deepcopy(value) for key, value in base['output_contract']['REDACTED_1579'].items() if key.startswith(prefixes)})
-    schema = {'type': 'object', 'REDACTED_1579': {**definitions, **context_definitions, **coverage_defs}, 'properties': properties, 'required': required, 'REDACTED_11': False}
+        definitions.update({key: copy.deepcopy(value) for key, value in base['output_contract']['REDACTED_5'].items() if key.startswith(prefixes)})
+    schema = {'type': 'object', 'REDACTED_5': {**definitions, **context_definitions, **coverage_defs}, 'properties': properties, 'required': required, 'REDACTED_9': False}
     if compact and request.get('response_transport_version') == 2:
 
         def record(values):
-            return {'type': 'object', 'properties': values, 'required': list(values), 'REDACTED_11': False}
+            return {'type': 'object', 'properties': values, 'required': list(values), 'REDACTED_9': False}
         frame = definitions['framing']
         delta['required'] = list(delta['properties'])
-        delta.pop('REDACTED_6723', None)
+        delta.pop('REDACTED_16', None)
         properties['picture_framing'] = {'type': 'array', 'items': record({'picture_id': picture_id, **frame['properties']}), **({} if pictures else {'maxItems': 0})}
         properties['match_sets'] = {'type': 'array', 'items': record({'id': {'type': 'string', 'minLength': 1}, 'picture_ids': {'type': 'array', 'items': picture_id, **({} if pictures else {'maxItems': 0})}})}
-        for name, value_name, value_schema in (('paragraph_context', 'context_ids', lambda slot: {'REDACTED_1573': f'REDACTED_10306{slot}'}), ('paragraph_coverage', 'subjects', lambda slot: {'REDACTED_1573': 'REDACTED_10307'})):
+        for name, value_name, value_schema in (('paragraph_context', 'context_ids', lambda slot: {'REDACTED_6': f'REDACTED_14{slot}'}), ('paragraph_coverage', 'subjects', lambda slot: {'REDACTED_6': 'REDACTED_15'})):
             properties[name] = record({slot: {'type': 'array', 'items': record({'paragraph_id': {'type': 'string', 'enum': list(field['properties'])}, value_name: value_schema(slot)})} for slot, field in fields.items()})
 
         def remove_unsupported_uniqueness(node):
             if isinstance(node, dict):
-                node.pop('REDACTED_1567', None)
+                node.pop('REDACTED_8', None)
                 for child in node.values():
                     remove_unsupported_uniqueness(child)
             elif isinstance(node, list):
@@ -359,7 +359,7 @@ def _retain_framing_only_source_matches(returned, request):
             ids = paragraph['framing_only_picture_ids']
             allowed = set(request['eligible_sets'][paragraph['eligible_set']])
             if not ids or not set(ids) <= allowed or (not set(ids) <= framed):
-                raise ValueError('REDACTED_10309')
+                raise ValueError('REDACTED_18')
             aid = paragraph['id']
             result.setdefault('paragraph_matches', {}).setdefault(slot, {})[aid] = list(ids)
             result.setdefault('paragraph_context', {}).setdefault(slot, {})[aid] = []
@@ -408,14 +408,14 @@ def expand_response(returned, request, base):
         accept_saved_query_absence(contract)
         errors = list(Draft202012Validator(contract).iter_errors(returned))
         if errors:
-            raise ValueError('REDACTED_10310' + errors[0].message)
+            raise ValueError('REDACTED_19' + errors[0].message)
 
         def keyed(rows, key, value=None):
             result = {}
             for row in rows:
                 identity = row[key]
                 if identity in result:
-                    raise ValueError('REDACTED_10311' + identity)
+                    raise ValueError('REDACTED_20' + identity)
                 result[identity] = copy.deepcopy(row[value]) if value else {k: copy.deepcopy(v) for k, v in row.items() if k != key}
             return result
         returned = copy.deepcopy(returned)
@@ -428,7 +428,7 @@ def expand_response(returned, request, base):
     schema = response_contract(base, request, compact=compact)
     errors = list(Draft202012Validator(schema).iter_errors(returned))
     if errors:
-        raise ValueError('REDACTED_10312' + errors[0].message)
+        raise ValueError('REDACTED_21' + errors[0].message)
     result = copy.deepcopy(returned)
     if compact:
         groups = result.pop('match_sets')
@@ -448,7 +448,7 @@ def expand_response(returned, request, base):
                                     combined.append(picture_id)
                         rows[aid] = combined
                         continue
-                    raise ValueError(f'{slot}/{aid}REDACTED_10313{name}')
+                    raise ValueError(f'{slot}/{aid}REDACTED_22{name}')
                 rows[aid] = [picture_id for picture_id in groups[name] if picture_id in allowed]
         for slot, rows in result.get('paragraph_coverage', {}).items():
             for aid, demands in rows.items():
@@ -456,7 +456,7 @@ def expand_response(returned, request, base):
                 for demand in demands:
                     name = demand.pop('match_set')
                     if name not in groups:
-                        raise ValueError('REDACTED_10314' + name)
+                        raise ValueError('REDACTED_23' + name)
                     demand['picture_ids'] = [picture_id for picture_id in groups[name] if picture_id in allowed]
         framing = []
         for pid, decision in result['picture_framing'].items():
@@ -464,14 +464,14 @@ def expand_response(returned, request, base):
             crop = {k: suggestion[k] for k in ('scale', 'transform_x', 'transform_y')} if suggestion else {}
             if decision['crop'] == 'suggested':
                 if not crop:
-                    raise ValueError(f'{pid}REDACTED_10315')
+                    raise ValueError(f'{pid}REDACTED_24')
             else:
                 crop.update(decision['crop'])
             framing.append({'picture_id': pid, 'composition': {**crop, 'subject': decision['subject'], 'face_policy': decision['face_policy']}})
         result['picture_framing'] = framing
     errors = list(Draft202012Validator(response_contract(base, request, compact=False)).iter_errors(result))
     if errors:
-        raise ValueError('REDACTED_10316' + errors[0].message)
+        raise ValueError('REDACTED_25' + errors[0].message)
     if request.get('sparse_annotations_version'):
         for field in ('paragraph_context', 'paragraph_coverage'):
             for slot, rows in result['paragraph_matches'].items():
@@ -487,7 +487,7 @@ def selection_context(e, slots, artifacts, current, pool):
         for row in pool[slot]:
             cid = row['visual_candidate_id']
             candidate = candidates.setdefault(cid, {'visual_candidate_id': cid, 'source_ref': e._visual_source_ref(row['source_id']), 'proof_tags': copy.deepcopy(row.get('proof_tags', [])), 'visible_evidence': row.get('visible_evidence', ''), 'canonical_aroll': False, 'regions': []})
-            candidate['canonical_aroll'] |= row['source_slice_basis'].startswith('REDACTED_2773')
+            candidate['canonical_aroll'] |= row['source_slice_basis'].startswith('REDACTED_4')
             candidate['regions'].append({'visual_option_id': row['visual_option_id'], 'source_range_us': [row['source_start_us'], row['source_end_us']], 'visible_evidence': row.get('visible_evidence', ''), **({'visible_timeline_ranges_us': copy.deepcopy(row['visible_timeline_ranges_us'])} if 'visible_timeline_ranges_us' in row else {})})
         catalog[slot] = {'semantic_time_anchors': [{key: copy.deepcopy(a[key]) for key in ('anchor_id', 'event_id', 'voice_mode', 'text', 'timeline_start_us', 'timeline_end_us', 'revision_visible_id', 'revision_fast_cut', 'creative_treatment', 'source_window', 'required_visual_candidate_ids') if key in a} for a in artifacts[slot]['semantic_time_anchors']], 'candidates': list(candidates.values()), 'anchor_candidate_ids': {a['anchor_id']: sorted({r['visual_candidate_id'] for r in pool[slot] if a['anchor_id'] in r['semantic_anchor_ids']}) for a in artifacts[slot]['semantic_time_anchors']}}
     shared, sets = e.share_visual_catalog(catalog, {}, {})
@@ -497,18 +497,18 @@ def selection_context(e, slots, artifacts, current, pool):
     return {'model_input': model_input, 'output_contract': schema}
 
 def _direct_visual_condition_fit(text, candidate):
-    observed = 'REDACTED_401'.join(map(str, [candidate.get('visual_statement', ''), candidate.get('visible_evidence', ''), *candidate.get('observed_subjects', []), *candidate.get('observed_actions', []), *candidate.get('observed_scenes', [])]))
+    observed = 'REDACTED_26'.join(map(str, [candidate.get('visual_statement', ''), candidate.get('visible_evidence', ''), *candidate.get('observed_subjects', []), *candidate.get('observed_actions', []), *candidate.get('observed_scenes', [])]))
     fit = 0
-    if re.search('REDACTED_10317', str(text)):
-        fit += int(bool(re.search('REDACTED_10318', observed)))
-    if re.search('REDACTED_10319', str(text)):
-        fit += int(bool(re.search('REDACTED_10320', observed)))
-    if re.search('REDACTED_10321', str(text)):
-        same_scene_person = bool(re.search('REDACTED_10322', observed)) and bool(re.search('REDACTED_10323', observed))
+    if re.search('REDACTED_27', str(text)):
+        fit += int(bool(re.search('REDACTED_28', observed)))
+    if re.search('REDACTED_29', str(text)):
+        fit += int(bool(re.search('REDACTED_30', observed)))
+    if re.search('REDACTED_31', str(text)):
+        same_scene_person = bool(re.search('REDACTED_32', observed)) and bool(re.search('REDACTED_33', observed))
         fit += int(same_scene_person)
-        if re.search('REDACTED_10324', str(text)) and re.search('REDACTED_10324', observed):
+        if re.search('REDACTED_34', str(text)) and re.search('REDACTED_34', observed):
             fit += 2
-        if re.search('REDACTED_10325', str(text)) and re.search('REDACTED_10326', observed):
+        if re.search('REDACTED_35', str(text)) and re.search('REDACTED_36', observed):
             fit += 2
     return fit
 
@@ -526,7 +526,7 @@ def _complete_direct_binding_support_matches(returned, request, repair_requireme
     direct_binding_slots = runtime_direct_binding_slots | {str(slot) for slot, rows in effective_requirements.items() if any((isinstance(requirement, dict) and requirement.get('kind') == 'direct_binding_physical_gap' for requirement in rows.values()))}
     for slot in direct_binding_slots:
         for anchor_id, row in scripts.get(slot, {}).items():
-            if str(row.get('voice', '')) == 'tts' and re.search('REDACTED_10327', str(row.get('text', ''))) and (anchor_id in returned.get('paragraph_matches', {}).get(slot, {})):
+            if str(row.get('voice', '')) == 'tts' and re.search('REDACTED_37', str(row.get('text', ''))) and (anchor_id in returned.get('paragraph_matches', {}).get(slot, {})):
                 effective_requirements.setdefault(slot, {}).setdefault(anchor_id, {'kind': 'direct_binding_physical_gap', 'derived_operational_bridge': True})
     for slot, requirements in effective_requirements.items():
         for anchor_id, requirement in requirements.items():
@@ -538,7 +538,7 @@ def _complete_direct_binding_support_matches(returned, request, repair_requireme
                 continue
             text = str(paragraph.get('text', ''))
             direct_selected = any((_direct_visual_condition_fit(text, {'visual_statement': str(request.get('pictures', {}).get(str(selected_id), {}).get('observation', '')), 'observed_subjects': list(request.get('pictures', {}).get(str(selected_id), {}).get('additional_observations', []))}) > 0 for selected_id in selected))
-            operational_field_bridge = bool(str(paragraph.get('voice', '')) == 'tts' and re.search('REDACTED_10327', text))
+            operational_field_bridge = bool(str(paragraph.get('voice', '')) == 'tts' and re.search('REDACTED_37', text))
             allow_tts_main_track_bridge = str(paragraph.get('voice', '')) == 'tts' and direct_selected
             eligible = request.get('eligible_sets', {}).get(str(paragraph.get('eligible_set', '')), [])
             for picture_id in eligible:
@@ -546,7 +546,7 @@ def _complete_direct_binding_support_matches(returned, request, repair_requireme
                 picture = request.get('pictures', {}).get(picture_id, {})
                 observed = {'visual_statement': str(picture.get('observation', '')), 'observed_subjects': list(picture.get('additional_observations', []))}
                 direct_fit = _direct_visual_condition_fit(text, observed)
-                main_track_environment = allow_tts_main_track_bridge and bool(re.search('REDACTED_10328', str(picture.get('observation', ''))))
+                main_track_environment = allow_tts_main_track_bridge and bool(re.search('REDACTED_38', str(picture.get('observation', ''))))
                 if direct_fit <= 0 and (not main_track_environment) and (not operational_field_bridge):
                     continue
                 if picture_id not in selected:
@@ -583,7 +583,7 @@ def observation_pool(e, slots, artifacts, pool, needed, repair_requirements=None
             if anchor.get('preserved_visible_source_ranges'):
                 source_groups = _framing_source_option_groups(anchor, pool[slot])
                 if any((not group for group in source_groups)):
-                    raise e.StageContractError(f'{slot}/{aid}REDACTED_10329')
+                    raise e.StageContractError(f'{slot}/{aid}REDACTED_39')
                 for group in source_groups:
                     for row in group:
                         offered_ranges.add((str(row['source_id']).replace('\\', '/').casefold(), row['source_start_us'], row['source_end_us']))
@@ -595,13 +595,13 @@ def observation_pool(e, slots, artifacts, pool, needed, repair_requirements=None
             if repair_requirement.get('kind') == 'semantic_review':
                 event_id = str(anchor.get('event_id', '')).strip()
                 semantic_review_sources = {str(carrier.get('source_id', '')).replace('\\', '/').casefold() for carrier in artifacts[slot].get('canonical_lower_track', []) if carrier.get('carrier_kind') == 'original_event_carrier' and event_id and (event_id in {str(value).strip() for value in carrier.get('audio_event_ids', [])})}
-            rows = [r for r in pool[slot] if aid in r['semantic_anchor_ids'] and (not r['source_slice_basis'].startswith('REDACTED_2773')) and _matches_required_broll_content_class(r, required_content_class)]
+            rows = [r for r in pool[slot] if aid in r['semantic_anchor_ids'] and (not r['source_slice_basis'].startswith('REDACTED_4')) and _matches_required_broll_content_class(r, required_content_class)]
             if repair_requirement.get('kind') == 'direct_binding_physical_gap':
-                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_2773') and _matches_required_broll_content_class(r, required_content_class)]
+                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_4') and _matches_required_broll_content_class(r, required_content_class)]
             if food_action_majority and str(anchor.get('voice_mode', '')) != 'original' and (repair_requirement.get('kind') != 'direct_binding_physical_gap'):
-                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_2773') and _matches_required_broll_content_class(r, 'food_or_dish_action')]
+                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_4') and _matches_required_broll_content_class(r, 'food_or_dish_action')]
             if repair_requirement.get('kind') == 'semantic_review' and (not rows):
-                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_2773') and _matches_required_broll_content_class(r, required_content_class)]
+                rows = [r for r in pool[slot] if not r['source_slice_basis'].startswith('REDACTED_4') and _matches_required_broll_content_class(r, required_content_class)]
             if anchor.get('voice_mode') == 'silent':
                 rows = [row for row in rows if aid in row['semantic_anchor_ids']]
             required_repair_duration_us = int(repair_requirement.get('required_duration_us', 0) or 0)
@@ -614,8 +614,8 @@ def observation_pool(e, slots, artifacts, pool, needed, repair_requirements=None
             def rank(row):
                 candidate = artifacts['__joint__']['candidate_catalog'][row['visual_candidate_id']]
                 observed = {**candidate, **row}
-                location_language = any((term in anchor['text'] for term in ('REDACTED_10330', 'REDACTED_10331', 'REDACTED_40', 'REDACTED_10332', 'REDACTED_10333', 'REDACTED_39')))
-                observed_location = any((term in str(candidate.get('visual_statement', '')) for term in ('REDACTED_10330', 'REDACTED_10331', 'REDACTED_40', 'REDACTED_4782', 'REDACTED_10334', 'REDACTED_10335')))
+                location_language = any((term in anchor['text'] for term in ('REDACTED_40', 'REDACTED_41', 'REDACTED_42', 'REDACTED_43', 'REDACTED_44', 'REDACTED_45')))
+                observed_location = any((term in str(candidate.get('visual_statement', '')) for term in ('REDACTED_40', 'REDACTED_41', 'REDACTED_42', 'REDACTED_46', 'REDACTED_47', 'REDACTED_48')))
                 store_identity = candidate.get('store_identity_review') or {}
                 storefront_proof = bool('proof' in candidate.get('allowed_roles', []) and store_identity.get('evidence_type') == 'storefront_sign' and str(store_identity.get('visible_store_name', '')).strip())
                 location_fit = int(location_language and observed_location and (str(row.get('broll_content_class', '')) == 'explicit_environment_bridge' or storefront_proof))
@@ -635,7 +635,7 @@ def observation_pool(e, slots, artifacts, pool, needed, repair_requirements=None
                 ranks = {r['visual_option_id']: ((int(r.get('broll_content_class') in repair_classes),), *ranks[r['visual_option_id']]) for r in rows}
             revision = artifacts[slot].get('visual_revision') or {}
             review_text = str((revision.get('target') or {}).get('reason', ''))
-            mentioned_candidate_ids = {str(row['visual_candidate_id']) for row in rows if re.search('REDACTED_6206' + re.escape(str(row['visual_candidate_id'])) + 'REDACTED_6207', review_text)}
+            mentioned_candidate_ids = {str(row['visual_candidate_id']) for row in rows if re.search('REDACTED_49' + re.escape(str(row['visual_candidate_id'])) + 'REDACTED_50', review_text)}
             rows.sort(key=lambda r: (0 if str(r.get('visual_candidate_id', '')) in required_candidate_ids else 1, 0 if required_repair_duration_us <= 0 or e.picture_display_capacity_us(int(r['source_end_us']) - int(r['source_start_us'])) >= required_repair_duration_us else 1, 0 if r['source_id'].replace('\\', '/').casefold() in semantic_review_sources else 1, 0 if r['source_id'].replace('\\', '/').casefold() not in occupied_repair_sources else 1, tuple((-v for group in ranks[r['visual_option_id']] for v in group)), r['source_end_us'] - r['source_start_us'] > maximum, used_sources.get(r['source_id'], 0), r['source_end_us'] - r['source_start_us'], r['visual_option_id']))
             runs = max(1, (anchor['timeline_end_us'] - anchor['timeline_start_us'] + maximum - 1) // maximum)
             limit = runs * MATCH_ALTERNATIVES_PER_RUN
@@ -686,7 +686,7 @@ def observation_pool(e, slots, artifacts, pool, needed, repair_requirements=None
             for row in chosen:
                 offered_ranges.add((row['source_id'].replace('\\', '/').casefold(), row['source_start_us'], row['source_end_us']))
                 used_sources[row['source_id']] = used_sources.get(row['source_id'], 0) + 1
-    return {slot: [row for row in pool[slot] if not row['source_slice_basis'].startswith('REDACTED_2773') and (row['source_id'].replace('\\', '/').casefold(), row['source_start_us'], row['source_end_us']) in offered_ranges] for slot in slots}
+    return {slot: [row for row in pool[slot] if not row['source_slice_basis'].startswith('REDACTED_4') and (row['source_id'].replace('\\', '/').casefold(), row['source_start_us'], row['source_end_us']) in offered_ranges] for slot in slots}
 
 def _project_repair_anchor_eligibility(offered_pool, repair_requirements, artifacts=None):
     for slot, anchors in (repair_requirements or {}).items():
@@ -714,7 +714,12 @@ def _deduplicate_creator_editing_models_for_request(models_by_slot):
     for slot, source in (models_by_slot or {}).items():
         context = copy.deepcopy(source)
         timelines = context.pop('complete_observed_timelines', [])
-        if not context.get('registered_reference'):
+        if context.get('reference_binding_method') == 'system_goal_selection':
+            from scripts.aheng_editing_model import _system_binding
+            goal = context.get('creative_goal', {})
+            if len(timelines) != 1 or context['selection_scope']['slot'] != slot or goal.get('main_reference_id') != timelines[0]['sample_id'] or (goal.get('selected_work') != _system_binding(context, timelines[0])):
+                raise ValueError('REDACTED_51')
+        elif not context.get('registered_reference'):
             timelines = []
             context['creator_ids'] = []
             context.pop('editing_reference_sample_id', None)
@@ -727,7 +732,7 @@ def _deduplicate_creator_editing_models_for_request(models_by_slot):
         pool_id = str(context.get('editing_model_id') or 'creator_editing_model') + '-' + hashlib.sha256(encoded.encode('utf-8')).hexdigest()[:16]
         existing = pools.get(pool_id)
         if existing is not None and existing != timelines:
-            raise ValueError('REDACTED_10336')
+            raise ValueError('REDACTED_52')
         pools[pool_id] = timelines
         context['complete_observed_timeline_pool_id'] = pool_id
         bindings[slot] = context
@@ -736,7 +741,7 @@ def _deduplicate_creator_editing_models_for_request(models_by_slot):
 def _restore_registered_reference_timelines(context, pools):
     if 'complete_observed_timelines' in context:
         return context
-    if context.get('registered_reference'):
+    if context.get('registered_reference') or context.get('reference_binding_method') == 'system_goal_selection':
         pool_id = context.get('complete_observed_timeline_pool_id')
         context['complete_observed_timelines'] = copy.deepcopy(pools.get(pool_id, []))
     else:
@@ -804,7 +809,7 @@ def matching_request(e, slots, artifacts, current, pool, images, fixed, *, conte
             if preserved and (not paragraph['fixed']):
                 source_groups = _framing_source_option_groups(anchor, pool[slot])
                 if any((not any((row['visual_option_id'] in option_to_picture for row in group)) for group in source_groups)):
-                    raise e.StageContractError(f'{slot}/{aid}REDACTED_10337')
+                    raise e.StageContractError(f'{slot}/{aid}REDACTED_53')
                 framing_ids = sorted({option_to_picture[row['visual_option_id']] for group in source_groups for row in group if row['visual_option_id'] in option_to_picture}, key=lambda pid: int(pid[1:]))
                 paragraph['framing_only_picture_ids'] = framing_ids
                 allowed = sorted(set(allowed) | set(framing_ids), key=lambda pid: int(pid[1:]))
@@ -818,11 +823,11 @@ def matching_request(e, slots, artifacts, current, pool, images, fixed, *, conte
                 pending_pictures.update(allowed)
     pictures = {pid: picture for pid, picture in pictures.items() if pid in pending_pictures}
     creator_model_bindings, creator_model_pools = _deduplicate_creator_editing_models_for_request(base['model_input'].get('creator_editing_models_by_slot', {}))
-    payload = {'script': paragraphs, 'semantic_observation_policy_version': SEMANTIC_OBSERVATION_POLICY_VERSION, 'paragraph_context_version': 1, 'coverage_version': 1, 'sparse_annotations_version': 1, 'response_transport_version': 2, 'food_action_majority_matching_version': FOOD_ACTION_MAJORITY_MATCHING_VERSION if food_action_majority else 0, 'pictures': pictures, 'eligible_sets': eligible_sets, 'expression_sound_usage_reference': base['model_input'].get('expression_sound_usage_reference', {}), 'creator_editing_models_by_slot': creator_model_bindings, 'creator_editing_model_timeline_pools': creator_model_pools, 'creator_editing_rule': base['model_input'].get('creator_editing_rule', ''), 'shot_task_definitions': copy.deepcopy(SHOT_TASKS), 'visual_requirement': base['model_input']['current_visual_requirement'], 'user_requirements': copy.deepcopy(base['model_input'].get('user_requirements', {})), 'packaging': {s: row for s, row in base['model_input'].get('packaging_conditions_by_slot', {}).items() if s not in (fixed_packaging or {})}, 'task': 'REDACTED_10338' + ('REDACTED_10339' if food_action_majority else '')}
+    payload = {'script': paragraphs, 'semantic_observation_policy_version': SEMANTIC_OBSERVATION_POLICY_VERSION, 'paragraph_context_version': 1, 'coverage_version': 1, 'sparse_annotations_version': 1, 'response_transport_version': 2, 'food_action_majority_matching_version': FOOD_ACTION_MAJORITY_MATCHING_VERSION if food_action_majority else 0, 'pictures': pictures, 'eligible_sets': eligible_sets, 'expression_sound_usage_reference': base['model_input'].get('expression_sound_usage_reference', {}), 'creator_editing_models_by_slot': creator_model_bindings, 'creator_editing_model_timeline_pools': creator_model_pools, 'creator_editing_rule': base['model_input'].get('creator_editing_rule', ''), 'shot_task_definitions': copy.deepcopy(SHOT_TASKS), 'visual_requirement': base['model_input']['current_visual_requirement'], 'user_requirements': copy.deepcopy(base['model_input'].get('user_requirements', {})), 'packaging': {s: row for s, row in base['model_input'].get('packaging_conditions_by_slot', {}).items() if s not in (fixed_packaging or {})}, 'task': 'REDACTED_54' + ('REDACTED_55' if food_action_majority else '')}
     reviews = _visual_review_input(paragraphs, visual_reviews)
     if reviews:
         payload['visual_reviews'] = reviews
-        payload['task'] += 'REDACTED_10340'
+        payload['task'] += 'REDACTED_56'
     return (base, response_contract(base, payload, compact=True), payload, option_to_picture)
 
 def _slot_requirement(requirement, slot):
@@ -947,7 +952,7 @@ def _capture_semantics(e, expanded, request, option_map, pool, artifacts, source
                 pending.extend((all_ids if ancestors is None else set(ancestors)) - context_ids)
             context = script if dependencies is None else [p for p in script if p['id'] in context_ids]
             if any((pid not in crops or pid not in pictures for pid in ids)):
-                raise e.StageContractError('REDACTED_10341')
+                raise e.StageContractError('REDACTED_57')
             result.setdefault(slot, {})[aid] = {'context': context, 'context_ids': None if dependencies is None else [p['id'] for p in context], 'framing_input_identity': _framing_input_identity(request, slot, aid), 'framing_task': _shot_framing_task(next((row for row in request['script'][slot] if row['id'] == aid))), 'requirement': _slot_requirement(request['visual_requirement'], slot), **({'user_requirements': copy.deepcopy(request['user_requirements'])} if 'user_requirements' in request else {}), 'observation_policy_version': int(request.get('semantic_observation_policy_version', 0)), 'food_action_majority_matching_version': int(request.get('food_action_majority_matching_version', 0)), 'paragraph_pictures': [pictures[pid] for pid in paragraph_ids], **({'picture_priority_version': 1} if request.get('picture_priority_version') == 1 else {}), 'coverage': None if coverage is None else [{'subject': demand['subject'], 'pictures': [pictures[pid] for pid in demand['picture_ids']]} for demand in coverage], 'pictures': {pictures[pid]: copy.deepcopy(crops[pid]) for pid in ids}}
     return result
 
@@ -1023,7 +1028,7 @@ def _reusable_semantics(e, saved, old, slots, pool, artifacts, sources, base, re
     evidence = _picture_evidence(e, slots, pool, artifacts, sources) if evidence is None else evidence
     for slot in slots:
         for row in pool[slot]:
-            if row['source_slice_basis'].startswith('REDACTED_2773'):
+            if row['source_slice_basis'].startswith('REDACTED_4'):
                 continue
             signature = evidence[row['visual_option_id']]
             for aid in row['semantic_anchor_ids']:
@@ -1046,7 +1051,7 @@ def _reusable_semantics(e, saved, old, slots, pool, artifacts, sources, base, re
             context = script if ids is None else [p for p in script if p['id'] in ids]
             if context != approval['context'] or not e.same_execution_user_requirements(approval, base['model_input'], slot, previous_operation_id=old.get('operation_id', '')) or approval['requirement'] != _slot_requirement(base['model_input']['current_visual_requirement'], slot) or (int(approval.get('food_action_majority_matching_version', 0)) != required_majority_matching_version) or (e._visual_anchor_rejected(rejections, slot, aid) and rejections.get(slot) != saved.get('reviewed_rejections', {}).get(slot) and (rejections.get(slot, {}).get('scope_kind') != 'uncommitted_selected_visual_anchors')):
                 continue
-            current_picture_evidence = {evidence[row['visual_option_id']] for row in pool[slot] if not row['source_slice_basis'].startswith('REDACTED_2773')}
+            current_picture_evidence = {evidence[row['visual_option_id']] for row in pool[slot] if not row['source_slice_basis'].startswith('REDACTED_4')}
             pictures = {key: value for key, value in approval['pictures'].items() if key in current_picture_evidence}
             prior_sets = prior_request.get('eligible_sets', {})
             prior_set = prior_anchor.get('eligible_set') if prior_anchor else None
@@ -1066,7 +1071,7 @@ def _project_coverage(e, slots, artifacts, pool, sources, approvals, *, evidence
     for slot in slots:
         options = {}
         for row in pool[slot]:
-            if not row['source_slice_basis'].startswith('REDACTED_2773'):
+            if not row['source_slice_basis'].startswith('REDACTED_4'):
                 option_id = row['visual_option_id']
                 for signature in {evidence[option_id], *(evidence_aliases or {}).get(option_id, [])}:
                     options.setdefault(signature, []).append(option_id)
@@ -1247,7 +1252,7 @@ def _direct_binding_observation_pool_identity(repair_state, pool, picture_eviden
     rows = []
     for slot in sorted(affected_slots):
         for row in pool.get(slot, []):
-            if row.get('source_slice_basis', '').startswith('REDACTED_2773'):
+            if row.get('source_slice_basis', '').startswith('REDACTED_4'):
                 continue
             option_id = str(row.get('visual_option_id', ''))
             rows.append({'slot': slot, 'visual_option_id': option_id, 'visual_candidate_id': str(row.get('visual_candidate_id', '')), 'source_id': str(row.get('source_id', '')), 'source_start_us': int(row.get('source_start_us', 0) or 0), 'source_end_us': int(row.get('source_end_us', 0) or 0), 'picture_evidence': str(picture_evidence.get(option_id, ''))})
@@ -1283,11 +1288,11 @@ def _can_reuse_semantic_response_for_rebind(saved, semantic_fixed, physical_rebi
         return False
     return all((anchor_id in semantic_fixed.get(slot, {}) for slot, anchor_ids in physical_rebind_anchors.items() for anchor_id in anchor_ids))
 
-def _packaging_arrangement(e, package_root, slots, artifacts, current_input, record, operation_id):
+def _packaging_arrangement(e, package_root, slots, artifacts, current_input, record, operation_id, *, downstream_only=False):
     request = record.get('semantic_matching', {}).get('request_input', {})
     script = [row for rows in request.get('script', {}).values() for row in rows]
     paired_record = record.get('arrangement_input', {})
-    if paired_record.get('physical_binding_contract_version') != e.PHYSICAL_BINDING_CONTRACT_VERSION and (not all(((Path(package_root) / 'REDACTED_2897' / f'{slot}REDACTED_454').is_file() for slot in slots))):
+    if paired_record and (not ((record.get('packaging_rejection') or downstream_only) and paired_record.get('physical_feasibility', {}).get('proof') == 'compiled_visible_timeline' and (not record.get('arrangement_failure')) and (not record.get('selection_gaps')))) and (paired_record.get('physical_binding_contract_version') != e.PHYSICAL_BINDING_CONTRACT_VERSION) and (not all(((Path(package_root) / 'REDACTED_58' / f'{slot}REDACTED_59').is_file() for slot in slots))):
         return None
     saved_audio = paired_record.get('input_binding', {}).get('audio_programs', {})
     current_audio = artifacts['__joint__'].get('input_binding', {}).get('audio_programs', {})
@@ -1314,7 +1319,7 @@ def _packaging_arrangement(e, package_root, slots, artifacts, current_input, rec
             recovery_mismatches.append('slot_binding')
     if recovery_mismatches:
         if record.get('packaging_rejection'):
-            raise e.StageContractError('REDACTED_10342' + ', '.join(recovery_mismatches))
+            raise e.StageContractError('REDACTED_60' + ', '.join(recovery_mismatches))
         return None
     return paired
 
@@ -1326,7 +1331,7 @@ def _attach_current_editing_reference(e, request_input, pages):
     from scripts.aheng_edit_intent import attach_reference
     all_images = attach_reference(request_input, e.WORKSPACE_ROOT, images=[*pages, *images])
     request_input['current_editing_reference_images'] = [{'image_number': len(pages) + index + 1, **row} for index, row in enumerate(reference['frames'])]
-    request_input['task'] += 'REDACTED_10343'
+    request_input['task'] += 'REDACTED_61'
     return all_images
 
 def _retain_selected_references(e, package_root, operation_id, request, previous_request, *, local_repair=False):
@@ -1356,13 +1361,16 @@ def _retain_selected_references(e, package_root, operation_id, request, previous
             def speech(rows):
                 return [{key: row.get(key) for key in ('id', 'text', 'voice')} for row in rows]
             candidates = []
-            for path in (package_root / 'REDACTED_1301').glob(f'REDACTED_10344{operation_id}-{slot}REDACTED_2510'):
+            for path in (package_root / 'REDACTED_1').glob(f'REDACTED_62{operation_id}-{slot}REDACTED_63'):
                 record = e.read_json(path)
                 work = record.get('work_identity', {})
                 payload = work.get('input', {})
                 if work.get('kind') != 'goal_and_complete_reference_selection' or record.get('exit_code') != 0 or speech(payload.get('current_content', {}).get('script', [])) != speech(script) or (payload.get('requirement') != e.execution_user_requirements_for_slot(request, slot)) or any((payload.get(key) != context.get(key) for key in ('work_type', 'voice_policy', 'registered_reference', 'registered_user_content'))):
                     continue
-                result = json.loads(record['response_text'])
+                from scripts.aheng_editing_model import recover_goal_answer
+                result = recover_goal_answer(context, payload, json.loads(record['response_text']))
+                if result is None:
+                    continue
                 candidates.append((result, str(path)))
             if not candidates or any((item[0] != candidates[0][0] for item in candidates)):
                 continue
@@ -1421,7 +1429,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             anchors_by_id = {str(anchor.get('anchor_id', '')): anchor for anchor in artifacts.get(slot, {}).get('semantic_time_anchors', []) if isinstance(anchor, dict) and str(anchor.get('anchor_id', ''))}
 
             def complete_original_cta_carrier(row):
-                if not str(row.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+                if not str(row.get('source_slice_basis', '')).startswith('REDACTED_4'):
                     return False
                 linked = [anchors_by_id[anchor_id] for anchor_id in row.get('semantic_anchor_ids', []) if anchor_id in anchors_by_id]
                 return bool(linked and all((str(anchor.get('voice_mode', '')) == 'original' for anchor in linked)) and is_complete_group_buy_cta_text(''.join((str(anchor.get('text', '')) for anchor in linked))))
@@ -1449,7 +1457,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             old.pop('semantic_matching', None)
         old.pop('pending_arrangement_input', None)
     base = selection_context(e, slots, artifacts, current, pool)
-    packaging_arrangement = _packaging_arrangement(e, package_root, slots, artifacts, base['model_input'], old, operation_id)
+    packaging_arrangement = _packaging_arrangement(e, package_root, slots, artifacts, base['model_input'], old, operation_id, downstream_only=bool(operation_id and stored_record.get('operation_id') == operation_id and all((slot in stored_record.get('packaging_rejection', {}) and (not stored_record['packaging_rejection'][slot].get('operation_id')) for slot in slots))))
     if packaging_arrangement:
         old.pop('pending_arrangement_input', None)
     fixed = copy.deepcopy({slot: packaging_arrangement['binding_decisions'][slot] for slot in slots}) if packaging_arrangement else e._reusable_visual_decisions(package_root, old, base['model_input'], sources, output_contract=base['output_contract'])
@@ -1533,7 +1541,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
                 semantic_fixed.get(failed_slot, {}).pop(anchor_id, None)
             for anchor in artifacts.get(failed_slot, {}).get('semantic_time_anchors', []):
                 anchor_id = str(anchor.get('anchor_id', ''))
-                if anchor_id and str(anchor.get('voice_mode', '')) == 'tts' and re.search('REDACTED_10327', str(anchor.get('text', ''))):
+                if anchor_id and str(anchor.get('voice_mode', '')) == 'tts' and re.search('REDACTED_37', str(anchor.get('text', ''))):
                     semantic_fixed.get(failed_slot, {}).pop(anchor_id, None)
                     fixed.get(failed_slot, {}).pop(anchor_id, None)
     for rejected_slot, rejection in rejections.items():
@@ -1593,7 +1601,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             continue
         retained = []
         for row in pool[slot]:
-            if row['source_slice_basis'].startswith('REDACTED_2773'):
+            if row['source_slice_basis'].startswith('REDACTED_4'):
                 continue
             evidence = picture_evidence[row['visual_option_id']]
             anchors = [aid for aid, approval in semantic_fixed.get(slot, {}).items() if aid in row['semantic_anchor_ids'] and evidence in approval['pictures']]
@@ -1606,8 +1614,8 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             final_visible_timeline = stored_record.get('arrangement_input', {}).get('physical_feasibility', {}).get('slots', {}).get(slot, [])
             if final_visible_timeline:
                 base['model_input']['packaging_conditions_by_slot'][slot]['final_visible_timeline'] = [{'timeline_start_us': int(row['timeline_start_us']), 'timeline_end_us': int(row['timeline_end_us']), 'visual_candidate_id': str(row['visual_candidate_id']), 'visible_evidence': str(row.get('visible_evidence', ''))} for row in final_visible_timeline if isinstance(row, dict) and isinstance(row.get('timeline_start_us'), int) and isinstance(row.get('timeline_end_us'), int) and str(row.get('visual_candidate_id', '')).strip()]
-            base['model_input']['packaging_conditions_by_slot'][slot]['revision'] = {'reason': rejection['reason'], 'prior_decision': copy.deepcopy(rejection['choices']), 'scope': 'REDACTED_10345'}
-    semantic_facts = {'sources': sources, 'current_text': current['current_text'], 'requirements': base['model_input']['current_visual_requirement'], 'pool': {s: [r for r in rows if not r['source_slice_basis'].startswith('REDACTED_2773')] for s, rows in pool.items()}, 'rejections': rejections, 'semantic_observation_policy_version': SEMANTIC_OBSERVATION_POLICY_VERSION, 'food_action_majority_matching_version': FOOD_ACTION_MAJORITY_MATCHING_VERSION if _food_action_majority_requested(base['model_input']['current_visual_requirement']) else 0, 'active_selection_repair': {slot: {anchor_id: copy.deepcopy(current_gap_requirements.get(slot, {}).get(anchor_id, {})) for anchor_id in sorted(anchor_ids)} for slot, anchor_ids in sorted(reopened_gap_anchors.items()) if anchor_ids}, 'active_physical_rebind': {slot: sorted(anchor_ids) for slot, anchor_ids in sorted(physical_rebind_anchors.items()) if anchor_ids}, 'active_direct_binding_repair': copy.deepcopy(direct_binding_repair), 'REDACTED_10346': sorted(reopened_stale_approvals), 'packaging_conditions': base['model_input']['packaging_conditions_by_slot'], 'creator_editing_models_by_slot': copy.deepcopy(base['model_input'].get('creator_editing_models_by_slot', {})), 'packaging_rejections': copy.deepcopy(old.get('packaging_rejection', {}))}
+            base['model_input']['packaging_conditions_by_slot'][slot]['revision'] = {'reason': rejection['reason'], 'prior_decision': copy.deepcopy(rejection['choices']), 'scope': 'REDACTED_64'}
+    semantic_facts = {'sources': sources, 'current_text': current['current_text'], 'requirements': base['model_input']['current_visual_requirement'], 'pool': {s: [r for r in rows if not r['source_slice_basis'].startswith('REDACTED_4')] for s, rows in pool.items()}, 'rejections': rejections, 'semantic_observation_policy_version': SEMANTIC_OBSERVATION_POLICY_VERSION, 'food_action_majority_matching_version': FOOD_ACTION_MAJORITY_MATCHING_VERSION if _food_action_majority_requested(base['model_input']['current_visual_requirement']) else 0, 'active_selection_repair': {slot: {anchor_id: copy.deepcopy(current_gap_requirements.get(slot, {}).get(anchor_id, {})) for anchor_id in sorted(anchor_ids)} for slot, anchor_ids in sorted(reopened_gap_anchors.items()) if anchor_ids}, 'active_physical_rebind': {slot: sorted(anchor_ids) for slot, anchor_ids in sorted(physical_rebind_anchors.items()) if anchor_ids}, 'active_direct_binding_repair': copy.deepcopy(direct_binding_repair), 'REDACTED_65': sorted(reopened_stale_approvals), 'packaging_conditions': base['model_input']['packaging_conditions_by_slot'], 'creator_editing_models_by_slot': copy.deepcopy(base['model_input'].get('creator_editing_models_by_slot', {})), 'packaging_rejections': copy.deepcopy(old.get('packaging_rejection', {}))}
     legacy_identity = _identity(semantic_facts)
     semantic_facts['frame_decode_version'] = e.FRAME_DECODE_VERSION
     prior_identity = _identity(semantic_facts)
@@ -1646,7 +1654,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         old['semantic_matching'].pop('physical_failure', None)
         old['semantic_matching'].pop('compiled_input_identity', None)
         checkpoint = json.loads(json.dumps(old, ensure_ascii=False))
-        e.write_json_batch({model_result_path: checkpoint}, allowed_root=package_root / 'REDACTED_1301')
+        e.write_json_batch({model_result_path: checkpoint}, allowed_root=package_root / 'REDACTED_1')
         failure = e.JointBindingGap(checkpoint['pending_arrangement_input']['binding_failure'])
         failure.checkpoint = checkpoint
         failure.model_call_count = calls
@@ -1660,7 +1668,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         gaps = e._observed_semantic_gaps(slots, artifacts, pool, approvals, fixed, complete=complete)
         if not gaps:
             return
-        stop({'failure_kind': 'observed_visual_mismatch', 'message': 'REDACTED_10347', 'material_set_infeasible_proven': False, 'local_visual_gaps': gaps})
+        stop({'failure_kind': 'observed_visual_mismatch', 'message': 'REDACTED_66', 'material_set_infeasible_proven': False, 'local_visual_gaps': gaps})
     recovered_reference = False
     if same_user_requirements and (not semantic_review_needs_refresh) and (old.get('operation_id') == operation_id):
         recovered_reference = _retain_selected_references(e, package_root, operation_id, saved.get('request_input', {}), old.get('semantic_request', {}))
@@ -1680,7 +1688,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         reviewed_direct_gap = _reviewed_direct_binding_exhaustion(failure, saved, direct_binding_repair_identity)
         if reviewed_direct_gap:
             failure = copy.deepcopy(failure)
-            failure.update({'failure_kind': 'observed_visual_candidates_exhausted', 'message': 'REDACTED_10348', 'material_set_infeasible_proven': False, 'scope_basis': 'reviewed_direct_binding_observation_pool'})
+            failure.update({'failure_kind': 'observed_visual_candidates_exhausted', 'message': 'REDACTED_67', 'material_set_infeasible_proven': False, 'scope_basis': 'reviewed_direct_binding_observation_pool'})
             stop(failure)
         error = e.JointBindingGap(failure)
         error.checkpoint = stored_record
@@ -1726,7 +1734,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         image_input = e._empty_visual_image_input()
         if to_observe:
             if not permit_model_call:
-                raise e.StageContractError('REDACTED_10349')
+                raise e.StageContractError('REDACTED_68')
             started = time.perf_counter()
             image_input = e.visual_option_contact_sheets(package_root, to_observe)
             image_seconds = time.perf_counter() - started
@@ -1745,7 +1753,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             limit = 16 if any((routes.get(slot) == 'music_led' for slot in slots)) else 3
             shot_evidence = _attach_transnet_evidence(package_root, request_input, option_to_picture, to_observe, limit=limit)
             if shot_evidence:
-                request_input['task'] += 'REDACTED_10350'
+                request_input['task'] += 'REDACTED_69'
         work_identity = old_work_identity if not shot_evidence and (not reference_motion) else {**old_work_identity, 'shot_boundary_evidence': shot_evidence, 'reference_motion_evidence': reference_motion}
         previous_enriched = e.model_authoring.saved_response_record_for_work(response_record_path, work_identity) if work_identity != old_work_identity else None
         previous_ranked = e.model_authoring.saved_response_record_for_work(response_record_path, {**work_identity, 'picture_priority_version': 1}) if shot_evidence else None
@@ -1754,18 +1762,18 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             music_slots = [slot for slot in slots if current.get('current_operation', {}).get('editing_routes_by_slot', {}).get(slot) == 'music_led']
             if music_slots:
                 request_input['music_led_slots'] = music_slots
-                request_input['task'] += 'REDACTED_10351'
+                request_input['task'] += 'REDACTED_70'
             if added_references and (not framing_only):
                 reference_motion = _attach_reference_motion(e.WORKSPACE_ROOT, request_input)
             if added_references or music_slots:
                 work_identity = {**old_work_identity, 'shot_boundary_evidence': shot_evidence, 'reference_motion_evidence': reference_motion, 'bound_creator_references': added_references, 'music_led_slots': music_slots}
         if shot_evidence and previous_enriched is None:
             request_input['picture_priority_version'] = 1
-            request_input['task'] += 'REDACTED_10352'
+            request_input['task'] += 'REDACTED_71'
             work_identity = {**work_identity, 'picture_priority_version': 1}
         if request_input['pictures'] or request_input['packaging']:
             if not permit_model_call:
-                raise e.StageContractError('REDACTED_10353')
+                raise e.StageContractError('REDACTED_72')
             runner = e.model_authoring.CodexRunner(model=model, timeout_seconds=timeout_seconds)
             from scripts.aheng_trained_editing import production_editing_runner
             runner = production_editing_runner(runner)
@@ -1776,19 +1784,19 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             for goal_slot, goal_context in list(contexts.items()):
                 goal_context = copy.deepcopy(goal_context)
                 _restore_registered_reference_timelines(goal_context, request_input.get('creator_editing_model_timeline_pools', {}))
-                story_path = package_root / 'REDACTED_1297' / f'{goal_slot}_story.json'
+                story_path = package_root / 'REDACTED_73' / f'{goal_slot}_story.json'
                 story = e.read_json(story_path)
                 operation = e.current_operation_for_package(package_root)
                 goal_context, _ = bound_music_reference(operation, goal_context)
                 if story.get('creative_goal'):
                     goal_context = context_for_goal(goal_context, story['creative_goal'])
                 elif not goal_context.get('creative_goal'):
-                    goal_context = select_goal_context(goal_context, {'script': request_input.get('script', {}).get(goal_slot), 'pictures': request_input.get('pictures', {})}, e.execution_user_requirements_for_slot(base['model_input'], goal_slot), runner=runner, response_record_path=package_root / 'REDACTED_1301' / f"REDACTED_10344{operation['operation_id']}-{goal_slot}REDACTED_454", images=image_input['pages'])
+                    goal_context = select_goal_context(goal_context, {'script': request_input.get('script', {}).get(goal_slot), 'pictures': request_input.get('pictures', {})}, e.execution_user_requirements_for_slot(base['model_input'], goal_slot), runner=runner, response_record_path=package_root / 'REDACTED_1' / f"REDACTED_62{operation['operation_id']}-{goal_slot}REDACTED_59", images=image_input['pages'])
                 contexts[goal_slot] = goal_context
                 goal_images = attach_selected_reference_evidence(goal_context, goal_images)
             base['model_input']['creator_editing_models_by_slot'] = copy.deepcopy(contexts)
             request_input['creator_editing_models_by_slot'], request_input['creator_editing_model_timeline_pools'] = _deduplicate_creator_editing_models_for_request(contexts)
-            request_input['task'] += 'REDACTED_10354'
+            request_input['task'] += 'REDACTED_74'
             work_identity = {**work_identity, 'goal_reference_selection': contexts}
             started = time.perf_counter()
             reference_pages = _attach_current_editing_reference(e, request_input, goal_images)
@@ -1807,7 +1815,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         retained_framing = _retained_picture_framing(e, saved, previous_approvals, request_input, rejections, previous_operation_id=old.get('operation_id'), operation_id=operation_id)
         saved = {'identity': semantic_identity, 'raw_result': copy.deepcopy(returned), 'retained_picture_framing': retained_framing, 'option_to_picture': option_to_picture, 'request_input': request_input, 'fixed': copy.deepcopy(fixed), 'retained_semantics': _pack_semantics(semantic_fixed), 'reviewed_direct_binding_repair_identity': direct_binding_repair_identity, 'reviewed_rejections': copy.deepcopy(rejections), 'reviewed_packaging_rejections': {**copy.deepcopy(saved.get('reviewed_packaging_rejections', {})), **{slot: revision for slot in slots if (revision := e._packaging_rejection_for_native(old, slot, operation_id)).get('scope_kind') == 'packaging'}, **copy.deepcopy(old.get('packaging_rejection', {}))}}
         old.update(operation_id=operation_id, schema_version=11, semantic_matching=saved, package={'root': str(package_root), 'name': package_name}, slots=slots, pending_arrangement_input=pending_input())
-        e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1301')
+        e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1')
     if request_input and (not packaging_arrangement):
         returned = _project_unrequested_packaging(returned, request_input)
         try:
@@ -1833,7 +1841,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
                 requested_candidates = {candidate_id for candidate_id, _start, _end in visual_windows(chosen_packaging.get(slot))}
                 outside = sorted(requested_candidates - visible_candidates)
                 if outside:
-                    raise e.StageContractError(f'{slot}REDACTED_10355' + ', '.join(outside))
+                    raise e.StageContractError(f'{slot}REDACTED_75' + ', '.join(outside))
     if packaging_arrangement:
         result = copy.deepcopy(old['result'])
         result['slot_packaging'] = copy.deepcopy(chosen_packaging)
@@ -1847,13 +1855,13 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         if not old.get('packaging_rejection'):
             old.pop('packaging_rejection', None)
         old.pop('pending_arrangement_input', None)
-        e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1301')
+        e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1')
         return {'result': result, 'shortlist': copy.deepcopy(packaging_arrangement['shortlist']), 'model_call_count': calls, 'model_seconds': model_seconds, 'image_seconds': image_seconds, 'image_input': image_input}
     framing = {}
     for row in returned['picture_framing']:
         pid = row['picture_id']
         if pid in framing:
-            raise e.StageContractError('REDACTED_10356' + pid)
+            raise e.StageContractError('REDACTED_76' + pid)
         framing[pid] = row['composition']
     approvals = _capture_semantics(e, returned, request_input, option_to_picture, pool, artifacts, sources, known_context=semantic_fixed)
     _apply_retained_picture_framing(approvals, saved.get('retained_picture_framing', {}))
@@ -1874,7 +1882,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         if picture_id in paired_request_picture_evidence:
             projection_evidence[option_id] = paired_request_picture_evidence[picture_id]
     _project_coverage(e, slots, artifacts, pool, sources, resolved, evidence=projection_evidence, evidence_aliases={oid: [signature] for oid, signature in picture_evidence.items()})
-    e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1301')
+    e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1')
     composition_by_anchor = {}
     matched_candidates = {}
     selected_pool = {}
@@ -1896,7 +1904,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
         fixed_ids = {s['visual_option_id'] for d in fixed.get(slot, {}).values() for s in d.get('selected_shots', [])}
         for row in pool[slot]:
             anchors = []
-            canonical = row['source_slice_basis'].startswith('REDACTED_2773')
+            canonical = row['source_slice_basis'].startswith('REDACTED_4')
             character_carrier = row.get('character_speaker_carrier') is True
             if not canonical:
                 current_signature = projection_evidence[row['visual_option_id']]
@@ -1954,7 +1962,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
             manifest = shortlist['slots'][slot].get(aid, {})
             placements = list(manifest.get('bound_source_placements', []))
             for _cid, option in e._bound_candidate_options(aid, ids, selected_pool[slot], manifest):
-                canonical = option['source_slice_basis'].startswith('REDACTED_2773')
+                canonical = option['source_slice_basis'].startswith('REDACTED_4')
                 character_composition = None
                 if option.get('character_speaker_carrier') is True:
                     suggested = e.food_crop(option) or {}
@@ -1988,7 +1996,7 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
     for slot in slots:
         bindings = {}
         for aid, ids in shortlist['allowlist'][slot].items():
-            sid = set_ids.setdefault(tuple(ids), f'REDACTED_2896{len(set_ids) + 1}')
+            sid = set_ids.setdefault(tuple(ids), f'REDACTED_77{len(set_ids) + 1}')
             semantic_request['candidate_sets'][sid] = list(ids)
             bindings[aid] = sid
         semantic_request['legal_visual_candidate_catalog'][slot]['anchor_candidate_set_ids'] = bindings
@@ -2020,5 +2028,5 @@ def author(e, package_root, package_name, slots, artifacts, current, *, model_re
     old['semantic_matching'].pop('physical_failure', None)
     old.pop('pending_arrangement_input', None)
     _clear_repaired_selection_gaps(old, reopened_gap_anchors)
-    e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1301')
+    e.write_json_batch({model_result_path: old}, allowed_root=package_root / 'REDACTED_1')
     return {'result': result, 'shortlist': shortlist, 'model_call_count': calls, 'model_seconds': model_seconds, 'image_seconds': image_seconds, 'image_input': image_input}

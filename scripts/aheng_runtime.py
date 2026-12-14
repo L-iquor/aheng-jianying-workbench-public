@@ -25,7 +25,7 @@ GIB = 1024 ** 3
 def process_failure_detail(stdout: str, stderr: str, limit: int=3000) -> str:
 
     def without_heartbeats(value: str) -> str:
-        return '\n'.join((line.split('REDACTED_4639', 1)[0].rstrip() for line in (value or '').splitlines() if line.split('REDACTED_4639', 1)[0].strip())).strip()
+        return '\n'.join((line.split('REDACTED_1', 1)[0].rstrip() for line in (value or '').splitlines() if line.split('REDACTED_1', 1)[0].strip())).strip()
     error = without_heartbeats(stderr)
     output = without_heartbeats(stdout)
     structured = structured_process_error(output) or structured_process_error(error)
@@ -37,12 +37,12 @@ def process_failure_detail(stdout: str, stderr: str, limit: int=3000) -> str:
         output_budget = min(len(output), max((available + 1) // 2, available - len(error)))
         error_budget = available - output_budget
         return output[-output_budget:] + ('\n' + error[-error_budget:] if error_budget else '')
-    return (detail or 'REDACTED_4640')[-limit:]
+    return (detail or 'REDACTED_2')[-limit:]
 
 def structured_process_error(value: str) -> dict | None:
     decoder = json.JSONDecoder()
     found = None
-    for match in re.finditer('REDACTED_4641', value or ''):
+    for match in re.finditer('REDACTED_3', value or ''):
         try:
             payload, _ = decoder.raw_decode(value, match.start())
         except ValueError:
@@ -55,23 +55,23 @@ def process_failure_kind(value: str) -> tuple[str, str]:
     structured = structured_process_error(value)
     if structured and structured.get('code') == 'production_code_changed':
         return ('production_code_changed', 'restart_same_operation_with_current_code')
-    if 'REDACTED_4642' in value or 'REDACTED_4643' in value or 'REDACTED_4644' in value:
+    if 'REDACTED_4' in value or 'REDACTED_5' in value or 'REDACTED_6' in value:
         return ('runtime_dependency_unavailable', 'resume_when_runtime_dependency_available')
-    if re.search('REDACTED_4645', value, re.I):
+    if re.search('REDACTED_7', value, re.I):
         return ('model_rate_limited', 'wait_for_model_retry_window')
-    if re.search('REDACTED_4646', value, re.I):
+    if re.search('REDACTED_8', value, re.I):
         return ('external_service_unavailable', 'resume_when_external_service_available')
     if 'max_output_tokens' in value or 'incomplete_output' in value:
         return ('model_output_incomplete', 'inspect_saved_model_request')
-    if re.search('REDACTED_4647', value) or re.search('REDACTED_4648', value):
+    if re.search('REDACTED_9', value) or re.search('REDACTED_10', value):
         return ('runtime_dependency_unavailable', 'resume_when_runtime_dependency_available')
-    if 'REDACTED_1677' in value or 'REDACTED_1679' in value:
+    if 'REDACTED_11' in value or 'REDACTED_12' in value:
         return ('runtime_dependency_unavailable', 'resume_when_runtime_dependency_available')
-    if re.search('REDACTED_4649', value):
+    if re.search('REDACTED_13', value):
         return ('producer_interface_error', 'repair_producer_then_resume_same_operation')
-    if re.search('REDACTED_4650', value, re.I):
+    if re.search('REDACTED_14', value, re.I):
         return ('machine_resource_unavailable', 'resume_when_machine_resources_available')
-    if 'REDACTED_4651' in value or 'REDACTED_4652' in value:
+    if 'REDACTED_15' in value or 'REDACTED_16' in value:
         return ('native_process_access_violation', 'inspect_saved_native_process_logs')
     return ('unclassified_stage_failure', '')
 
@@ -83,9 +83,9 @@ def run_bounded_machine(command: list[str], *, timeout: float | None, cwd=None, 
     except subprocess.TimeoutExpired as exc:
         if process.poll() is None:
             if sys.platform == 'win32':
-                stopped = subprocess.run(['taskkill', 'REDACTED_1700', str(process.pid), 'REDACTED_1701', 'REDACTED_1702'], capture_output=True, timeout=30, check=False)
+                stopped = subprocess.run(['taskkill', 'REDACTED_17', str(process.pid), 'REDACTED_18', 'REDACTED_19'], capture_output=True, timeout=30, check=False)
                 if stopped.returncode and process.poll() is None:
-                    raise RuntimeError(f'REDACTED_4653{process.pid}REDACTED_4654') from exc
+                    raise RuntimeError(f'REDACTED_20{process.pid}REDACTED_21') from exc
             else:
                 import signal
                 os.killpg(process.pid, signal.SIGKILL)
@@ -110,7 +110,7 @@ def check_jianying_producer_deadline() -> None:
         return
     value = os.environ.get(_JIANYING_DEADLINE_ENV)
     if value and time.time() >= float(value):
-        raise TimeoutError('REDACTED_4655')
+        raise TimeoutError('REDACTED_22')
 
 @contextmanager
 def jianying_producer_budget(seconds: float) -> Iterator[None]:
@@ -140,7 +140,7 @@ def jianying_owner_exit() -> Iterator[None]:
 def run_jianying_producer(command: list[str], *, timeout: float, input: str | None=None, cwd: str | Path | None=None) -> subprocess.CompletedProcess[str]:
     assert_bound_code_identity()
     if timeout <= JIANYING_EXIT_SECONDS:
-        raise ValueError('REDACTED_4656')
+        raise ValueError('REDACTED_23')
     environment = os.environ.copy()
     deadline = time.time() + timeout - JIANYING_EXIT_SECONDS
     inherited = environment.get(_JIANYING_DEADLINE_ENV)
@@ -196,16 +196,16 @@ def active_jianying_producers(package_name: str, *, exclude_pid: int | None=None
         if 'python' not in str(info.get('name', '')).casefold():
             continue
         argv = info.get('cmdline') or []
-        script_arg = next((arg for arg in argv[1:] if str(arg).casefold().endswith('REDACTED_31')), '')
+        script_arg = next((arg for arg in argv[1:] if str(arg).casefold().endswith('REDACTED_24')), '')
         script = Path(script_arg)
         script_name = script.name.casefold()
         phase = phases.get(script_name)
-        if phase is None or 'REDACTED_4620' not in argv:
+        if phase is None or 'REDACTED_25' not in argv:
             continue
-        package_index = argv.index('REDACTED_4620') + 1
+        package_index = argv.index('REDACTED_25') + 1
         if package_index >= len(argv) or argv[package_index] != package_name:
             continue
-        if script_name == 'jianying_ui_operator.py' and 'REDACTED_4622' not in argv or (script_name == 'aheng_render_batch.py' and 'run' not in argv):
+        if script_name == 'jianying_ui_operator.py' and 'REDACTED_26' not in argv or (script_name == 'aheng_render_batch.py' and 'run' not in argv):
             continue
         try:
             path = script if script.is_absolute() else Path(process.cwd()) / script
@@ -246,11 +246,11 @@ def _try_lock_file(handle) -> bool:
         return False
 
 def _package_lock_filename(package: str) -> str:
-    normalized = re.sub('REDACTED_4657', '-', package.strip())
+    normalized = re.sub('REDACTED_27', '-', package.strip())
     normalized = normalized.strip(' .-')[:80]
     if not normalized:
-        raise ValueError('REDACTED_4658')
-    return f'REDACTED_4659{normalized}REDACTED_1246'
+        raise ValueError('REDACTED_28')
+    return f'REDACTED_29{normalized}REDACTED_30'
 
 @contextmanager
 def package_operation_lease(package: str, label: str) -> Iterator[PackageOperationLease]:
@@ -265,27 +265,27 @@ def package_operation_lease(package: str, label: str) -> Iterator[PackageOperati
 @contextmanager
 def _package_operation_lease(package: str, label: str) -> Iterator[PackageOperationLease]:
     package = package.strip()
-    label = label.strip() or 'REDACTED_4660'
+    label = label.strip() or 'REDACTED_31'
     inherited_token = os.environ.get(_PACKAGE_LEASE_TOKEN_ENV, '').strip()
     if inherited_package_operation(package):
         yield PackageOperationLease(package=package, label=label, token=inherited_token, inherited=True, acquired_at=time.monotonic())
         return
-    lock_root = Path(tempfile.gettempdir()) / 'REDACTED_4661'
+    lock_root = Path(tempfile.gettempdir()) / 'REDACTED_32'
     lock_root.mkdir(parents=True, exist_ok=True)
     lock_path = lock_root / _package_lock_filename(package)
     holder_path = lock_path.with_suffix('.holder.json')
-    with lock_path.open('REDACTED_1247') as handle:
+    with lock_path.open('REDACTED_33') as handle:
         if not _try_lock_file(handle):
             try:
                 holder = holder_path.read_text(encoding='utf-8').strip()
             except OSError:
                 holder = ''
-            details = f'REDACTED_4662{holder}' if holder else ''
-            raise RuntimeError(f'REDACTED_4663{package}REDACTED_4664{details}')
+            details = f'REDACTED_34{holder}' if holder else ''
+            raise RuntimeError(f'REDACTED_35{package}REDACTED_36{details}')
         survivor = active_jianying_producers(package, exclude_pid=os.getpid())
         if survivor is not None:
             _unlock_file(handle)
-            raise RuntimeError('REDACTED_4665' + json.dumps(survivor, ensure_ascii=False))
+            raise RuntimeError('REDACTED_37' + json.dumps(survivor, ensure_ascii=False))
         token = f'{os.getpid()}-{uuid.uuid4().hex}'
         lease = PackageOperationLease(package=package, label=label, token=token, inherited=False, acquired_at=time.monotonic())
         previous_token = os.environ.get(_PACKAGE_LEASE_TOKEN_ENV)
@@ -379,7 +379,7 @@ def _try_asr_admission(lock_root: Path, label: str, retained_memory: tuple[int, 
     selected = None
     memory = None
     holders = []
-    with (lock_root / 'admission.lock').open('REDACTED_1247') as guard:
+    with (lock_root / 'admission.lock').open('REDACTED_33') as guard:
         guard_deadline = time.monotonic() + 1.0
         while not _try_lock_file(guard):
             if time.monotonic() >= guard_deadline:
@@ -387,8 +387,8 @@ def _try_asr_admission(lock_root: Path, label: str, retained_memory: tuple[int, 
             time.sleep(0.01)
         try:
             for slot in range(cpu_limit):
-                path = lock_root / f'REDACTED_4666{slot}REDACTED_1246'
-                handle = path.open('REDACTED_1247')
+                path = lock_root / f'REDACTED_38{slot}REDACTED_30'
+                handle = path.open('REDACTED_33')
                 holder_path = path.with_suffix('.holder.json')
                 if _try_lock_file(handle):
                     free.append((slot, handle, holder_path))
@@ -415,15 +415,15 @@ def _try_asr_admission(lock_root: Path, label: str, retained_memory: tuple[int, 
             _unlock_file(guard)
 
 @contextmanager
-def heavy_asr_lease(label: str='REDACTED_4667', *, timeout_seconds: float=1200.0, retained_memory: tuple[int, int]=(0, 0), wait_for_resource: bool=True, inherit_permit: bool=True) -> Iterator[HeavyAsrLease]:
+def heavy_asr_lease(label: str='REDACTED_39', *, timeout_seconds: float=1200.0, retained_memory: tuple[int, int]=(0, 0), wait_for_resource: bool=True, inherit_permit: bool=True) -> Iterator[HeavyAsrLease]:
     if timeout_seconds <= 0:
-        raise ValueError('REDACTED_4668')
+        raise ValueError('REDACTED_40')
     inherited_token = os.environ.get(_HEAVY_ASR_TOKEN_ENV, '').strip()
     if inherited_token and inherit_permit:
         yield HeavyAsrLease(inherited_token, True, 0.0, time.monotonic(), max(1, int(os.environ.get(_HEAVY_ASR_LIMIT_ENV, '1'))))
         return
     started = time.monotonic()
-    lock_root = Path(tempfile.gettempdir()) / 'REDACTED_4669'
+    lock_root = Path(tempfile.gettempdir()) / 'REDACTED_41'
     lock_root.mkdir(parents=True, exist_ok=True)
     while True:
         admitted, parallel_limit, memory, holders = _try_asr_admission(lock_root, label, retained_memory)
@@ -433,17 +433,17 @@ def heavy_asr_lease(label: str='REDACTED_4667', *, timeout_seconds: float=1200.0
                 acquired = time.monotonic()
                 lease = HeavyAsrLease(token=f'{os.getpid()}-{uuid.uuid4().hex}', inherited=False, queue_seconds=acquired - started, acquired_at=acquired, parallel_limit=parallel_limit)
                 try:
-                    print(f'REDACTED_3417{label}REDACTED_4670{slot + 1}/{parallel_limit}REDACTED_4671{lease.queue_seconds:.3f}REDACTED_4672{HEAVY_ASR_THREADS}', flush=True)
+                    print(f'REDACTED_42{label}REDACTED_43{slot + 1}/{parallel_limit}REDACTED_44{lease.queue_seconds:.3f}REDACTED_45{HEAVY_ASR_THREADS}', flush=True)
                     yield lease
                 finally:
                     _unlock_file(handle)
                 return
         now = time.monotonic()
         if not wait_for_resource:
-            memory_note = f'REDACTED_4673{memory / GIB:.2f}GiB' if memory is not None else 'REDACTED_4674'
-            raise RuntimeError(f"{label}REDACTED_4675{parallel_limit}REDACTED_1689{memory_note}REDACTED_4676{[(h.get('pid'), h.get('label')) for h in holders]}")
+            memory_note = f'REDACTED_46{memory / GIB:.2f}GiB' if memory is not None else 'REDACTED_47'
+            raise RuntimeError(f"{label}REDACTED_48{parallel_limit}REDACTED_49{memory_note}REDACTED_50{[(h.get('pid'), h.get('label')) for h in holders]}")
         if now - started >= timeout_seconds:
-            raise RuntimeError(f"{label}REDACTED_4677{timeout_seconds:g}REDACTED_4678{[(h.get('pid'), h.get('label')) for h in holders]}")
+            raise RuntimeError(f"{label}REDACTED_51{timeout_seconds:g}REDACTED_52{[(h.get('pid'), h.get('label')) for h in holders]}")
         time.sleep(min(0.2, max(0.0, timeout_seconds - (now - started))))
 
 def process_memory_bytes() -> tuple[int, int] | None:
@@ -485,7 +485,7 @@ def available_memory_bytes(*, retained_memory: tuple[int, int]=(0, 0)) -> int | 
     except (AttributeError, OSError, ValueError):
         return None
     return page_size * available_pages
-PROJECT_BUILD_MEDIA_THREADS = 2
+PROJECT_BUILD_MEDIA_THREADS = 1 if os.environ.get('AHENG_LOW_MEMORY_PROXY') == '1' else 2
 PROJECT_BUILD_MEMORY_PER_WORKER = 6 * GIB
 
 def adaptive_worker_count(job_kind: str, item_count: int, requested: int=0, *, cpu_count: int | None=None, available_bytes: int | None=None) -> int:
@@ -493,7 +493,7 @@ def adaptive_worker_count(job_kind: str, item_count: int, requested: int=0, *, c
         return 0
     profiles = {'semantic_asr': {'cpu_per_worker': HEAVY_ASR_THREADS, 'memory_per_worker': HEAVY_ASR_MEMORY_PER_WORKER, 'cap': None}, 'project_build': {'cpu_per_worker': PROJECT_BUILD_MEDIA_THREADS, 'memory_per_worker': PROJECT_BUILD_MEMORY_PER_WORKER, 'cap': 8}, 'frame_decode': {'cpu_per_worker': 2, 'memory_per_worker': 2 * GIB, 'cap': 4}}
     if job_kind not in profiles:
-        raise ValueError(f'REDACTED_4679{job_kind}')
+        raise ValueError(f'REDACTED_53{job_kind}')
     profile = profiles[job_kind]
     logical_cpus = max(1, int(cpu_count or os.cpu_count() or 1))
     memory = available_memory_bytes() if available_bytes is None else available_bytes
@@ -501,7 +501,7 @@ def adaptive_worker_count(job_kind: str, item_count: int, requested: int=0, *, c
     by_memory = max(1, int(memory) // int(profile['memory_per_worker'])) if memory is not None else int(profile['cap'] or 1)
     automatic = min(item_count, by_cpu, by_memory, int(profile['cap'] or item_count))
     if requested < 0:
-        raise ValueError('REDACTED_4680')
+        raise ValueError('REDACTED_54')
     return min(automatic, requested) if requested else automatic
 
 @contextmanager
@@ -523,10 +523,10 @@ def native_machine_step(label: str, timeout_seconds: float):
                 stalled_seconds = time.monotonic() - last_progress
                 if stalled_seconds < timeout_seconds:
                     continue
-                print(json.dumps({'stage': 'materials', 'step': label, 'error': 'machine_progress_timeout', 'no_progress_seconds': round(stalled_seconds, 3), 'message': 'REDACTED_4681'}, ensure_ascii=False), file=sys.stderr, flush=True)
+                print(json.dumps({'stage': 'materials', 'step': label, 'error': 'machine_progress_timeout', 'no_progress_seconds': round(stalled_seconds, 3), 'message': 'REDACTED_55'}, ensure_ascii=False), file=sys.stderr, flush=True)
                 os._exit(124)
-    watcher = threading.Thread(target=watch, name='REDACTED_4682', daemon=True)
-    print(f'REDACTED_4683{label}', file=sys.stderr, flush=True)
+    watcher = threading.Thread(target=watch, name='REDACTED_56', daemon=True)
+    print(f'REDACTED_57{label}', file=sys.stderr, flush=True)
     watcher.start()
     try:
         yield progress

@@ -1,6 +1,20 @@
 # 阿衡剪辑工位 · 公开代码审阅版
 
-2026-12-13 · 本机生产源码快照。适合静态审阅流程、算法和模块依赖。开发中的参考自动选择实验与正式生产分开维护。
+2026-12-14 更新了 31 个源码文件，新增 6 个。这里是脱敏后的静态审阅副本。下列数字来自本地验证，示范素材、模型参数、客户工程和账号配置留在内部。
+
+## 本次更新与审阅入口
+
+| 任务 | 代码入口 | 已验证的范围与下一步 |
+| --- | --- | --- |
+| 重点字样式 | [选择器](scripts/aheng_title_transfer.py) 的 `observe`、`take`、`predict`、`compose` → [执行](scripts/aheng_execution.py) → [原生排版](scripts/jianying/plan_builder.py) 的 `select_reference_titles` | 用 5 部参考的 21 个短窗拟合轻量选择器，取样共 147 帧和 10.08 秒声音。现阶段针对一种重复使用的黄字样式。价格和人物反应完成跨项目草稿回读。凡无相符示范的字卡，沿用作者选择。 |
+| 避脸与空间 | [主体采样](scripts/edit_plan_preflight.py) → [主体位置](scripts/aheng_caption_focus.py) → `fit_joint_native_ink` | 计算弹入峰值和分段字号占幅。实拍验证中一张反应字卡移至人脸左侧，一张价格字卡保留上方留白。重点复查跨切镜、移动人物和陌生动效。 |
+| 文字与声音 | [原生时间轴](scripts/jianying/reiyo_frame_clock.py) → `_title_sound_anchor`、`_pulse_titles_on_realized_audio`、`_timed_title_sounds` | 以音效源片段入点和实际帧时钟对齐。同词关联的 9 张字卡最大偏差从 358.30 毫秒降到 26.67 毫秒。另 4 个报菜音由人选择，程序按提交的裁切参数落轨。以上为隔离草稿读数，正式导出和盲评尚待完成。 |
+| 节目反应 | [时序](scripts/aheng_show_timing.py)、[听辨](scripts/aheng_show_perception.py)、[反应](scripts/aheng_show_comedy.py)、[成片编排](scripts/aheng_show_highlights.py) | 在现场反应不足的空隙选用本地现场笑声，按下一句时钟调整长度、音量和淡出。应继续验证原声已有笑声、观众接话和多人抢话。 |
+| 选镜和调色 | [菜品画面](scripts/aheng_food_view.py)、[参考切点](scripts/aheng_reference_cut.py)、[构图](scripts/aheng_visual_options.py)、[换镜调色](scripts/reference_color.py) | 关注局部放大后的真实可见部分、镜头动作和换镜后的调色来源。按原素材区间验证，避免只检查候选编号。 |
+| 训练和人工反馈 | [样本构建](scripts/build_aheng_editing_training.py)、[时机覆盖](scripts/train_aheng_editing_sft.py)、[推理分派](scripts/aheng_trained_editing.py)、[声画观察](scripts/aheng_expression_probe.py) | 分开统计已给落点的资源匹配、自主选择时机和已验收人工差异。检查具体调用是否加载参数并改变原生工程。 |
+| 恢复及交付 | [工作流](scripts/aheng_workflow.py)、[剪映收口](scripts/jianying_native_finish.py)、[技术检查](scripts/technical_qa_cache.py) | 在切换窗口或更新索引前核实草稿身份，保留其他正在编辑的工程。 |
+
+当前审阅重点是让新任务自主选对镜头、字卡、音效和落点。请分别指出首次自动决定、人工指定以及实际执行之间的差距，并给出能在未见商户素材上复验的修改建议。
 
 ## 阅读顺序
 

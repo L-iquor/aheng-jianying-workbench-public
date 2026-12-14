@@ -82,8 +82,8 @@ class ExecutionCompileDefect(StageContractError):
 
     def __init__(self, defects: list[dict[str, Any]]):
         self.defects = copy.deepcopy(defects)
-        details = 'REDACTED_749'.join((f"{row.get('slot')} {row.get('code')} [{row.get('timeline_start_us')},{row.get('timeline_end_us')}) {int(row.get('actual_duration_us', 0)) / 1000000:.3f}REDACTED_2754" for row in defects))
-        super().__init__(f'REDACTED_2755{details}')
+        details = 'REDACTED_1'.join((f"{row.get('slot')} {row.get('code')} [{row.get('timeline_start_us')},{row.get('timeline_end_us')}) {int(row.get('actual_duration_us', 0)) / 1000000:.3f}REDACTED_2" for row in defects))
+        super().__init__(f'REDACTED_3{details}')
 VISUAL_RETRIEVAL_CONTRACT_VERSION = 134
 VISUAL_CHOICE_CONTRACT_VERSION = 100
 NORMAL_VISUAL_CANDIDATES_PER_ANCHOR = 1
@@ -235,9 +235,9 @@ class JointBindingGap(StageContractError):
     def recovery(self, checkpoint_path: Path, prior_search: dict[str, Any]) -> dict[str, Any]:
         certificate = self.certificate
         if certificate.get('failure_kind') in {'observed_visual_candidates_exhausted', 'observed_visual_mismatch'}:
-            return {'kind': certificate['failure_kind'], 'next_action': 'inspect_local_visual_evidence', 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'material_set_infeasible_proven': False, 'local_visual_gaps': copy.deepcopy(certificate['local_visual_gaps']), 'message': certificate['message'], 'REDACTED_1266': 'REDACTED_2756'}
+            return {'kind': certificate['failure_kind'], 'next_action': 'inspect_local_visual_evidence', 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'material_set_infeasible_proven': False, 'local_visual_gaps': copy.deepcopy(certificate['local_visual_gaps']), 'message': certificate['message'], 'REDACTED_4': 'REDACTED_5'}
         if certificate.get('failure_kind') == 'selected_picture_capacity_insufficient':
-            return {'kind': certificate['failure_kind'], 'next_action': 'inspect_local_visual_evidence', 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'current_selection_infeasible_proven': certificate.get('current_selection_infeasible_proven') is True, 'material_set_infeasible_proven': False, 'proof': certificate.get('proof'), 'shared_capacity': copy.deepcopy(certificate.get('shared_capacity', {})), 'local_visual_gaps': copy.deepcopy(certificate.get('local_visual_gaps', {})), 'message': certificate.get('message'), 'REDACTED_1266': 'REDACTED_2757'}
+            return {'kind': certificate['failure_kind'], 'next_action': 'inspect_local_visual_evidence', 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'current_selection_infeasible_proven': certificate.get('current_selection_infeasible_proven') is True, 'material_set_infeasible_proven': False, 'proof': certificate.get('proof'), 'shared_capacity': copy.deepcopy(certificate.get('shared_capacity', {})), 'local_visual_gaps': copy.deepcopy(certificate.get('local_visual_gaps', {})), 'message': certificate.get('message'), 'REDACTED_4': 'REDACTED_6'}
         if certificate.get('failure_kind') == 'direct_binding_physical_gap':
             return {'kind': 'direct_binding_physical_gap', 'next_action': certificate.get('next_action', 'inspect_local_visual_evidence'), 'search_exhausted_proven': False, 'solver_status': certificate.get('solver_status'), 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'material_set_infeasible_proven': certificate.get('material_set_infeasible_proven') is True, 'message': certificate.get('message'), 'local_visual_gaps': copy.deepcopy(certificate.get('local_visual_gaps', {}))}
         learned = certificate.get('binding_search_state', {})
@@ -250,7 +250,7 @@ class JointBindingGap(StageContractError):
         new_count = len(learned_exclusions - prior_exclusions)
         exhausted = certificate.get('failure_kind') == 'observed_binding_graph_infeasible' and certificate.get('solver_status') == 2
         progressed = new_count > 0
-        return {'kind': certificate.get('failure_kind'), 'next_action': 'inspect_local_visual_evidence' if exhausted else 'continue' if progressed else 'resolve_joint_binding_solver', 'search_exhausted_proven': exhausted, 'solver_status': certificate.get('solver_status'), 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'excluded_binding_count': learned_count, 'new_excluded_binding_count': new_count, 'material_set_infeasible_proven': certificate.get('material_set_infeasible_proven') is True, 'message': certificate.get('message') if not exhausted else 'REDACTED_2758'}
+        return {'kind': certificate.get('failure_kind'), 'next_action': 'inspect_local_visual_evidence' if exhausted else 'continue' if progressed else 'resolve_joint_binding_solver', 'search_exhausted_proven': exhausted, 'solver_status': certificate.get('solver_status'), 'checkpoint_path': str(checkpoint_path), 'checkpoint_saved': True, 'excluded_binding_count': learned_count, 'new_excluded_binding_count': new_count, 'material_set_infeasible_proven': certificate.get('material_set_infeasible_proven') is True, 'message': certificate.get('message') if not exhausted else 'REDACTED_7'}
 
 def _original_event_broll_limits(anchors: list[dict[str, Any]], playback_continuations: dict[str, str], *, maximum_visible_us: int, voice_mode_by_event: dict[str, str] | None=None, maximum_independent_us_by_anchor: dict[str, int] | None=None) -> dict[str, int]:
     limits = {str(row.get('anchor_id', '')): 0 for row in anchors}
@@ -303,7 +303,7 @@ def spoken_caption_units_for_beat(beat: dict[str, Any]) -> list[str]:
     return [str(value) for value in values] if isinstance(values, list) else []
 
 def _visible_text_weight(value: str) -> int:
-    return max(1, len(re.sub('REDACTED_2759', '', value)))
+    return max(1, len(re.sub('REDACTED_8', '', value)))
 
 def _semantic_time_anchors(slot: str, beat: dict[str, Any], resolved: dict[str, Any], *, timeline_start_us: int, timeline_end_us: int) -> list[dict[str, Any]]:
     event_id = str(beat.get('event_id', '')).strip()
@@ -322,20 +322,20 @@ def _semantic_time_anchors(slot: str, beat: dict[str, Any], resolved: dict[str, 
         anchors: list[dict[str, Any]] = []
         for index, (unit, row) in enumerate(zip(units, explicit, strict=True), start=1):
             if not isinstance(row, dict):
-                raise StageContractError(f'{slot}: {event_id}REDACTED_2760')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_9')
             if row.get('text') not in (None, '', unit):
-                raise StageContractError(f'{slot}: {event_id}REDACTED_2761')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_10')
             start = int(row.get('timeline_start_us', -1))
             end = int(row.get('timeline_end_us', -1))
             if start < timeline_start_us or end > timeline_end_us or end <= start:
-                raise StageContractError(f'{slot}: {event_id}REDACTED_2762')
-            anchors.append({'anchor_id': f'{slot}-{event_id}REDACTED_2763{index:02d}', 'event_id': event_id, 'voice_mode': str(beat.get('voice_mode', '')), 'caption_unit_index': index - 1, **({'caption_unit_indices': row['caption_unit_indices']} if 'caption_unit_indices' in row else {}), **{key: row[key] for key in ('start_boundary_source', 'end_boundary_source') if key in row}, 'text': unit, 'timeline_start_us': start, 'timeline_end_us': end, **{key: int(row[key]) for key in ('spoken_start_us', 'spoken_end_us') if key in row}, 'spoken_ranges': copy.deepcopy(row.get('spoken_ranges', [])), 'timing_source': str(row.get('timing_source', '')).strip() or 'existing_tts_or_caption_alignment'})
+                raise StageContractError(f'{slot}: {event_id}REDACTED_11')
+            anchors.append({'anchor_id': f'{slot}-{event_id}REDACTED_12{index:02d}', 'event_id': event_id, 'voice_mode': str(beat.get('voice_mode', '')), 'caption_unit_index': index - 1, **({'caption_unit_indices': row['caption_unit_indices']} if 'caption_unit_indices' in row else {}), **{key: row[key] for key in ('start_boundary_source', 'end_boundary_source') if key in row}, 'text': unit, 'timeline_start_us': start, 'timeline_end_us': end, **{key: int(row[key]) for key in ('spoken_start_us', 'spoken_end_us') if key in row}, 'spoken_ranges': copy.deepcopy(row.get('spoken_ranges', [])), 'timing_source': str(row.get('timing_source', '')).strip() or 'existing_tts_or_caption_alignment'})
         if anchors[0]['timeline_start_us'] != timeline_start_us or anchors[-1]['timeline_end_us'] != timeline_end_us:
-            raise StageContractError(f'{slot}: {event_id}REDACTED_2764')
+            raise StageContractError(f'{slot}: {event_id}REDACTED_13')
         if any((left['timeline_end_us'] != right['timeline_start_us'] for left, right in zip(anchors, anchors[1:]))):
-            raise StageContractError(f'{slot}: {event_id}REDACTED_2765')
+            raise StageContractError(f'{slot}: {event_id}REDACTED_14')
         return anchors
-    raise StageContractError(f'{slot}: {event_id}REDACTED_2766')
+    raise StageContractError(f'{slot}: {event_id}REDACTED_15')
 
 def _estimated_semantic_time_anchors(slot: str, beat: dict[str, Any], resolved: dict[str, Any], *, timeline_start_us: int, timeline_end_us: int) -> list[dict[str, Any]]:
     event_id = str(beat.get('event_id', '')).strip()
@@ -352,8 +352,8 @@ def _estimated_semantic_time_anchors(slot: str, beat: dict[str, Any], resolved: 
         consumed += weight
         end = timeline_end_us if index == len(units) else timeline_start_us + round(duration * consumed / total)
         if end <= cursor:
-            raise StageContractError(f'{slot}: {event_id}REDACTED_2767')
-        anchors.append({'anchor_id': f'{slot}-{event_id}REDACTED_2763{index:02d}', 'event_id': event_id, 'caption_unit_index': index - 1, 'text': unit, 'timeline_start_us': cursor, 'timeline_end_us': end, 'timing_source': 'estimated_character_weight_not_for_selection'})
+            raise StageContractError(f'{slot}: {event_id}REDACTED_16')
+        anchors.append({'anchor_id': f'{slot}-{event_id}REDACTED_12{index:02d}', 'event_id': event_id, 'caption_unit_index': index - 1, 'text': unit, 'timeline_start_us': cursor, 'timeline_end_us': end, 'timing_source': 'estimated_character_weight_not_for_selection'})
         cursor = end
     return anchors
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
@@ -398,16 +398,16 @@ def _visible_source_time_mapping(span: dict[str, Any]) -> dict[str, Any]:
     try:
         return build_source_timeline_mapping(span)
     except ProgramModelError as exc:
-        raise StageContractError('REDACTED_2768') from exc
+        raise StageContractError('REDACTED_17') from exc
 
 def _artifact_with_visible_time_mappings(artifact: dict[str, Any], audio_program: dict[str, Any] | None=None) -> dict[str, Any]:
     prepared = copy.deepcopy(artifact)
     spans = prepared.get('spans')
     if not isinstance(spans, list):
-        raise StageContractError('REDACTED_2769')
+        raise StageContractError('REDACTED_18')
     for span in spans:
         if not isinstance(span, dict):
-            raise StageContractError('REDACTED_2770')
+            raise StageContractError('REDACTED_19')
         purpose = str(span.get('visual_purpose', '')).strip()
         if purpose in {'speaker', 'speaker_anchor'} and (span.get('source_start_us') is None or span.get('source_end_us') is None):
             if audio_program is None:
@@ -458,12 +458,12 @@ def _visual_option_eligibility(slots: list[str], visual_options: dict[str, dict[
             candidate = material_candidates.get(candidate_id, {})
             support = next((row for row in candidate.get('evidence_support', []) if row.get('support_id') == support_id), None)
             if support is None:
-                raise StageContractError(f'{slot}REDACTED_2771{candidate_id}/{support_id}')
+                raise StageContractError(f'{slot}REDACTED_20{candidate_id}/{support_id}')
             if carrier_kind == 'tts_hidden_carrier' and 'speaker_base' not in candidate.get('allowed_roles', []):
                 continue
             actual_events = _visual_audio_relationship(carrier, audio_programs[slot])['delivery_event_ids']
             if set(actual_events) != set(carrier.get('audio_event_ids', [])) or not actual_events:
-                raise StageContractError(f'{slot}REDACTED_2772{candidate_id}/{support_id}')
+                raise StageContractError(f'{slot}REDACTED_21{candidate_id}/{support_id}')
             for event_id in actual_events:
                 by_event.setdefault(event_id, {}).setdefault((candidate_id, support_id), {'visual_candidate_id': candidate_id, 'visual_support_id': support_id, 'eligible_roles': copy.deepcopy(candidate.get('allowed_roles', [])), 'purpose': support.get('purpose')})
         revision = visual_options.get(slot, {}).get('visual_revision')
@@ -550,16 +550,16 @@ def _project_packaging_visual_windows(slots, artifacts, packaging, conditions, p
         for row in requested:
             left, right = (points[row['start']], points[row['end']])
             cid = row['visual_candidate_id']
-            ranges = {(o['source_id'], o['source_start_us'], o['source_end_us']) for o in pool[slot] if o['visual_candidate_id'] == cid and (not o['source_slice_basis'].startswith('REDACTED_2773'))}
+            ranges = {(o['source_id'], o['source_start_us'], o['source_end_us']) for o in pool[slot] if o['visual_candidate_id'] == cid and (not o['source_slice_basis'].startswith('REDACTED_22'))}
             for anchor in anchors:
-                if anchor.get('voice_mode') == 'original' and any((o['visual_candidate_id'] == cid and o['source_slice_basis'].startswith('REDACTED_2773') for o in pool[slot])):
+                if anchor.get('voice_mode') == 'original' and any((o['visual_candidate_id'] == cid and o['source_slice_basis'].startswith('REDACTED_22') for o in pool[slot])):
                     continue
                 a, b = (max(left, anchor['timeline_start_us']), min(right, anchor['timeline_end_us']))
                 if a >= b:
                     continue
-                options = [o for o in approved_pool[slot] if anchor['anchor_id'] in o['semantic_anchor_ids'] and (not o['source_slice_basis'].startswith('REDACTED_2773')) and (o['visual_candidate_id'] == cid or (o['source_id'], o['source_start_us'], o['source_end_us']) in ranges)]
+                options = [o for o in approved_pool[slot] if anchor['anchor_id'] in o['semantic_anchor_ids'] and (not o['source_slice_basis'].startswith('REDACTED_22')) and (o['visual_candidate_id'] == cid or (o['source_id'], o['source_start_us'], o['source_end_us']) in ranges)]
                 if not options:
-                    raise StageContractError(f'{slot}REDACTED_2774{cid}REDACTED_2775{a}REDACTED_2134{b}REDACTED_2776')
+                    raise StageContractError(f'{slot}REDACTED_23{cid}REDACTED_24{a}REDACTED_25{b}REDACTED_26')
                 anchor.setdefault('packaging_visual_windows', []).append({'start_us': a, 'end_us': b, 'visual_candidate_id': cid, 'visual_option_ids': [o['visual_option_id'] for o in options]})
 
 def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[str, Any]], allowlist: dict[str, dict[str, list[str]]], ranked: dict[tuple[str, str], list[dict[str, Any]]], manifests: dict[str, dict[str, dict[str, Any]]], maximum_independent_by_anchor: dict[tuple[str, str], int] | None=None, minimum_independent_by_anchor: dict[tuple[str, str], int] | None=None, preserved_candidate_ids_by_anchor: dict[tuple[str, str], list[str]] | None=None, canonical_playback_instances_by_anchor: dict[tuple[str, str], set[str]] | None=None, occupied_source_plays: list[dict[str, Any]] | None=None, original_source_plays: list[dict[str, Any]] | None=None, visual_history: list[dict[str, Any]] | None=None, minimum_visible_duration_by_slot: dict[str, int] | None=None, guaranteed_lower_ranges_by_slot: dict[str, list[tuple[int, int]]] | None=None, local_revision_slots: set[str] | None=None) -> dict[str, set[tuple[str, str]]]:
@@ -633,7 +633,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
             continue
         for candidate_id in candidate_ids:
             if candidate_id not in rows_by_key[key]:
-                raise StageContractError(f'{key[0]}: {key[1]}REDACTED_2777{candidate_id}REDACTED_2778')
+                raise StageContractError(f'{key[0]}: {key[1]}REDACTED_27{candidate_id}REDACTED_28')
             assigned[key].append(candidate_id)
     canonical_occurrences: dict[str, list[tuple[str, str]]] = {}
     for key in ordered_keys:
@@ -693,7 +693,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
         parts = []
         for window in windows:
             if window['start_us'] < cursor:
-                raise StageContractError('REDACTED_2779')
+                raise StageContractError('REDACTED_29')
             if cursor < window['start_us']:
                 parts.append((cursor, window['start_us'], None))
             parts.append((window['start_us'], window['end_us'], window))
@@ -702,7 +702,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
             parts.append((cursor, finish, None))
         children = []
         for index, (left, right, window) in enumerate(parts):
-            key = (group['key'][0], group['key'][1] + f'REDACTED_2780{index}')
+            key = (group['key'][0], group['key'][1] + f'REDACTED_30{index}')
             child = {**group, 'key': key, 'start_us': left, 'duration_us': right - left, 'minimum_count': 1, 'base_minimum_count': 1, 'hard_minimum_us': min(int(group.get('hard_minimum_us', 1000000)), right - left), 'required': [], 'subject_options': [], 'packaging_window': window, 'parent_key': group['key']}
             if window is not None:
                 child['cover_full'] = True
@@ -722,7 +722,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
         remaining_required = [cid for cid in group['required'] if cid not in demonstration_ids]
         free_child = next((child for child in children if child['packaging_window'] is None), None)
         if remaining_required and free_child is None:
-            raise StageContractError('REDACTED_2781')
+            raise StageContractError('REDACTED_31')
         if free_child is not None:
             free_child['required'] = remaining_required
             free_child['subject_options'] = group['subject_options']
@@ -739,7 +739,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
                     continue
                 if child.get('packaging_window') is not None:
                     window = child['packaging_window']
-                    raise StageContractError(f"{slot}REDACTED_2782{window['visual_candidate_id']}REDACTED_2600{window['start_us']}REDACTED_2134{window['end_us']}REDACTED_2783") from exc
+                    raise StageContractError(f"{slot}REDACTED_32{window['visual_candidate_id']}REDACTED_33{window['start_us']}REDACTED_25{window['end_us']}REDACTED_34") from exc
                 parent = child['parent_key'][1]
                 gaps = certificate['local_visual_gaps'][slot]
                 gaps[parent] = gaps.pop(aid)
@@ -775,7 +775,7 @@ def _normalize_pending_candidate_ownership(anchors: dict[tuple[str, str], dict[s
     return normalized
 
 def _arrangement_binding_identity(decisions, options):
-    return json.dumps([[slot, aid, [[shot['visual_option_id'], shot.get('source_start_us'), shot.get('composition'), options[shot['visual_option_id']]['source_start_us'], options[shot['visual_option_id']]['source_end_us']] for shot in row.get('selected_shots', []) if not str(options[shot['visual_option_id']]['source_slice_basis']).startswith('REDACTED_2773')]] for slot, rows in sorted(decisions.items()) for aid, row in sorted(rows.items()) if any((not str(options[s['visual_option_id']]['source_slice_basis']).startswith('REDACTED_2773') for s in row.get('selected_shots', [])))], sort_keys=True, ensure_ascii=False)
+    return json.dumps([[slot, aid, [[shot['visual_option_id'], shot.get('source_start_us'), shot.get('composition'), options[shot['visual_option_id']]['source_start_us'], options[shot['visual_option_id']]['source_end_us']] for shot in row.get('selected_shots', []) if not str(options[shot['visual_option_id']]['source_slice_basis']).startswith('REDACTED_22')]] for slot, rows in sorted(decisions.items()) for aid, row in sorted(rows.items()) if any((not str(options[s['visual_option_id']]['source_slice_basis']).startswith('REDACTED_22') for s in row.get('selected_shots', [])))], sort_keys=True, ensure_ascii=False)
 
 def _pending_options_without_fixed_prefixes(slots, artifacts, options_by_slot, fixed):
     try:
@@ -801,7 +801,7 @@ def _pending_options_without_fixed_prefixes(slots, artifacts, options_by_slot, f
             if option['visual_option_id'] in fixed_ids:
                 rows.append(copy.deepcopy(option))
                 continue
-            if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+            if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                 rows.append(copy.deepcopy(option))
                 continue
             pending = [aid for aid in option.get('semantic_anchor_ids', []) if aid not in fixed_rows]
@@ -848,7 +848,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
         tts_event_ids = {event_id for event_id, mode in event_modes.items() if mode == 'tts'}
         candidate_rows: dict[str, dict[str, Any]] = {}
         for option in options_by_slot[slot]:
-            if option['source_slice_basis'].startswith('REDACTED_2773'):
+            if option['source_slice_basis'].startswith('REDACTED_22'):
                 continue
             candidate_id = option['visual_candidate_id']
             priority, content_class = candidate_broll_content_priority(observed_candidate_catalog[candidate_id])
@@ -865,7 +865,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
         maximum_visible_us = int(visible_shot_duration_contract()['target_max_us'])
         maximum_independent_us_by_anchor: dict[str, int] = {}
         for option in options_by_slot[slot]:
-            if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+            if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                 continue
             usable_us = min(maximum_visible_us, max(0, int(option.get('source_end_us', 0)) - int(option.get('source_start_us', 0))))
             for anchor_id in option.get('semantic_anchor_ids', []):
@@ -884,7 +884,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
             fixed_ids = selected_candidates(fixed_decisions.get(slot, {}).get(anchor_id, {}))
             if fixed_ids:
                 if set(anchor.get('required_visual_candidate_ids', [])) - set(fixed_ids):
-                    raise VisualSelectionGap(slot, [anchor_id], 'REDACTED_2784')
+                    raise VisualSelectionGap(slot, [anchor_id], 'REDACTED_35')
                 slot_allowlist[anchor_id] = list(fixed_ids)
                 slot_manifest[anchor_id] = {'reused': True, 'bound_candidate_ids': slot_allowlist[anchor_id]}
                 continue
@@ -907,7 +907,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
             for row in candidate_rows.values():
                 if row['visual_candidate_id'] not in eligible or row['canonical_aroll']:
                     continue
-                approved_options = [option for option in options_by_slot[slot] if option['visual_candidate_id'] == row['visual_candidate_id'] and anchor_id in option['semantic_anchor_ids'] and (not option['source_slice_basis'].startswith('REDACTED_2773')) and (option['source_end_us'] > option['source_start_us'])]
+                approved_options = [option for option in options_by_slot[slot] if option['visual_candidate_id'] == row['visual_candidate_id'] and anchor_id in option['semantic_anchor_ids'] and (not option['source_slice_basis'].startswith('REDACTED_22')) and (option['source_end_us'] > option['source_start_us'])]
                 if not approved_options:
                     continue
                 source_window = anchor.get('source_window')
@@ -923,7 +923,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
                 exact_semantic_match = row['visual_candidate_id'] in matched
                 legal.append({**row, 'semantic_anchor_ids': {anchor_id}, 'exact_semantic_match': exact_semantic_match, **({'model_picture_priority': min((preferred_options.get(option['visual_option_id'], len(preferred_options)) for option in approved_options))} if preferred_options else {}), 'available_duration_us': max((right - left for _, left, right in ranges)), 'physical_source_ranges': ranges, 'physical_source_options': [{'visual_option_id': option['visual_option_id'], 'source_range': source_range} for option, source_range in zip(approved_options, ranges)]})
             if limit and (not legal) and independent_coverage_anchor:
-                local_physical_gaps.setdefault(slot, {})[anchor_id] = {'reason': 'REDACTED_2785', 'text': anchor.get('text', ''), 'minimum_visible_us': minimum, 'approved_source_options': [{key: option[key] for key in ('visual_option_id', 'visual_candidate_id', 'source_id', 'source_start_us', 'source_end_us')} for option in options_by_slot[slot] if option['visual_candidate_id'] in matched and anchor_id in option['semantic_anchor_ids'] and (not option['source_slice_basis'].startswith('REDACTED_2773'))]}
+                local_physical_gaps.setdefault(slot, {})[anchor_id] = {'reason': 'REDACTED_36', 'text': anchor.get('text', ''), 'minimum_visible_us': minimum, 'approved_source_options': [{key: option[key] for key in ('visual_option_id', 'visual_candidate_id', 'source_id', 'source_start_us', 'source_end_us')} for option in options_by_slot[slot] if option['visual_candidate_id'] in matched and anchor_id in option['semantic_anchor_ids'] and (not option['source_slice_basis'].startswith('REDACTED_22'))]}
                 continue
             named_food_matches = {row['visual_candidate_id']: observed_named_food_matches(anchor_text, observed_candidate_catalog[row['visual_candidate_id']]) for row in legal}
             if prefer_food_closeups:
@@ -950,7 +950,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
                 selected.append(row)
                 selected_ids_set.add(row['visual_candidate_id'])
             if independent_coverage_anchor and (not selected):
-                raise StageContractError(f'{slot}: {anchor_id}REDACTED_2786')
+                raise StageContractError(f'{slot}: {anchor_id}REDACTED_37')
             selected_ids = [str(row['visual_candidate_id']) for row in selected]
             if not independent_coverage_anchor or program_owned_lower:
                 original_binding_ceiling[slot, anchor_id] = max(limit, len(selected_ids))
@@ -960,7 +960,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
         manifest_slots[slot] = slot_manifest
     initial_binding_requirement_by_anchor = dict(original_binding_ceiling)
     if local_physical_gaps:
-        raise JointBindingGap({'failure_kind': 'direct_binding_physical_gap', 'message': 'REDACTED_2787', 'material_set_infeasible_proven': False, 'local_visual_gaps': local_physical_gaps})
+        raise JointBindingGap({'failure_kind': 'direct_binding_physical_gap', 'message': 'REDACTED_38', 'material_set_infeasible_proven': False, 'local_visual_gaps': local_physical_gaps})
     if pending_anchors:
         try:
             from .aheng_visible_arrangement import allowed_lower_reveal_ranges
@@ -978,7 +978,7 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
             preserved_ranges = [(int(row['timeline_start_us']), int(row['timeline_end_us'])) for row in visual_options[slot].get('visual_revision', {}).get('preserved_intervals', [])]
             guaranteed_covered = merged_ranges([*guaranteed_lower, *preserved_ranges])
             guaranteed_lower_ranges_by_slot[slot] = guaranteed_covered
-            variable_lower_windows = [(int(anchor['timeline_start_us']), int(anchor['timeline_end_us'])) for (owner, aid), anchor in pending_anchors.items() if owner == slot and anchor.get('voice_mode') == 'original' and (original_binding_ceiling.get((owner, aid), 0) > 0) and any((not str(option.get('source_slice_basis', '')).startswith('REDACTED_2773') and aid in option.get('semantic_anchor_ids', []) and (option.get('visual_candidate_id') in allowlist[slot].get(aid, [])) for option in options_by_slot[slot]))]
+            variable_lower_windows = [(int(anchor['timeline_start_us']), int(anchor['timeline_end_us'])) for (owner, aid), anchor in pending_anchors.items() if owner == slot and anchor.get('voice_mode') == 'original' and (original_binding_ceiling.get((owner, aid), 0) > 0) and any((not str(option.get('source_slice_basis', '')).startswith('REDACTED_22') and aid in option.get('semantic_anchor_ids', []) and (option.get('visual_candidate_id') in allowlist[slot].get(aid, [])) for option in options_by_slot[slot]))]
             for lower in visual_options[slot].get('canonical_lower_track', []):
                 for visible_start, visible_end in guaranteed_covered:
                     left = max(visible_start, int(lower['timeline_start_us']))
@@ -995,14 +995,14 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
         canonical_playback_instances_by_anchor: dict[tuple[str, str], set[str]] = {}
         for slot, options in options_by_slot.items():
             for option in options:
-                if not str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+                if not str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                     continue
                 playback_instance_id = str(option.get('playback_instance_id', '')).strip()
                 if not playback_instance_id:
                     visual_option_id = str(option.get('visual_option_id', '')).strip()
                     if not visual_option_id:
                         continue
-                    playback_instance_id = 'REDACTED_2788' + visual_option_id
+                    playback_instance_id = 'REDACTED_39' + visual_option_id
                 for anchor_id in option.get('semantic_anchor_ids', []):
                     key = (str(slot), str(anchor_id))
                     if key in pending_anchors:
@@ -1028,13 +1028,13 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
         for key in pending_anchors:
             slot, aid = key
             current_ids = list(allowlist[slot][aid])
-            independent_options_by_candidate = {candidate_id: [option for option in options_by_slot[slot] if str(option.get('visual_candidate_id', '')) == candidate_id and aid in option.get('semantic_anchor_ids', []) and (not str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'))] for candidate_id in current_ids}
-            canonical_candidate_ids = {candidate_id for candidate_id in current_ids if any((str(option.get('visual_candidate_id', '')) == candidate_id and aid in option.get('semantic_anchor_ids', []) and str(option.get('source_slice_basis', '')).startswith('REDACTED_2773') for option in options_by_slot[slot]))}
+            independent_options_by_candidate = {candidate_id: [option for option in options_by_slot[slot] if str(option.get('visual_candidate_id', '')) == candidate_id and aid in option.get('semantic_anchor_ids', []) and (not str(option.get('source_slice_basis', '')).startswith('REDACTED_22'))] for candidate_id in current_ids}
+            canonical_candidate_ids = {candidate_id for candidate_id in current_ids if any((str(option.get('visual_candidate_id', '')) == candidate_id and aid in option.get('semantic_anchor_ids', []) and str(option.get('source_slice_basis', '')).startswith('REDACTED_22') for option in options_by_slot[slot]))}
             missing_executable = {candidate_id for candidate_id in current_ids if not independent_options_by_candidate[candidate_id] and candidate_id not in canonical_candidate_ids}
             if missing_executable:
-                raise StageContractError(f'{slot}: {aid}REDACTED_2789{sorted(missing_executable)}')
+                raise StageContractError(f'{slot}: {aid}REDACTED_40{sorted(missing_executable)}')
             for candidate_id, option in _bound_candidate_options(aid, current_ids, options_by_slot[slot], manifest_slots[slot].get(aid, {})):
-                if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+                if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                     continue
                 assigned_duration.setdefault(key, {})[candidate_id] = max(assigned_duration.get(key, {}).get(candidate_id, 0), min(maximum_visible_us, int(option['source_end_us']) - int(option['source_start_us'])))
         for slot, aid in pending_anchors:
@@ -1042,11 +1042,11 @@ def _bind_semantic_picture_sources(slots: list[str], visual_options: dict[str, d
             final_ids = current_ids
             required_instances = required_bound_instances((slot, aid))
             if not manifest_slots[slot][aid].get('playback_owner_anchor_id') and len(final_ids) < required_instances:
-                raise StageContractError(f'{slot}: {aid}REDACTED_2790{required_instances}REDACTED_2791{final_ids}REDACTED_2792{manifest_slots[slot][aid]}REDACTED_2793{sorted(canonical_playback_instances_by_anchor.get((slot, aid), set()))}REDACTED_254')
+                raise StageContractError(f'{slot}: {aid}REDACTED_41{required_instances}REDACTED_42{final_ids}REDACTED_43{manifest_slots[slot][aid]}REDACTED_44{sorted(canonical_playback_instances_by_anchor.get((slot, aid), set()))}REDACTED_45')
             allowlist[slot][aid] = final_ids
             original_ceiling = original_binding_ceiling.get((slot, aid))
             if original_ceiling is not None and len(final_ids) > original_ceiling:
-                raise StageContractError(f'{slot}: {aid}REDACTED_2794{original_ceiling}REDACTED_2791{final_ids}')
+                raise StageContractError(f'{slot}: {aid}REDACTED_46{original_ceiling}REDACTED_42{final_ids}')
         for slot, aid in pending_anchors:
             manifest_slots[slot][aid]['bound_shot_count'] = len(allowlist[slot][aid])
             manifest_slots[slot][aid]['bound_candidate_ids'] = allowlist[slot][aid]
@@ -1069,13 +1069,13 @@ def _bound_candidate_options(anchor_id, candidate_ids, options, manifest):
         if option_id:
             option = by_id.get(option_id)
             if option is None or option['visual_candidate_id'] != cid or anchor_id not in option.get('semantic_anchor_ids', []):
-                raise StageContractError(f'{anchor_id}REDACTED_2795{option_id}')
+                raise StageContractError(f'{anchor_id}REDACTED_47{option_id}')
             start = placement['source_start_us']
             if not (option['source_start_us'] <= start and start + placement.get('source_duration_us', placement['duration_us']) <= option['source_end_us']):
-                raise StageContractError(f'{anchor_id}REDACTED_2796{option_id}')
+                raise StageContractError(f'{anchor_id}REDACTED_48{option_id}')
         else:
             matching = [o for o in options if o['visual_candidate_id'] == cid and anchor_id in o.get('semantic_anchor_ids', [])]
-            independent = [o for o in matching if not str(o.get('source_slice_basis', '')).startswith('REDACTED_2773')]
+            independent = [o for o in matching if not str(o.get('source_slice_basis', '')).startswith('REDACTED_22')]
             if not independent:
                 for option in matching:
                     yield (cid, option)
@@ -1111,7 +1111,7 @@ def _assert_bound_candidate_adoption(raw_decisions: dict[str, dict[str, dict[str
             expected = [str(value) for value in values]
             actual = [str(option_by_id.get(option_id, {}).get('visual_candidate_id', '')) for option_id in _selected_option_ids(decision)]
             if Counter(actual) != Counter(expected):
-                raise StageContractError(f'{slot}: {anchor_id}REDACTED_2797{expected}REDACTED_2798{actual}')
+                raise StageContractError(f'{slot}: {anchor_id}REDACTED_49{expected}REDACTED_50{actual}')
 
 def _normalized_independent_source_start(shot: dict[str, Any], option: dict[str, Any], anchor: dict[str, Any]) -> int:
     if 'source_start_us' in shot:
@@ -1120,7 +1120,7 @@ def _normalized_independent_source_start(shot: dict[str, Any], option: dict[str,
     minimum = int(visual_anchor_minimum_us(anchor))
     upper = int(option.get('source_end_us', -1)) - minimum
     if lower < 0 or upper < lower:
-        raise StageContractError(f"{anchor.get('anchor_id', 'REDACTED_2799')}REDACTED_2800")
+        raise StageContractError(f"{anchor.get('anchor_id', 'REDACTED_51')}REDACTED_52")
     return lower
 
 def _visual_decision_schema_view(decision: dict[str, Any]) -> dict[str, Any]:
@@ -1129,7 +1129,7 @@ def _visual_decision_schema_view(decision: dict[str, Any]) -> dict[str, Any]:
     return {'selected_shots': copy.deepcopy(decision.get('selected_shots'))}
 
 def _visual_edge_coverage_requirement(anchor: dict[str, Any], options: list[dict[str, Any]]) -> dict[str, str]:
-    canonical = [option for option in options if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773')]
+    canonical = [option for option in options if str(option.get('source_slice_basis', '')).startswith('REDACTED_22')]
     if not canonical:
         return {}
     start = int(anchor['timeline_start_us'])
@@ -1141,11 +1141,11 @@ def _visual_edge_coverage_requirement(anchor: dict[str, Any], options: list[dict
     if not any((left < end <= right for left, right in ranges)):
         requirement['last_selected_shot'] = 'independent_broll'
     return requirement
-FOOD_CENTERED_COMPOSITION = 'REDACTED_2801' + FOOD_FRAMING_GUIDANCE + 'REDACTED_2802'
-VISUAL_SUBJECT_AVAILABILITY = 'REDACTED_2803'
+FOOD_CENTERED_COMPOSITION = 'REDACTED_53' + FOOD_FRAMING_GUIDANCE + 'REDACTED_54'
+VISUAL_SUBJECT_AVAILABILITY = 'REDACTED_55'
 
 def visual_composition_contract() -> dict[str, Any]:
-    return {'type': 'object', 'description': FOOD_CENTERED_COMPOSITION, 'properties': {'scale': {'type': 'number', 'minimum': 1, 'maximum': 3}, 'transform_x': {'type': 'number'}, 'transform_y': {'type': 'number'}, 'subject': {'type': 'string', 'enum': ['food_or_preparation_action', 'person_or_physical_action', 'question_answer_or_real_reaction', 'current_store_identity_or_environment']}, 'face_policy': {'type': 'string', 'enum': ['allow', 'forbid']}}, 'required': ['scale', 'transform_x', 'transform_y', 'subject', 'face_policy'], 'REDACTED_11': False}
+    return {'type': 'object', 'description': FOOD_CENTERED_COMPOSITION, 'properties': {'scale': {'type': 'number', 'minimum': 1, 'maximum': 3}, 'transform_x': {'type': 'number'}, 'transform_y': {'type': 'number'}, 'subject': {'type': 'string', 'enum': ['food_or_preparation_action', 'person_or_physical_action', 'question_answer_or_real_reaction', 'current_store_identity_or_environment']}, 'face_policy': {'type': 'string', 'enum': ['allow', 'forbid']}}, 'required': ['scale', 'transform_x', 'transform_y', 'subject', 'face_policy'], 'REDACTED_56': False}
 
 def visual_selection_output_contract(slots: list[str], visual_options: dict[str, dict[str, Any]], options_by_slot: dict[str, list[dict[str, Any]]], *, candidate_allowlist_by_anchor: dict[str, dict[str, list[str]]] | None=None, fixed_decisions: dict[str, dict[str, Any]] | None=None, fixed_conflict_anchor_ids: set[str] | None=None, allow_unavailable: bool | None=None, playback_continuation_owner_by_slot: dict[str, dict[str, str]] | None=None, bound_timeline: dict[str, Any] | None=None) -> dict[str, Any]:
     if allow_unavailable is None:
@@ -1155,18 +1155,18 @@ def visual_selection_output_contract(slots: list[str], visual_options: dict[str,
     conflicting_fixed_items: dict[str, Any] = {'type': 'string'}
     if fixed_anchor_ids:
         conflicting_fixed_items['enum'] = fixed_anchor_ids
-    definitions: dict[str, Any] = {'composition': composition_schema, 'REDACTED_2804': {'type': 'string', 'minLength': 1, 'description': VISUAL_SUBJECT_AVAILABILITY}, 'unavailable': {'type': 'object', 'properties': {'unavailable_reason': {'REDACTED_1573': 'REDACTED_2805'}, 'conflicting_fixed_anchor_ids': {'type': 'array', 'items': conflicting_fixed_items, 'maxItems': len(fixed_anchor_ids), 'description': 'REDACTED_2806'}, 'invalid_visual_candidate_ids': {'type': 'array', 'items': {'type': 'string'}, 'description': 'REDACTED_2807'}}, 'required': ['unavailable_reason', 'conflicting_fixed_anchor_ids', 'invalid_visual_candidate_ids'], 'REDACTED_11': False}}
+    definitions: dict[str, Any] = {'composition': composition_schema, 'REDACTED_57': {'type': 'string', 'minLength': 1, 'description': VISUAL_SUBJECT_AVAILABILITY}, 'unavailable': {'type': 'object', 'properties': {'unavailable_reason': {'REDACTED_58': 'REDACTED_59'}, 'conflicting_fixed_anchor_ids': {'type': 'array', 'items': conflicting_fixed_items, 'maxItems': len(fixed_anchor_ids), 'description': 'REDACTED_60'}, 'invalid_visual_candidate_ids': {'type': 'array', 'items': {'type': 'string'}, 'description': 'REDACTED_61'}}, 'required': ['unavailable_reason', 'conflicting_fixed_anchor_ids', 'invalid_visual_candidate_ids'], 'REDACTED_56': False}}
 
     def shot_schema(kind: str, option_ids: list[str]) -> dict[str, Any]:
         canonical = kind == 'canonical'
-        return {'type': 'object', 'properties': {'visual_option_id': {'type': 'string', 'enum': option_ids}, 'source_start_us': {'type': 'null'} if canonical else {'type': 'integer'}, 'composition': {'type': 'null'} if canonical else {'REDACTED_1573': 'REDACTED_2808'}}, 'required': ['visual_option_id', 'source_start_us', 'composition'], 'REDACTED_11': False}
+        return {'type': 'object', 'properties': {'visual_option_id': {'type': 'string', 'enum': option_ids}, 'source_start_us': {'type': 'null'} if canonical else {'type': 'integer'}, 'composition': {'type': 'null'} if canonical else {'REDACTED_58': 'REDACTED_62'}}, 'required': ['visual_option_id', 'source_start_us', 'composition'], 'REDACTED_56': False}
     properties: dict[str, Any] = {}
     playback_continuation_owner_by_slot = playback_continuation_owner_by_slot or {}
     for slot in slots:
         event_modes = {str(row.get('delivery_event_id', '')): str(row.get('mode', '')) for row in visual_options[slot].get('audio_segments', []) if isinstance(row, dict)}
         anchors = sorted(visual_options[slot]['semantic_time_anchors'], key=lambda row: (int(row['timeline_start_us']), str(row['anchor_id'])))
         if not anchors and (not visual_options[slot].get('visual_revision')):
-            raise StageContractError(f'{slot}REDACTED_2809')
+            raise StageContractError(f'{slot}REDACTED_63')
         choices = {}
         for anchor in anchors:
             aid = anchor['anchor_id']
@@ -1178,8 +1178,8 @@ def visual_selection_output_contract(slots: list[str], visual_options: dict[str,
                 continue
             if bound_timeline is not None:
                 plays = bound_timeline.get(slot, {}).get(aid, [])
-                framing = {f'shot_{i + 1}': {'REDACTED_1573': 'REDACTED_2808'} for i, _ in enumerate(plays)}
-                choice = {'type': 'object', 'properties': {'shot_framing': {'type': 'object', 'properties': framing, 'required': list(framing), 'REDACTED_11': False}}, 'required': ['shot_framing'], 'REDACTED_11': False}
+                framing = {f'shot_{i + 1}': {'REDACTED_58': 'REDACTED_62'} for i, _ in enumerate(plays)}
+                choice = {'type': 'object', 'properties': {'shot_framing': {'type': 'object', 'properties': framing, 'required': list(framing), 'REDACTED_56': False}}, 'required': ['shot_framing'], 'REDACTED_56': False}
                 unavailable = copy.deepcopy(definitions['unavailable'])
                 unavailable['properties']['conflicting_fixed_anchor_ids']['maxItems'] = 0
                 invalid = unavailable['properties']['invalid_visual_candidate_ids']
@@ -1191,12 +1191,12 @@ def visual_selection_output_contract(slots: list[str], visual_options: dict[str,
                 choices[aid] = {'anyOf': [choice, unavailable]} if allow_unavailable else choice
                 continue
             minimum = 1
-            shot_min = int(anchor['timeline_end_us']) - int(anchor['timeline_start_us']) if anchor.get('REDACTED_2810') is True else visual_anchor_minimum_us(anchor)
-            allowed_options = [row for row in options_by_slot[slot] if aid in row['semantic_anchor_ids'] and (not (anchor.get('revision_fast_cut') is True and str(row.get('source_slice_basis', '')).startswith('REDACTED_2773'))) and (candidate_ids is None or row['visual_candidate_id'] in candidate_ids) and (str(row.get('source_slice_basis', '')).startswith('REDACTED_2773') or max(picture_display_capacity_us(int(row['source_end_us']) - int(row['source_start_us']), minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN if anchor.get('REDACTED_2810') is True else BROLL_PLAYBACK_RATE_MIN), preserved_playback_capacity_us(anchor, row['source_id'], row['visual_candidate_id'], int(row['source_start_us']), int(row['source_end_us']))) >= shot_min)]
+            shot_min = int(anchor['timeline_end_us']) - int(anchor['timeline_start_us']) if anchor.get('REDACTED_64') is True else visual_anchor_minimum_us(anchor)
+            allowed_options = [row for row in options_by_slot[slot] if aid in row['semantic_anchor_ids'] and (not (anchor.get('revision_fast_cut') is True and str(row.get('source_slice_basis', '')).startswith('REDACTED_22'))) and (candidate_ids is None or row['visual_candidate_id'] in candidate_ids) and (str(row.get('source_slice_basis', '')).startswith('REDACTED_22') or max(picture_display_capacity_us(int(row['source_end_us']) - int(row['source_start_us']), minimum_rate=BROLL_QUICK_RECOVERY_RATE_MIN if anchor.get('REDACTED_64') is True else BROLL_PLAYBACK_RATE_MIN), preserved_playback_capacity_us(anchor, row['source_id'], row['visual_candidate_id'], int(row['source_start_us']), int(row['source_end_us']))) >= shot_min)]
             edge_requirement = None if dual_track_anchor else _visual_edge_coverage_requirement(anchor, allowed_options)
             distinct_allowed_options: dict[tuple[str, ...], dict[str, Any]] = {}
             for option in allowed_options:
-                canonical = str(option.get('source_slice_basis', '')).startswith('REDACTED_2773')
+                canonical = str(option.get('source_slice_basis', '')).startswith('REDACTED_22')
                 identity = ('canonical', str(option.get('playback_instance_id', '')) or str(option.get('evidence_id', ''))) if canonical else ('independent', str(option.get('visual_option_id', '')))
                 distinct_allowed_options.setdefault(identity, option)
             allowed_options = list(distinct_allowed_options.values())
@@ -1219,7 +1219,7 @@ def visual_selection_output_contract(slots: list[str], visual_options: dict[str,
             independent_option_ids: list[str] = []
             option_ids_by_candidate: dict[str, list[str]] = {}
             for option in allowed_options:
-                canonical = str(option.get('source_slice_basis', '')).startswith('REDACTED_2773')
+                canonical = str(option.get('source_slice_basis', '')).startswith('REDACTED_22')
                 if canonical:
                     canonical_option_ids.append(str(option['visual_option_id']))
                 else:
@@ -1234,21 +1234,21 @@ def visual_selection_output_contract(slots: list[str], visual_options: dict[str,
                     minimum = min(minimum, len(bound_candidate_ids))
                 missing_bound = [candidate_id for candidate_id in bound_candidate_ids if candidate_id not in option_ids_by_candidate]
                 if missing_bound:
-                    raise StageContractError(f'{slot}: {aid}REDACTED_2811{missing_bound}')
+                    raise StageContractError(f'{slot}: {aid}REDACTED_65{missing_bound}')
                 if len(bound_candidate_ids) < minimum:
-                    raise StageContractError(f'{slot}: {aid}REDACTED_2812{minimum}REDACTED_2813{len(bound_candidate_ids)}REDACTED_2814{bound_candidate_ids}')
-                selected_shots_schema = {'type': 'array', 'items': shot_choice_schema, 'minItems': len(bound_candidate_ids), 'maxItems': len(bound_candidate_ids), 'description': 'REDACTED_2815' + json.dumps(bound_candidate_ids, ensure_ascii=False)}
+                    raise StageContractError(f'{slot}: {aid}REDACTED_66{minimum}REDACTED_67{len(bound_candidate_ids)}REDACTED_68{bound_candidate_ids}')
+                selected_shots_schema = {'type': 'array', 'items': shot_choice_schema, 'minItems': len(bound_candidate_ids), 'maxItems': len(bound_candidate_ids), 'description': 'REDACTED_69' + json.dumps(bound_candidate_ids, ensure_ascii=False)}
             else:
                 selected_shots_schema = {'type': 'array', 'items': shot_choice_schema, 'minItems': minimum, 'maxItems': maximum}
             if edge_requirement:
                 if not independent_option_ids:
-                    raise StageContractError(f'{slot}: {aid}REDACTED_2816')
-                selected_shots_schema['description'] = 'REDACTED_2817' + json.dumps(edge_requirement, ensure_ascii=False, separators=(',', ':')) + 'REDACTED_2818'
-            choice = {'type': 'object', 'properties': {'selected_shots': selected_shots_schema}, 'required': ['selected_shots'], 'REDACTED_11': False}
+                    raise StageContractError(f'{slot}: {aid}REDACTED_70')
+                selected_shots_schema['description'] = 'REDACTED_71' + json.dumps(edge_requirement, ensure_ascii=False, separators=(',', ':')) + 'REDACTED_72'
+            choice = {'type': 'object', 'properties': {'selected_shots': selected_shots_schema}, 'required': ['selected_shots'], 'REDACTED_56': False}
             choices[aid] = {'anyOf': [choice, unavailable_schema]} if allow_unavailable else choice
         if choices:
-            properties[slot] = {'type': 'object', 'properties': choices, 'required': list(choices), 'REDACTED_11': False}
-    return {'REDACTED_2819': 'REDACTED_2820', 'REDACTED_1579': definitions, 'type': 'object', 'properties': {'slot_visual_decisions': {'type': 'object', 'properties': properties, 'required': list(properties), 'REDACTED_11': False}}, 'required': ['slot_visual_decisions'], 'REDACTED_11': False}
+            properties[slot] = {'type': 'object', 'properties': choices, 'required': list(choices), 'REDACTED_56': False}
+    return {'REDACTED_73': 'REDACTED_75', 'REDACTED_74': definitions, 'type': 'object', 'properties': {'slot_visual_decisions': {'type': 'object', 'properties': properties, 'required': list(properties), 'REDACTED_56': False}}, 'required': ['slot_visual_decisions'], 'REDACTED_56': False}
 
 def _drop_program_owned_playback_validation_rows(schema_view: dict[str, Any], playback_continuation_owner_by_slot: dict[str, dict[str, str]]) -> None:
     decisions = schema_view.get('slot_visual_decisions', {})
@@ -1305,14 +1305,14 @@ def _expand_bound_framing_result(returned, timeline, binding_decisions, option_b
                 continue
             framing = decision.pop('shot_framing')
             shots = [{'visual_option_id': row['visual_option_id'], 'source_start_us': row['source_start_us'], 'composition': framing[f'shot_{i + 1}']} for i, row in enumerate(timeline.get(slot, {}).get(aid, []))]
-            shots.extend(({**copy.deepcopy(shot), 'source_start_us': None, 'composition': None} for shot in binding_decisions.get(slot, {}).get(aid, {}).get('selected_shots', []) if option_by_id[shot['visual_option_id']]['source_slice_basis'].startswith('REDACTED_2773')))
+            shots.extend(({**copy.deepcopy(shot), 'source_start_us': None, 'composition': None} for shot in binding_decisions.get(slot, {}).get(aid, {}).get('selected_shots', []) if option_by_id[shot['visual_option_id']]['source_slice_basis'].startswith('REDACTED_22')))
             decision['selected_shots'] = shots
     return result
 
 def _materialize_bound_framing(witness, decisions, options_by_slot):
     missing = sorted(set(decisions) - set(witness.get('slots', {})))
     if missing:
-        raise StageContractError('REDACTED_2821' + ', '.join(missing))
+        raise StageContractError('REDACTED_76' + ', '.join(missing))
     output = {slot: copy.deepcopy(witness['slots'][slot]) for slot in decisions}
     offered = {o['visual_option_id']: o for rows in options_by_slot.values() for o in rows}
     for slot, rows in output.items():
@@ -1321,7 +1321,7 @@ def _materialize_bound_framing(witness, decisions, options_by_slot):
             for aid in row.get('selection_anchor_ids', []):
                 groups.setdefault(aid, []).append(row)
         for aid, plays in groups.items():
-            shots = [shot for shot in decisions[slot][aid]['selected_shots'] if not offered[shot['visual_option_id']]['source_slice_basis'].startswith('REDACTED_2773')]
+            shots = [shot for shot in decisions[slot][aid]['selected_shots'] if not offered[shot['visual_option_id']]['source_slice_basis'].startswith('REDACTED_22')]
             expected = [row['selected_catalog_option_id'] for row in plays]
             authored: dict[str, list[dict[str, Any]]] = {}
             for shot in shots:
@@ -1336,7 +1336,7 @@ def _materialize_bound_framing(witness, decisions, options_by_slot):
                 else:
                     shot = last_by_option.get(option_id)
                 if shot is None:
-                    raise StageContractError(f'{slot}/{aid}REDACTED_2822')
+                    raise StageContractError(f'{slot}/{aid}REDACTED_77')
                 projected.append(shot)
             for row, shot in zip(plays, projected):
                 row['composition'] = copy.deepcopy(shot['composition'])
@@ -1344,11 +1344,11 @@ def _materialize_bound_framing(witness, decisions, options_by_slot):
                     from scripts.visual_framing import composition_covers_source, apply_static_reframing
                     composition = row['composition']
                     if not isinstance(composition, dict) or len(row.get('preserved_spans', [])) != 1:
-                        raise StageContractError(f'{slot}/{aid}REDACTED_2823')
+                        raise StageContractError(f'{slot}/{aid}REDACTED_78')
                     member = row['preserved_spans'][0]
                     fitted = apply_static_reframing(member, composition)
                     if not composition_covers_source(fitted, member.get('source_dimensions')):
-                        raise StageContractError(f'{slot}/{aid}REDACTED_2824')
+                        raise StageContractError(f'{slot}/{aid}REDACTED_79')
     return output
 
 def add_visual_packaging_contract(schema, slots, current_text, fixed_packaging, conditions):
@@ -1358,20 +1358,20 @@ def add_visual_packaging_contract(schema, slots, current_text, fixed_packaging, 
     properties = {}
     for slot in packaging_slots:
         packaging = reiyo_expression_schema(conditions[slot]['expression'], list(conditions[slot]['sound_catalog']))
-        definitions = packaging.pop('REDACTED_1579')
+        definitions = packaging.pop('REDACTED_74')
         names = {key: f'packaging_{slot}_{key}' for key in definitions}
 
         def root_references(value):
             if isinstance(value, dict):
-                return {key: 'REDACTED_2376' + names[child.removeprefix('REDACTED_2376')] if key == 'REDACTED_1573' and child.startswith('REDACTED_2376') else root_references(child) for key, child in value.items()}
+                return {key: 'REDACTED_80' + names[child.removeprefix('REDACTED_80')] if key == 'REDACTED_58' and child.startswith('REDACTED_80') else root_references(child) for key, child in value.items()}
             if isinstance(value, list):
                 return [root_references(child) for child in value]
             return value
         packaging = root_references(packaging)
         definitions = root_references(definitions)
-        schema.setdefault('REDACTED_1579', {}).update({names[key]: value for key, value in definitions.items()})
+        schema.setdefault('REDACTED_74', {}).update({names[key]: value for key, value in definitions.items()})
         properties[slot] = packaging
-    schema['properties']['slot_packaging'] = {'type': 'object', 'properties': properties, 'required': packaging_slots, 'REDACTED_11': False}
+    schema['properties']['slot_packaging'] = {'type': 'object', 'properties': properties, 'required': packaging_slots, 'REDACTED_56': False}
     schema['required'].append('slot_packaging')
 
 def _source_voice_override_owned_upstream(operation):
@@ -1382,7 +1382,7 @@ def resolved_voice_decisions(package_root, stories, copies, slots, operation=Non
     result = {}
     for slot in slots:
         story = stories.get(slot, {})
-        source = next((row.get('projection', {}).get('story', {}) for row in story.get('REDACTED_1349', {}).get('inputs', []) if isinstance(row, dict) and row.get('consumes') == 'source_story'), {})
+        source = next((row.get('projection', {}).get('story', {}) for row in story.get('REDACTED_81', {}).get('inputs', []) if isinstance(row, dict) and row.get('consumes') == 'source_story'), {})
         resolution = copy.deepcopy(source.get('voice_resolution'))
         route = copies.get(slot, {}).get('voice_route')
         if not resolution and route == 'silent':
@@ -1391,27 +1391,27 @@ def resolved_voice_decisions(package_root, stories, copies, slots, operation=Non
             task_id = str(story.get('direction_task_id', ''))
             if not task_id or Path(task_id).name != task_id:
                 if (operation or {}).get('requested_voice_route') == 'mixed_original_tts' and copies.get(slot, {}).get('voice_route') == 'tts_only':
-                    raise StageContractError(f'{slot}REDACTED_2825')
+                    raise StageContractError(f'{slot}REDACTED_82')
                 continue
-            request_path = Path(package_root) / 'REDACTED_1301' / f'REDACTED_2282{task_id}REDACTED_454'
+            request_path = Path(package_root) / 'REDACTED_83' / f'REDACTED_84{task_id}REDACTED_85'
             if not request_path.is_file():
                 if source.get('voice_route') == 'tts_only':
-                    raise StageContractError(f'{slot}REDACTED_2826{task_id}')
+                    raise StageContractError(f'{slot}REDACTED_86{task_id}')
                 continue
             saved = read_json(request_path)
             scope = saved.get('request', {}).get('output_scope', {})
             if saved.get('direction_task_id') != task_id or slot not in scope.get('requested_slots', []):
-                raise StageContractError(f'{slot}REDACTED_2827')
+                raise StageContractError(f'{slot}REDACTED_87')
             automatic = slot in scope.get('automatic_tts_only_slots', [])
-            resolution = {'slot': slot, 'requested_person': 'REDACTED_2828', 'material_decision': 'no_eligible_original_spine' if automatic else 'registered_voice_route', 'eligible_original_event_ids': scope.get('original_event_ids_by_slot', {}).get(slot, []), 'automatic_tts': automatic, 'voice_route': source.get('voice_route'), 'authorization': {'operation_id': saved.get('operation_id'), 'user_quote': saved.get('request', {}).get('creative_input', {}).get('current_requirement', {}).get('text', '')}, 'legacy_request': str(request_path)}
-            audio_path = Path(package_root) / 'REDACTED_1301' / 'REDACTED_2829' / f'{slot}REDACTED_454'
+            resolution = {'slot': slot, 'requested_person': 'REDACTED_88', 'material_decision': 'no_eligible_original_spine' if automatic else 'registered_voice_route', 'eligible_original_event_ids': scope.get('original_event_ids_by_slot', {}).get(slot, []), 'automatic_tts': automatic, 'voice_route': source.get('voice_route'), 'authorization': {'operation_id': saved.get('operation_id'), 'user_quote': saved.get('request', {}).get('creative_input', {}).get('current_requirement', {}).get('text', '')}, 'legacy_request': str(request_path)}
+            audio_path = Path(package_root) / 'REDACTED_83' / 'REDACTED_89' / f'{slot}REDACTED_85'
             if audio_path.is_file():
                 audio = read_json(audio_path)
                 voices = list(dict.fromkeys((str(beat['speaker']) for beat in audio.get('audio_inputs', {}).get('beats', []) if beat.get('voice_mode') == 'tts' and beat.get('speaker'))))
                 if audio.get('slot') == slot and voices:
-                    resolution['replacement_voice'] = {'display_names': voices, 'REDACTED_2830': str(audio_path)}
+                    resolution['replacement_voice'] = {'display_names': voices, 'REDACTED_90': str(audio_path)}
         if resolution.get('slot') != slot or resolution.get('voice_route') != route or source.get('voice_route') != route or (resolution.get('automatic_tts') and route != 'tts_only'):
-            raise StageContractError(f'{slot}REDACTED_2831')
+            raise StageContractError(f'{slot}REDACTED_91')
         result[slot] = resolution
     return result
 
@@ -1429,7 +1429,7 @@ def retain_packaging_global_settings(recovery, prior_plan):
     kinds = set((recovery or {}).get('material_kinds', []))
     if not kinds:
         return recovery
-    receipt = prior_plan.get('packaging', {}).get('REDACTED_2832', {})
+    receipt = prior_plan.get('packaging', {}).get('REDACTED_92', {})
     result = copy.deepcopy(recovery)
     previous = result.setdefault('previous_choices', {})
     for field, flag, changed_kind in (('bgm_id', 'preserve_bgm', 'bgm'), ('ordinary_captions', 'preserve_ordinary_captions', 'text')):
@@ -1453,35 +1453,35 @@ def execution_packaging_conditions(document, plan):
     from scripts.aheng_editing_model import expression_material_context
     config = _production_config()
     catalog = config.get('material_catalog', {})
-    return {'expression': reiyo_expression_context(plan, document), 'sound_catalog': config.get('expression_sounds', {}), 'expression_contexts': copy.deepcopy(catalog.get('expression_contexts', {})), 'expression_material_index': expression_material_context(catalog, set(config.get('material_index', {})), set(config.get('REDACTED_2517', {}))), 'expression_material_usage': 'REDACTED_2833'}
+    return {'expression': reiyo_expression_context(plan, document), 'sound_catalog': config.get('expression_sounds', {}), 'expression_contexts': copy.deepcopy(catalog.get('expression_contexts', {})), 'expression_material_index': expression_material_context(catalog, set(config.get('material_index', {})), set(config.get('REDACTED_93', {}))), 'expression_material_usage': 'REDACTED_94'}
 
 def _assert_expression_schema_repair_scope(previous, current, error_paths):
     affected = {path[1] for path in error_paths if len(path) >= 2 and path[0] == 'events' and isinstance(path[1], int)}
     if not affected or any((len(path) < 2 or path[0] != 'events' or (not isinstance(path[1], int)) for path in error_paths)):
-        raise StageContractError('REDACTED_2834')
+        raise StageContractError('REDACTED_95')
     before, after = (copy.deepcopy(previous), copy.deepcopy(current))
     if len(before['events']) != len(after['events']):
-        raise StageContractError('REDACTED_2835')
+        raise StageContractError('REDACTED_96')
     candidate_ids = set()
     for index in affected:
         old, new = (before['events'][index], after['events'][index])
         if old['kind'] != new['kind']:
-            raise StageContractError('REDACTED_2836')
+            raise StageContractError('REDACTED_97')
         if isinstance(old.get('punchline'), dict):
             identifier = old['punchline']['candidate_id']
             if not isinstance(new.get('punchline'), dict) or new['punchline']['candidate_id'] != identifier:
-                raise StageContractError('REDACTED_2837')
+                raise StageContractError('REDACTED_98')
             candidate_ids.add(identifier)
         before['events'][index] = after['events'][index] = None
     old_candidates = before['punchline_review']['candidates']
     new_candidates = after['punchline_review']['candidates']
     if [(r['id'], r['selected']) for r in old_candidates] != [(r['id'], r['selected']) for r in new_candidates]:
-        raise StageContractError('REDACTED_2838')
+        raise StageContractError('REDACTED_99')
     for index, row in enumerate(old_candidates):
         if row['id'] in candidate_ids:
             old_candidates[index] = new_candidates[index] = None
     if before != after:
-        raise StageContractError('REDACTED_2839')
+        raise StageContractError('REDACTED_100')
 
 def _author_cloud_expression(package_root, operation_id, slot, plan, document, *, emphasis, model=None, timeout_seconds=1200, runner=None, picture_provider=None, visual_repair=None):
     try:
@@ -1494,16 +1494,19 @@ def _author_cloud_expression(package_root, operation_id, slot, plan, document, *
         from aheng_editing_model import sound_usage_reference_table
     conditions = execution_packaging_conditions(document, plan)
     pictures, images = (picture_provider or composition_review_input)({slot: plan}, package_root)
-    request = {**conditions, 'slot': slot, 'final_copy': document, 'user_requirements': execution_user_requirements(current_requirement_for_package(package_root), current_operation_for_package(package_root)), 'expression_sound_usage_reference': sound_usage_reference_table(_production_config().get('expression_sound_usage_reference', {})), 'audio_program': plan.get('audio_program', {}), 'visible_program': plan.get('visual_program', {}), 'current_canvas_pictures': pictures, 'required_emphasis': copy.deepcopy(emphasis), 'intensity': 'REDACTED_2840', 'evidence_limits': 'REDACTED_2841'}
+    request = {**conditions, 'slot': slot, 'final_copy': document, 'user_requirements': execution_user_requirements(current_requirement_for_package(package_root), current_operation_for_package(package_root)), 'expression_sound_usage_reference': sound_usage_reference_table(_production_config().get('expression_sound_usage_reference', {})), 'audio_program': plan.get('audio_program', {}), 'visible_program': plan.get('visual_program', {}), 'current_canvas_pictures': pictures, 'required_emphasis': copy.deepcopy(emphasis), 'intensity': 'REDACTED_101', 'evidence_limits': 'REDACTED_102'}
     if visual_repair is not None:
         request['visual_repair'] = copy.deepcopy(visual_repair)
+    elif plan.get('nodes') and plan.get('audio_program') and plan.get('visual_program'):
+        from scripts.aheng_expression_probe import evidence
+        request['expression_evidence'] = evidence(plan['nodes'], plan['audio_program'], plan['visual_program'])
     from scripts.semantic_visual_selection import compact_response_schema
     schema = compact_response_schema(reiyo_expression_schema(conditions['expression'], list(conditions['sound_catalog'])))
     identity = {'kind': 'cloud_expression', 'implementation_version': 2, 'operation_id': operation_id, 'input': request, 'packaging_scope_version': 2}
-    response_path = package_root / 'REDACTED_1301' / 'operations' / operation_id / 'expression-response.json'
+    response_path = package_root / 'REDACTED_83' / 'operations' / operation_id / 'expression-response.json'
     cached = authoring.saved_response_record_for_work(response_path, identity)
     chosen_runner = runner or authoring.CodexRunner(model=model, timeout_seconds=timeout_seconds)
-    instructions = 'REDACTED_2842' + ('REDACTED_2843' if visual_repair is not None else '') + 'REDACTED_2844'
+    instructions = 'REDACTED_103' + ('REDACTED_104' if visual_repair is not None else '') + 'REDACTED_105'
     component_records = []
     if cached is None:
         from scripts.aheng_editing_model import cloud_expression_packaging_task, run_independent_packaging
@@ -1512,9 +1515,9 @@ def _author_cloud_expression(package_root, operation_id, slot, plan, document, *
 
         def recorded_component(*args, **kwargs):
             answer = component_runner(*args, **kwargs)
-            saved = authoring.saved_response_record_for_work(kwargs['REDACTED_2426'], kwargs['work_identity'])
+            saved = authoring.saved_response_record_for_work(kwargs['REDACTED_106'], kwargs['work_identity'])
             if saved is None:
-                raise StageContractError('REDACTED_2845')
+                raise StageContractError('REDACTED_107')
             component_records.append(saved)
             return answer
         task = cloud_expression_packaging_task(request, schema, slot, instructions)
@@ -1528,18 +1531,18 @@ def _author_cloud_expression(package_root, operation_id, slot, plan, document, *
     if errors and (not result.get('missing_resources')):
         repair = {'prior_decision': copy.deepcopy(result), 'schema_errors': [{'path': list(error.absolute_path), 'message': error.message} for error in errors]}
         repair_identity = {'kind': 'cloud_expression_schema_repair', 'implementation_version': 1, 'parent_work': identity, 'repair': repair}
-        repair_path = response_path.with_name('REDACTED_2846')
+        repair_path = response_path.with_name('REDACTED_108')
         repaired_cached = authoring.saved_response_record_for_work(repair_path, repair_identity)
-        result = chosen_runner('REDACTED_2847' + json.dumps({'input': request, 'repair': repair}, ensure_ascii=False), schema, images=images, response_record_path=repair_path, work_identity=repair_identity)
+        result = chosen_runner('REDACTED_109' + json.dumps({'input': request, 'repair': repair}, ensure_ascii=False), schema, images=images, response_record_path=repair_path, work_identity=repair_identity)
         model_call_count += int(repaired_cached is None)
         errors = list(Draft202012Validator(schema).iter_errors(result))
         if not errors:
             _assert_expression_schema_repair_scope(repair['prior_decision'], result, [row['path'] for row in repair['schema_errors']])
     if errors:
-        raise StageContractError('REDACTED_2848' + errors[0].message)
+        raise StageContractError('REDACTED_110' + errors[0].message)
     actual_response_path = component_records[-1] if component_records else authoring.saved_response_record_for_work(response_path, identity) or response_path
     actual_repair_path = authoring.saved_response_record_for_work(repair_path, repair_identity) or repair_path if repair_path is not None else None
-    return (result, {'model_call_count': model_call_count, 'REDACTED_2849': str(actual_response_path), 'REDACTED_2850': str(actual_repair_path) if actual_repair_path is not None else None, 'method': result['method'], 'actual_listening': False})
+    return (result, {'model_call_count': model_call_count, 'REDACTED_111': str(actual_response_path), 'REDACTED_112': str(actual_repair_path) if actual_repair_path is not None else None, 'method': result['method'], 'actual_listening': False})
 
 def _actionable_packaging_missing_resources(packaging):
     if not isinstance(packaging, dict):
@@ -1547,17 +1550,17 @@ def _actionable_packaging_missing_resources(packaging):
     actionable = []
     for value in packaging.get('missing_resources', []) or []:
         text = str(value)
-        audio_stage_duty = any((term in text for term in ('REDACTED_2851', 'REDACTED_2852', 'REDACTED_2853', 'REDACTED_2854', 'REDACTED_2855', 'REDACTED_2856', 'REDACTED_2857', 'REDACTED_2858', 'REDACTED_2859', 'REDACTED_2860', 'REDACTED_2861', 'REDACTED_2862', 'REDACTED_2863', 'REDACTED_2864', 'REDACTED_2865', 'REDACTED_2866', 'REDACTED_2867')))
-        capability_comment = any((term in text for term in ('REDACTED_2868', 'REDACTED_2869', 'REDACTED_2870', 'REDACTED_2871', 'REDACTED_2872', 'REDACTED_2873', 'REDACTED_2874')))
+        audio_stage_duty = any((term in text for term in ('REDACTED_113', 'REDACTED_114', 'REDACTED_115', 'REDACTED_116', 'REDACTED_117', 'REDACTED_118', 'REDACTED_119', 'REDACTED_120', 'REDACTED_121', 'REDACTED_122', 'REDACTED_123', 'REDACTED_124', 'REDACTED_125', 'REDACTED_126', 'REDACTED_127', 'REDACTED_128', 'REDACTED_129')))
+        capability_comment = any((term in text for term in ('REDACTED_130', 'REDACTED_131', 'REDACTED_132', 'REDACTED_133', 'REDACTED_134', 'REDACTED_135', 'REDACTED_136')))
         if audio_stage_duty and capability_comment:
             continue
-        bgm_stage_duty = any((term in text for term in ('REDACTED_2875', 'BGM', 'bgm', 'REDACTED_2876', 'REDACTED_2877')))
+        bgm_stage_duty = any((term in text for term in ('REDACTED_137', 'BGM', 'bgm', 'REDACTED_138', 'REDACTED_139')))
         if bgm_stage_duty and capability_comment:
             continue
-        story_stage_duty = any((term in text for term in ('REDACTED_2878', 'REDACTED_1622', 'REDACTED_2879'))) and any((term in text for term in ('REDACTED_2880', 'REDACTED_2869', 'REDACTED_2881', 'REDACTED_2882')))
+        story_stage_duty = any((term in text for term in ('REDACTED_140', 'REDACTED_141', 'REDACTED_142'))) and any((term in text for term in ('REDACTED_143', 'REDACTED_131', 'REDACTED_144', 'REDACTED_145')))
         if story_stage_duty:
             continue
-        reference_binding_duty = any((term in text for term in ('REDACTED_2883', 'REDACTED_2884', 'REDACTED_2885'))) and capability_comment
+        reference_binding_duty = any((term in text for term in ('REDACTED_146', 'REDACTED_147', 'REDACTED_148'))) and capability_comment
         if reference_binding_duty:
             continue
         actionable.append(value)
@@ -1572,14 +1575,14 @@ def validate_execution_packaging(document, packaging, plan, *, enforce_count=Tru
             compatible_packaging.pop('packaging_profile', None)
             errors = list(Draft202012Validator(schema).iter_errors(compatible_packaging))
             if errors:
-                raise StageContractError('REDACTED_2886' + errors[0].message)
+                raise StageContractError('REDACTED_149' + errors[0].message)
             return
         try:
             compatible_packaging = copy.deepcopy(packaging)
             compatible_packaging['missing_resources'] = _actionable_packaging_missing_resources(packaging)
             requests = compatible_packaging['missing_resources']
             if requests:
-                receipt = plan.get('packaging', {}).get('REDACTED_2832', {})
+                receipt = plan.get('packaging', {}).get('REDACTED_92', {})
                 if receipt.get('expression_resource_requests') == requests:
                     compiled = plan.get('packaging', {})
                     cues = [*compiled.get('sfx', []), *compiled.get('effects', []), *compiled.get('stickers', []), *compiled.get('native_templates', {}).get('items', [])]
@@ -1587,17 +1590,17 @@ def validate_execution_packaging(document, packaging, plan, *, enforce_count=Tru
                     compatible_packaging['missing_resources'] = [value for index, value in enumerate(requests) if index not in covered]
             return compile_reiyo_expression(copy.deepcopy(plan), document, compatible_packaging, conditions['sound_catalog'])
         except (ProjectControlError, ValueError) as exc:
-            raise StageContractError('REDACTED_2887' + str(exc)) from exc
+            raise StageContractError('REDACTED_150' + str(exc)) from exc
     clock = copy_overlay_timing_contract(plan, document)
     conditions = {**clock, 'minimum_count': min(execution_packaging_contract(document)['minimum_count'], clock['readable_template_capacity'])}
     if not isinstance(packaging, list) or (enforce_count and len(packaging) < conditions['minimum_count']):
-        raise StageContractError(f"REDACTED_2888{conditions['minimum_count']}REDACTED_2889")
+        raise StageContractError(f"REDACTED_151{conditions['minimum_count']}REDACTED_152")
     probe = copy.deepcopy(plan)
     probe.setdefault('packaging', {}).update({'text_overlays': copy.deepcopy(packaging), 'readable_template_capacity': conditions['readable_template_capacity'], 'native_templates': {**probe.get('packaging', {}).get('native_templates', {}), 'items': []}})
     try:
         return compile_copy_overlays(probe, document)
     except (ProjectControlError, ValueError) as exc:
-        raise StageContractError('REDACTED_2890' + str(exc)) from exc
+        raise StageContractError('REDACTED_153' + str(exc)) from exc
 
 def visual_selection_shared_input(slots, current_text, measured_audio_timeline, current_operation, timing_plans):
     try:
@@ -1608,7 +1611,7 @@ def visual_selection_shared_input(slots, current_text, measured_audio_timeline, 
     for slot in slots:
         route = current_operation.get('editing_routes_by_slot', {}).get(slot, 'voice_led')
         creator_editing_models[slot] = production_editing_context(route, operation=current_operation, slot=slot)
-    return {'operation_id': str(current_operation.get('operation_id', '')), **({'audio_only_revision': True} if current_operation.get('audio_only_revision') else {}), 'user_requirements': copy.deepcopy(current_operation.get('user_requirements', {})), 'resolved_voice_decisions': {slot: copy.deepcopy(current_operation.get('resolved_voice_decisions', {}).get(slot)) for slot in slots if slot in current_operation.get('resolved_voice_decisions', {})}, 'voice_decision_rule': 'REDACTED_2891', 'expression_sound_usage_reference': sound_usage_reference_table(_production_config().get('expression_sound_usage_reference', {})), 'creator_editing_models_by_slot': creator_editing_models, 'editing_families_by_slot': {slot: context['editing_family'] for slot, context in creator_editing_models.items()}, 'creator_editing_rule': 'REDACTED_2892', 'final_spoken_text_by_slot': {slot: {'voice_route': current_text.get(slot, {}).get('voice_route'), 'packaging_owner': current_text.get(slot, {}).get('packaging_owner'), 'beats': [{'beat_index': beat.get('beat_index', index), 'voice_mode': beat.get('voice_mode'), 'text': str(beat.get('text') or ''.join(beat.get('caption_units', [])))} for index, beat in enumerate(current_text.get(slot, {}).get('beats', []))]} for slot in slots}, 'packaging_conditions_by_slot': {slot: execution_packaging_conditions(current_text[slot], timing_plans[slot]) for slot in slots if current_operation.get('editing_routes_by_slot', {}).get(slot) != 'music_led'}, 'current_visual_requirement': {key: copy.deepcopy(current_operation[key]) for key in ('instruction', 'visual_constraints', 'visual_contract', 'visual_revision_scope', 'editing_reference') if current_operation.get(key)}}
+    return {'operation_id': str(current_operation.get('operation_id', '')), **({'audio_only_revision': True} if current_operation.get('audio_only_revision') else {}), 'user_requirements': copy.deepcopy(current_operation.get('user_requirements', {})), 'resolved_voice_decisions': {slot: copy.deepcopy(current_operation.get('resolved_voice_decisions', {}).get(slot)) for slot in slots if slot in current_operation.get('resolved_voice_decisions', {})}, 'voice_decision_rule': 'REDACTED_154', 'expression_sound_usage_reference': sound_usage_reference_table(_production_config().get('expression_sound_usage_reference', {})), 'creator_editing_models_by_slot': creator_editing_models, 'editing_families_by_slot': {slot: context['editing_family'] for slot, context in creator_editing_models.items()}, 'creator_editing_rule': 'REDACTED_155', 'final_spoken_text_by_slot': {slot: {'voice_route': current_text.get(slot, {}).get('voice_route'), 'packaging_owner': current_text.get(slot, {}).get('packaging_owner'), 'beats': [{'beat_index': beat.get('beat_index', index), 'voice_mode': beat.get('voice_mode'), 'text': str(beat.get('text') or ''.join(beat.get('caption_units', [])))} for index, beat in enumerate(current_text.get(slot, {}).get('beats', []))]} for slot in slots}, 'packaging_conditions_by_slot': {slot: execution_packaging_conditions(current_text[slot], timing_plans[slot]) for slot in slots if current_operation.get('editing_routes_by_slot', {}).get(slot) != 'music_led'}, 'current_visual_requirement': {key: copy.deepcopy(current_operation[key]) for key in ('instruction', 'visual_constraints', 'visual_contract', 'visual_revision_scope', 'editing_reference') if current_operation.get(key)}}
 
 def _retime_saved_expression(packaging, previous, current):
     times = {0: 0, previous['body_duration_us']: current['body_duration_us']}
@@ -1621,7 +1624,7 @@ def _retime_saved_expression(packaging, previous, current):
             for edge in edges:
                 before, after = (old[edge], new[edge])
                 if before in times and times[before] != after:
-                    raise StageContractError('REDACTED_2893')
+                    raise StageContractError('REDACTED_156')
                 times[before] = after
     ordered = sorted(times)
     valid_current_times = sorted({int(row['time_us']) for row in current.get('time_anchors', []) if isinstance(row, dict) and isinstance(row.get('time_us'), int)})
@@ -1639,16 +1642,16 @@ def _retime_saved_expression(packaging, previous, current):
                 if legal:
                     return min(legal, key=lambda value: (abs(value - projected), value))
                 break
-        raise StageContractError('REDACTED_2894')
+        raise StageContractError('REDACTED_157')
 
     def remap(value):
         if isinstance(value, dict):
             return {key: remap(item) for key, item in value.items()}
         if isinstance(value, list):
             return [remap(item) for item in value]
-        if isinstance(value, str) and value.startswith('REDACTED_2895') and value[2:].isdigit():
+        if isinstance(value, str) and value.startswith('REDACTED_158') and value[2:].isdigit():
             before = int(value[2:])
-            return 'REDACTED_2895' + str(remap_time(before))
+            return 'REDACTED_158' + str(remap_time(before))
         return value
     return remap(packaging)
 
@@ -1702,19 +1705,19 @@ def share_visual_catalog(compact_catalog, option_by_id, fixed_decisions):
             catalog['candidate_overrides'] = overrides
         catalog['anchor_candidate_set_ids'] = {}
         for anchor, allowed in catalog.pop('anchor_candidate_ids').items():
-            set_id = candidate_set_ids.setdefault(tuple(allowed), f'REDACTED_2896{len(candidate_set_ids) + 1}')
+            set_id = candidate_set_ids.setdefault(tuple(allowed), f'REDACTED_159{len(candidate_set_ids) + 1}')
             candidate_sets.setdefault(set_id, allowed)
             catalog['anchor_candidate_set_ids'][anchor] = set_id
     return (shared_candidates, candidate_sets)
 
 def _story_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {slot: package_root / 'REDACTED_1297' / f'{slot}_story.json' for slot in slots}
+    return {slot: package_root / 'REDACTED_160' / f'{slot}_story.json' for slot in slots}
 
 def _copy_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {slot: package_root / 'REDACTED_1325' / f'{slot}_copy.json' for slot in slots}
+    return {slot: package_root / 'REDACTED_161' / f'{slot}_copy.json' for slot in slots}
 
 def _plan_paths(package_root: Path, slots: list[str]) -> dict[str, Path]:
-    return {slot: package_root / 'REDACTED_2897' / f'{slot}REDACTED_454' for slot in slots}
+    return {slot: package_root / 'REDACTED_162' / f'{slot}REDACTED_85' for slot in slots}
 
 def _tree_sizes(root: Path) -> dict[str, int]:
     if not root.is_dir():
@@ -1724,15 +1727,15 @@ def _tree_sizes(root: Path) -> dict[str, int]:
 def _project_has_failed_native_finish(project_name: str) -> bool:
     if not project_name:
         return False
-    project_history = WORKSPACE_ROOT / 'REDACTED_2898' / project_name
+    project_history = WORKSPACE_ROOT / 'REDACTED_163' / project_name
     if not project_history.is_dir():
         return False
-    for manifest_path in project_history.glob('REDACTED_2899'):
+    for manifest_path in project_history.glob('REDACTED_164'):
         try:
             manifest = read_json(manifest_path)
         except (OSError, ValueError, StageContractError):
             continue
-        if str(manifest.get('label', '')).startswith('REDACTED_2900') and manifest.get('status') == 'rolled_back':
+        if str(manifest.get('label', '')).startswith('REDACTED_165') and manifest.get('status') == 'rolled_back':
             return True
     return False
 
@@ -1746,17 +1749,17 @@ def _execution_compile_inputs(prepared_covers: dict[str, dict[str, str]]) -> dic
 def _visual_options_input_binding(package_root: Path, slots: list[str], *, audio_programs: dict[str, dict[str, Any]], reservation_plans: dict[str, dict[str, Any]], prior_plans: dict[str, dict[str, Any]], instruction: str, visual_layout: str, visual_revisions: dict[str, dict[str, Any]] | None=None, materials: dict[str, Any] | None=None, allocation: dict[str, Any] | None=None) -> dict[str, Any]:
     current_operation = current_operation_for_package(package_root)
     visual_rate_authorizations = {slot: authorization for slot in slots if (authorization := visual_playback_rate_authorization(current_operation, slot)) is not None}
-    paths = {(package_root / 'REDACTED_1297' / 'materials.json').resolve(), (WORKSPACE_ROOT / 'config' / 'aheng_production.json').resolve()}
+    paths = {(package_root / 'REDACTED_160' / 'materials.json').resolve(), (WORKSPACE_ROOT / 'config' / 'aheng_production.json').resolve()}
     for slot in slots:
-        paths.add((package_root / 'REDACTED_1297' / f'{slot}_story.json').resolve())
-        paths.add((package_root / 'REDACTED_1325' / f'{slot}_copy.json').resolve())
+        paths.add((package_root / 'REDACTED_160' / f'{slot}_story.json').resolve())
+        paths.add((package_root / 'REDACTED_161' / f'{slot}_copy.json').resolve())
         if slot in prior_plans:
-            paths.add((package_root / 'REDACTED_2897' / f'{slot}REDACTED_454').resolve())
+            paths.add((package_root / 'REDACTED_162' / f'{slot}REDACTED_85').resolve())
     for slot in reservation_plans:
-        paths.add((package_root / 'REDACTED_2897' / f'{slot}REDACTED_454').resolve())
+        paths.add((package_root / 'REDACTED_162' / f'{slot}REDACTED_85').resolve())
     missing = [str(path) for path in paths if not path.is_file()]
     if missing:
-        raise StageContractError('REDACTED_2901' + json.dumps(missing, ensure_ascii=False))
+        raise StageContractError('REDACTED_166' + json.dumps(missing, ensure_ascii=False))
     geometry_corrections = {}
     if materials is not None:
         try:
@@ -1776,11 +1779,11 @@ def _next_jianying_project_identity(package_name: str, slot: str, drafts_root: s
     base = f'{package_name}_{slot}'
     reserved = {str(name) for name in reserved_names}
     if not (root / base).exists() and base not in reserved:
-        return (base, 'REDACTED_2902')
+        return (base, 'REDACTED_167')
     revision = 2
     while (root / f'{base}_R{revision}').exists() or f'{base}_R{revision}' in reserved:
         revision += 1
-    return (f'{base}_R{revision}', f'REDACTED_2903{revision}')
+    return (f'{base}_R{revision}', f'REDACTED_168{revision}')
 
 def _restore_visual_arrangement_input(package_root: Path, slots: list[str], input_binding: dict[str, Any], record: dict[str, Any], *, operation_id: str='', review_boundary_only: bool=False, allow_slot_subset: bool=False, diagnose_mismatch: bool=False, reuse_completed_timeline: bool=False) -> dict[str, Any] | None:
     mismatch_reasons: list[str] = []
@@ -1789,14 +1792,14 @@ def _restore_visual_arrangement_input(package_root: Path, slots: list[str], inpu
         if not snapshot:
             continue
         if reuse_completed_timeline and snapshot.get('physical_feasibility', {}).get('proof') != 'compiled_visible_timeline':
-            mismatch_reasons.append(f'{key}REDACTED_2904')
+            mismatch_reasons.append(f'{key}REDACTED_169')
             continue
         allowed_operations = (None, '', operation_id) if review_boundary_only else (None, operation_id)
         if operation_id and snapshot.get('operation_id', record.get('operation_id')) not in allowed_operations:
-            mismatch_reasons.append(f'{key}REDACTED_2905')
+            mismatch_reasons.append(f'{key}REDACTED_170')
             continue
         if not reuse_completed_timeline and snapshot.get('physical_binding_contract_version') != PHYSICAL_BINDING_CONTRACT_VERSION:
-            mismatch_reasons.append(f'{key}REDACTED_2906')
+            mismatch_reasons.append(f'{key}REDACTED_171')
             continue
         ignored_metadata = {'visual_retrieval_contract_version'}
         if reuse_completed_timeline:
@@ -1825,32 +1828,32 @@ def _restore_visual_arrangement_input(package_root: Path, slots: list[str], inpu
             if isinstance(current_binding.get('formal_files'), list):
                 saved_files = saved_binding.get('formal_files', [])
                 extra_files = [row for row in current_binding['formal_files'] if row not in saved_files]
-                reservation_files_valid = reservation_subset_valid and all((isinstance(row, dict) and Path(str(row.get('path', ''))).parent.name == 'REDACTED_2897' and (Path(str(row.get('path', ''))).stem in current_reservations) for row in extra_files))
+                reservation_files_valid = reservation_subset_valid and all((isinstance(row, dict) and Path(str(row.get('path', ''))).parent.name == 'REDACTED_162' and (Path(str(row.get('path', ''))).stem in current_reservations) for row in extra_files))
                 projected_binding['formal_files'] = copy.deepcopy(current_binding['formal_files']) if reservation_files_valid else [copy.deepcopy(row) for row in current_binding['formal_files'] if row in saved_files]
             binding_matches = projected_binding == current_binding
         else:
             binding_matches = saved_binding == current_binding
         if not slot_scope_matches or not binding_matches:
             differing_keys = sorted({*saved_binding.keys(), *current_binding.keys()} - {name for name in {*saved_binding.keys(), *current_binding.keys()} if projected_binding.get(name) == current_binding.get(name)}) if allow_slot_subset and slot_scope_matches else []
-            mismatch_reasons.append(f'{key}:' + ('slots' if not slot_scope_matches else 'REDACTED_2907' + ','.join(differing_keys) + ']'))
+            mismatch_reasons.append(f'{key}:' + ('slots' if not slot_scope_matches else 'REDACTED_172' + ','.join(differing_keys) + ']'))
             continue
         options = snapshot.get('visual_options', {})
         if any((k not in options or options[k].get('schema_version') != VISUAL_OPTIONS_SCHEMA_VERSION for k in [*slots, '__joint__'])):
-            mismatch_reasons.append(f'{key}REDACTED_2908')
+            mismatch_reasons.append(f'{key}REDACTED_173')
             continue
         pool = visual_candidate_pool(slots, options)
         current_sources = _visual_source_identities(package_root, options, pool)
         source_identity_matches = _same_source_identity_set(current_sources, snapshot.get('source_identities')) if allow_slot_subset and snapshot_slots != slots else _same_source_identity_set(snapshot.get('source_identities'), current_sources)
         if not source_identity_matches:
-            mismatch_reasons.append(f'{key}REDACTED_2909')
+            mismatch_reasons.append(f'{key}REDACTED_174')
             continue
         return copy.deepcopy(snapshot)
     if diagnose_mismatch and mismatch_reasons:
-        raise StageContractError('REDACTED_2910' + ', '.join(mismatch_reasons))
+        raise StageContractError('REDACTED_175' + ', '.join(mismatch_reasons))
     return None
 
 def _load_content_chain(package_root: Path, slots: list[str]) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     validate_material_source(package_root, materials_path)
     materials = read_json(materials_path)
     try:
@@ -1862,7 +1865,7 @@ def _load_content_chain(package_root: Path, slots: list[str]) -> tuple[dict[str,
     return (materials, stories, copies)
 
 def _load_locked_cloud_content_chain(package_root: Path, slots: list[str], *, prepare_voice_only: bool=False) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     copies = {slot: assert_current_stage(package_root, 'copy', slot) for slot in slots}
     if prepare_voice_only and all((row.get('voice_route') == 'tts_only' for row in copies.values())):
         materials = {}
@@ -1882,14 +1885,14 @@ def _load_locked_cloud_content_chain(package_root: Path, slots: list[str], *, pr
         voice_route = str(document.get('voice_route', '')).strip()
         expected_mode = 'tts' if voice_route == 'tts_only' else 'original'
         if voice_route not in {'tts_only', 'original_only'} or not isinstance(beats, list) or (not beats) or (not isinstance(resolved, list)) or any((not isinstance(row, dict) or row.get('voice_mode') != expected_mode for row in beats)):
-            raise StageContractError(f'{slot}REDACTED_2911')
+            raise StageContractError(f'{slot}REDACTED_176')
         if ''.join((str(row.get('text', '')) for row in beats)) != str(document.get('script', '')):
-            raise StageContractError(f'{slot}REDACTED_2912')
+            raise StageContractError(f'{slot}REDACTED_177')
         if voice_route == 'tts_only':
             for beat in beats:
                 audio_path = (package_root / str(beat.get('audio_path', ''))).resolve()
                 if not audio_path.is_file() or int(beat.get('audio_duration_us', 0) or 0) <= 0:
-                    raise StageContractError(f'{slot}REDACTED_2913')
+                    raise StageContractError(f'{slot}REDACTED_178')
     return (materials, stories, copies)
 
 def _load_reservation_plans(package_root: Path, slots: list[str], include_slots: list[str] | None=None, *, include_reusable: bool=False) -> dict[str, dict[str, Any]]:
@@ -1928,7 +1931,7 @@ def _reviewable_visual_domains(record, pending, slots):
         anchors = {a['anchor_id']: a for a in pending['visual_options'].get(slot, {}).get('semantic_time_anchors', [])}
         rows = []
         for option in pending.get('binding_options', {}).get(slot, []):
-            if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+            if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                 continue
             blocked = [r for r in reserved if r.get('slot') != slot and (not cross_slot_aroll_reuse_allowed({'slot': slot, 'visual_candidate_id': option['visual_candidate_id']}, r, shareable))]
             for start, end in _free_source_ranges(option['source_id'], [(option['source_start_us'], option['source_end_us'])], blocked):
@@ -1943,7 +1946,7 @@ def _canonical_visible_ranges(anchor, options):
     for option in options:
         if anchor['anchor_id'] not in option.get('semantic_anchor_ids', []):
             continue
-        if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+        if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
             visible_ranges = option.get('visible_timeline_ranges_us', [])
         elif option.get('character_speaker_carrier') is True:
             visible_ranges = [[int(anchor['timeline_start_us']), int(anchor['timeline_end_us'])]]
@@ -1975,12 +1978,12 @@ def _observed_semantic_gaps(slots, artifacts, pool, approvals, fixed, *, complet
             omitted = [d['subject'] for d in decision.get('coverage') or [] if not d['pictures']]
             if decision.get('pictures') and (decision.get('paragraph_pictures') or not omitted):
                 continue
-            gaps.setdefault(slot, {})[aid] = {'reason': 'REDACTED_2914', 'semantic_decision': 'empty' if not decision.get('pictures') else 'missing_subject_coverage', 'text': anchor.get('text', ''), 'voice_mode': anchor.get('voice_mode', ''), 'timeline_start_us': anchor['timeline_start_us'], 'timeline_end_us': anchor['timeline_end_us'], 'canonical_visible_ranges_us': visible, 'omitted_subjects': omitted, 'invalid_visual_candidate_ids': []}
+            gaps.setdefault(slot, {})[aid] = {'reason': 'REDACTED_179', 'semantic_decision': 'empty' if not decision.get('pictures') else 'missing_subject_coverage', 'text': anchor.get('text', ''), 'voice_mode': anchor.get('voice_mode', ''), 'timeline_start_us': anchor['timeline_start_us'], 'timeline_end_us': anchor['timeline_end_us'], 'canonical_visible_ranges_us': visible, 'omitted_subjects': omitted, 'invalid_visual_candidate_ids': []}
     return gaps
 
 def visual_recovery_evidence(package_root: Path, slots: list[str], operation_id: str) -> dict[str, Any]:
     import hashlib
-    path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     raw = path.read_bytes()
     record = json.loads(raw.decode('utf-8-sig'))
     pending = optional_saved_object(record, 'pending_arrangement_input')
@@ -1994,13 +1997,13 @@ def visual_recovery_evidence(package_root: Path, slots: list[str], operation_id:
             saved = record.get('semantic_matching', {})
             gaps = _observed_semantic_gaps(slots, pending['visual_options'], pending['binding_options'], _unpack_semantics(saved.get('resolved_semantics', {})), saved.get('fixed', {})) if saved.get('evidence_contract') == 3 else {}
             if not gaps:
-                raise StageContractError('REDACTED_2915')
+                raise StageContractError('REDACTED_180')
         else:
             pending = optional_saved_object(record, 'arrangement_input')
             gaps = {slot: {aid: {'reason': row['unavailable_reason'], 'invalid_visual_candidate_ids': copy.deepcopy(row.get('invalid_visual_candidate_ids', []))} for aid, row in rows.items() if row.get('unavailable_reason')} for slot, rows in record.get('result', {}).get('slot_visual_decisions', {}).items()}
         failure = {'failure_kind': 'observed_visual_mismatch', 'local_visual_gaps': {slot: rows for slot, rows in gaps.items() if rows}}
     if record.get('operation_id') not in ('', operation_id) or pending.get('operation_id') not in ('', operation_id) or (not pending):
-        raise StageContractError('REDACTED_2916')
+        raise StageContractError('REDACTED_181')
     operation = current_operation_for_package(package_root)
     requirement = current_requirement_for_package(package_root)
     instruction = visual_instruction_for_operation(operation, str(requirement.get('text', '')), '')
@@ -2008,28 +2011,28 @@ def visual_recovery_evidence(package_root: Path, slots: list[str], operation_id:
     failure_request = pending.get('semantic_request') or record.get('semantic_request', {})
     pending_slots = pending.get('slots', [])
     if operation.get('operation_id') != operation_id or not pending_slots or set(pending_slots) - set(slots) or (Path(record.get('package', {}).get('root', '')).resolve() != package_root.resolve()):
-        raise StageContractError('REDACTED_2917')
+        raise StageContractError('REDACTED_182')
     gaps = failure.get('local_visual_gaps', {})
     if not gaps and failure['failure_kind'] != 'direct_binding_physical_gap' or set(gaps) - set(pending_slots):
-        raise StageContractError('REDACTED_2918')
+        raise StageContractError('REDACTED_183')
     identities = [*pending['input_binding']['formal_files'], *pending.get('source_identities', {}).get('sources', {}).values()]
     for identity in identities:
         if _file_identity(Path(identity['path'])) != identity:
-            raise StageContractError('REDACTED_2919')
+            raise StageContractError('REDACTED_184')
     scope = _recovery_visual_revision_scope(package_root, pending_slots, operation, instruction, pending)
     if scope:
         expected_requirement['visual_revision_scope'] = scope
     if failure_request.get('current_visual_requirement') != expected_requirement:
-        raise StageContractError('REDACTED_2917')
+        raise StageContractError('REDACTED_182')
     copies = {}
     digest = hashlib.sha256(raw)
     review_slots = list(gaps) or pending_slots
     for slot in review_slots:
-        copy_bytes = (package_root / 'REDACTED_1325' / f'{slot}_copy.json').read_bytes()
+        copy_bytes = (package_root / 'REDACTED_161' / f'{slot}_copy.json').read_bytes()
         current = json.loads(copy_bytes.decode('utf-8-sig'))
         projected = _current_spoken_text_identity(current)
         if current.get('workflow_rejection') or projected != failure_request['final_spoken_text_by_slot'].get(slot):
-            raise StageContractError(f'{slot}REDACTED_2920')
+            raise StageContractError(f'{slot}REDACTED_185')
         digest.update(copy_bytes)
         copies[slot] = projected
     artifacts = pending['visual_options']
@@ -2065,18 +2068,18 @@ def audit_plan_programs(package_root: Path, slots: list[str]) -> dict[str, dict[
     return audits
 
 def _execution_resources(formal_covers: dict[str, Any]) -> dict[str, Any]:
-    cover_layout_path = WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_1708'
-    cover_series_path = WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_1709'
+    cover_layout_path = WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_186'
+    cover_series_path = WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_187'
     cover_series_data = read_json(cover_series_path)
-    return {'cover_layout_reference': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_1708'), 'cover_layout_notes': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_2921'), 'cover_series_template': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_1709'), 'brand_outro': str(WORKSPACE_ROOT / 'assets' / 'brand' / 'REDACTED_2922'), 'caption_resource_root': str(WORKSPACE_ROOT / 'assets' / 'jianying' / 'caption_resources'), 'formal_covers': formal_covers, 'cover_contract_data': {'layout_reference': {'path': str(cover_layout_path), 'bytes': cover_layout_path.stat().st_size, 'modified_ns': cover_layout_path.stat().st_mtime_ns, 'composition': 'a_cover_left_text_right_person_bottom_food_spread', 'required_as_imagegen_input': True}, 'series_template': {'path': str(cover_series_path), 'bytes': cover_series_path.stat().st_size, 'modified_ns': cover_series_path.stat().st_mtime_ns, 'series_id': cover_series_data['series_id']}, 'series_contract': {key: cover_series_data[key] for key in ('canvas', 'locked_style', 'variable_slots', 'qa')}, 'generation_scope': cover_series_data['generation_prompt']}}
+    return {'cover_layout_reference': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_186'), 'cover_layout_notes': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_188'), 'cover_series_template': str(WORKSPACE_ROOT / 'assets' / 'cover' / 'REDACTED_187'), 'brand_outro': str(WORKSPACE_ROOT / 'assets' / 'brand' / 'REDACTED_189'), 'caption_resource_root': str(WORKSPACE_ROOT / 'assets' / 'jianying' / 'caption_resources'), 'formal_covers': formal_covers, 'cover_contract_data': {'layout_reference': {'path': str(cover_layout_path), 'bytes': cover_layout_path.stat().st_size, 'modified_ns': cover_layout_path.stat().st_mtime_ns, 'composition': 'a_cover_left_text_right_person_bottom_food_spread', 'required_as_imagegen_input': True}, 'series_template': {'path': str(cover_series_path), 'bytes': cover_series_path.stat().st_size, 'modified_ns': cover_series_path.stat().st_mtime_ns, 'series_id': cover_series_data['series_id']}, 'series_contract': {key: cover_series_data[key] for key in ('canvas', 'locked_style', 'variable_slots', 'qa')}, 'generation_scope': cover_series_data['generation_prompt']}}
 
 def build_execution_context(package_root: Path, package_name: str, slots: list[str], *, prepared_audio: dict[str, dict[str, Any]] | None=None, prepared_nodes: dict[str, list[dict[str, Any]]] | None=None, prepared_covers: dict[str, dict[str, str]] | None=None, prepared_content_chain: tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None=None, instruction: str='', predecessor_slots: list[str] | None=None, prepared_reservation_plans: dict[str, dict[str, Any]] | None=None, prepared_allocation: dict[str, Any] | None=None, prepared_production_config: dict[str, Any] | None=None, visual_layout: str=DUAL_TRACK) -> dict[str, Any]:
     materials, stories, copies = prepared_content_chain if prepared_content_chain is not None else _load_content_chain(package_root, slots)
-    story_pause_cleanup_path = package_root / 'REDACTED_1301' / 'REDACTED_2923' / 'story-pause-cleanup.json'
+    story_pause_cleanup_path = package_root / 'REDACTED_83' / 'REDACTED_190' / 'story-pause-cleanup.json'
     story_pause_cleanup = read_json(story_pause_cleanup_path) if story_pause_cleanup_path.is_file() else None
     selected_source_ids = {str(beat.get('source_id', '')) for story in stories.values() for beat in story.get('delivery_story', {}).get('beats', []) if isinstance(beat, dict) and beat.get('origin') == 'original' and beat.get('source_id')}
     formal_covers: dict[str, Any] = copy.deepcopy(prepared_covers) if prepared_covers is not None else resolve_current_covers(package_root, slots)
-    material_index_path = package_root / 'REDACTED_1301' / 'REDACTED_1954' / 'material_index.json'
+    material_index_path = package_root / 'REDACTED_83' / 'REDACTED_191' / 'material_index.json'
     machine_timing_anchors: dict[str, Any] = {}
     if material_index_path.is_file() and selected_source_ids:
         material_index = read_json(material_index_path)
@@ -2091,7 +2094,7 @@ def build_execution_context(package_root: Path, package_name: str, slots: list[s
     allocation = prepared_allocation if prepared_allocation is not None else allocate_shot_families(materials, stories, copies, predecessor_plans=reservation_plans, audio_programs=prepared_audio, visual_layout=visual_layout, semantic_selection=current_operation_for_package(package_root).get('visual_selection_policy') == 'semantic_match_unique_source_v1')
     context = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots)
     context.pop('artifacts')
-    context.update({'inputs': {'materials': str(package_root / 'REDACTED_1297' / 'materials.json'), 'stories': {slot: str(path) for slot, path in _story_paths(package_root, slots).items()}, 'copies': {slot: str(path) for slot, path in _copy_paths(package_root, slots).items()}, 'visual_reservations': {slot: str(package_root / 'REDACTED_2897' / f'{slot}REDACTED_454') for slot in reservation_plans}}, 'outputs': {slot: str(path) for slot, path in _plan_paths(package_root, slots).items()}, 'current_content': {'stories': stories, 'copies': copies}, 'prepared_audio_timeline': prepared_audio or {}, 'machine_timing_anchors': {'source': str(material_index_path) if machine_timing_anchors else None, 'usage': 'REDACTED_2924', 'sources': machine_timing_anchors}, 'allocation': allocation, 'reservation_plans': reservation_plans, 'production_config': prepared_production_config or _production_config(), 'visual_layout': resolve_visual_layout(visual_layout, default=DUAL_TRACK), 'first_pass_execution_contract': {'version': 1, 'rule': 'REDACTED_2925', 'visible_shot_duration': visible_shot_duration_contract(), 'slot_constraints': {slot: {'conversion_mode': stories[slot].get('conversion_mode'), 'voice_route': copies[slot].get('voice_route'), 'ordered_event_ids': [str(beat.get('event_id', '')) for beat in copies[slot].get('beats', []) if isinstance(beat, dict)], 'has_original_voice': any((isinstance(beat, dict) and beat.get('voice_mode') == 'original' for beat in copies[slot].get('beats', []))), 'visible_shot_equation': 'REDACTED_2926'} for slot in slots}}, 'execution_resources': _execution_resources(formal_covers), 'smart_edit': {'entry': str(WORKSPACE_ROOT / 'scripts' / 'aheng_smart_edit.py'), 'required_skill': 'REDACTED_2927', 'required_for_all_original_voice': True, 'jianying_native_processing_required_for_all_final_voice': True, 'story_pause_cleanup_source': str(story_pause_cleanup_path) if story_pause_cleanup is not None else None, 'story_pause_cleanup': story_pause_cleanup, 'commands': {'speech_plan': 'REDACTED_2928', 'pause_cleanup_plan': 'REDACTED_2929', 'multicam_sync': 'REDACTED_2930'}, 'runtime_output_root': str(package_root / 'REDACTED_1301' / 'REDACTED_2923'), 'rules': ['REDACTED_2931', 'REDACTED_2932', 'REDACTED_2933', 'REDACTED_2934', 'REDACTED_2935', 'REDACTED_2936']}, 'program_model': {'required_shape': 'independent_audio_program_and_visual_program', 'audio_rule': 'REDACTED_2937', 'visual_rule': 'REDACTED_2938', 'default_original_speech_playback_rate': 1.1, 'trained_tts_playback_rate': DEFAULT_TTS_PLAYBACK_RATE, 'bgm_mix_contract': {'gain_db': BGM_GAIN_DB, 'volume': BGM_VOLUME, 'ducking': 'off', 'rule': f'REDACTED_2939{BGM_GAIN_DB:g}REDACTED_2940'}, 'speech_speed_rule': f'REDACTED_2941{DEFAULT_TTS_PLAYBACK_RATE:g}REDACTED_2942', 'track_visibility_rule': 'REDACTED_2943', 'visible_sequence_basis': ['spoken_semantic_change', 'visible_action_change', 'subject_change'], 'minimum_visible_shot_rule': 'REDACTED_2944', 'broll_playback_rate_rule': 'REDACTED_2945', 'lower_track_continuation_rule': 'REDACTED_2946'}})
+    context.update({'inputs': {'materials': str(package_root / 'REDACTED_160' / 'materials.json'), 'stories': {slot: str(path) for slot, path in _story_paths(package_root, slots).items()}, 'copies': {slot: str(path) for slot, path in _copy_paths(package_root, slots).items()}, 'visual_reservations': {slot: str(package_root / 'REDACTED_162' / f'{slot}REDACTED_85') for slot in reservation_plans}}, 'outputs': {slot: str(path) for slot, path in _plan_paths(package_root, slots).items()}, 'current_content': {'stories': stories, 'copies': copies}, 'prepared_audio_timeline': prepared_audio or {}, 'machine_timing_anchors': {'source': str(material_index_path) if machine_timing_anchors else None, 'usage': 'REDACTED_192', 'sources': machine_timing_anchors}, 'allocation': allocation, 'reservation_plans': reservation_plans, 'production_config': prepared_production_config or _production_config(), 'visual_layout': resolve_visual_layout(visual_layout, default=DUAL_TRACK), 'first_pass_execution_contract': {'version': 1, 'rule': 'REDACTED_193', 'visible_shot_duration': visible_shot_duration_contract(), 'slot_constraints': {slot: {'conversion_mode': stories[slot].get('conversion_mode'), 'voice_route': copies[slot].get('voice_route'), 'ordered_event_ids': [str(beat.get('event_id', '')) for beat in copies[slot].get('beats', []) if isinstance(beat, dict)], 'has_original_voice': any((isinstance(beat, dict) and beat.get('voice_mode') == 'original' for beat in copies[slot].get('beats', []))), 'visible_shot_equation': 'REDACTED_194'} for slot in slots}}, 'execution_resources': _execution_resources(formal_covers), 'smart_edit': {'entry': str(WORKSPACE_ROOT / 'scripts' / 'aheng_smart_edit.py'), 'required_skill': 'REDACTED_195', 'required_for_all_original_voice': True, 'jianying_native_processing_required_for_all_final_voice': True, 'story_pause_cleanup_source': str(story_pause_cleanup_path) if story_pause_cleanup is not None else None, 'story_pause_cleanup': story_pause_cleanup, 'commands': {'speech_plan': 'REDACTED_196', 'pause_cleanup_plan': 'REDACTED_197', 'multicam_sync': 'REDACTED_198'}, 'runtime_output_root': str(package_root / 'REDACTED_83' / 'REDACTED_190'), 'rules': ['REDACTED_199', 'REDACTED_200', 'REDACTED_201', 'REDACTED_202', 'REDACTED_203', 'REDACTED_204']}, 'program_model': {'required_shape': 'independent_audio_program_and_visual_program', 'audio_rule': 'REDACTED_205', 'visual_rule': 'REDACTED_206', 'default_original_speech_playback_rate': 1.1, 'trained_tts_playback_rate': DEFAULT_TTS_PLAYBACK_RATE, 'bgm_mix_contract': {'gain_db': BGM_GAIN_DB, 'volume': BGM_VOLUME, 'ducking': 'off', 'rule': f'REDACTED_207{BGM_GAIN_DB:g}REDACTED_208'}, 'speech_speed_rule': f'REDACTED_209{DEFAULT_TTS_PLAYBACK_RATE:g}REDACTED_210', 'track_visibility_rule': 'REDACTED_211', 'visible_sequence_basis': ['spoken_semantic_change', 'visible_action_change', 'subject_change'], 'minimum_visible_shot_rule': 'REDACTED_212', 'broll_playback_rate_rule': 'REDACTED_213', 'lower_track_continuation_rule': 'REDACTED_214'}})
     try:
         stable_requirement = current_requirement_for_package(package_root)
     except Exception:
@@ -2116,16 +2119,16 @@ def build_execution_context(package_root: Path, package_name: str, slots: list[s
     if saved_operation.get('kind') == 'copy' and revision.get('mode') == 'audio_only':
         baseline_path = Path(revision['baseline']['path'])
         if _file_identity(baseline_path) != revision['baseline']:
-            raise StageContractError('REDACTED_2947')
+            raise StageContractError('REDACTED_215')
         baseline = read_json(baseline_path)
         if baseline.get('operation_id') != saved_operation.get('operation_id'):
-            raise StageContractError('REDACTED_2948')
+            raise StageContractError('REDACTED_216')
 
         def authored_voice(document):
             return [(b.get('event_id'), b.get('voice_mode'), b.get('text')) for b in document.get('beats', [])]
         if any((authored_voice(copies[slot]) != authored_voice(baseline['copies'][slot]) for slot in slots)):
-            raise StageContractError('REDACTED_2949')
-        previous_path = package_root / 'REDACTED_2950'
+            raise StageContractError('REDACTED_217')
+        previous_path = package_root / 'REDACTED_218'
         if previous_path.is_file():
             previous = read_json(previous_path).get('semantic_request', {})
             spoken = visual_selection_shared_input(slots, current_text, {}, model_input['current_operation'], model_input['packaging_timing_plans'])
@@ -2147,7 +2150,7 @@ def _assert_no_manual_reuse_escape(plan: dict[str, Any], slot: str) -> None:
     for node_index, node in enumerate(plan.get('nodes', [])):
         for visual_index, visual in enumerate(node.get('visuals', [])):
             if isinstance(visual, dict) and 'cross_slot_reuse_reason' in visual:
-                raise StageContractError(f'{slot}REDACTED_2951{node_index}REDACTED_2952{visual_index}REDACTED_2953')
+                raise StageContractError(f'{slot}REDACTED_219{node_index}REDACTED_220{visual_index}REDACTED_221')
 
 def _validate_compiled_audio_semantics(plan: dict[str, Any], copy_document: dict[str, Any], slot: str, story: dict[str, Any] | None=None) -> None:
     audio_program = plan.get('audio_program')
@@ -2155,31 +2158,31 @@ def _validate_compiled_audio_semantics(plan: dict[str, Any], copy_document: dict
         return
     if isinstance(story, dict) and story.get('editing_route') == 'music_led':
         if plan.get('project', {}).get('no_narration') is not True:
-            raise StageContractError(f'{slot}REDACTED_2954')
+            raise StageContractError(f'{slot}REDACTED_222')
         expected, _ = _compile_music_led_clock(slot, story, copy_document)
         fields = ('audio_segment_id', 'delivery_event_id', 'mode', 'text', 'playback_rate', 'timeline_start_us', 'timeline_end_us', 'requires_visual_proof')
         actual = audio_program.get('segments')
         if audio_program.get('editing_route') != 'music_led' or not isinstance(actual, list) or [{key: row.get(key) for key in fields} for row in actual if isinstance(row, dict)] != [{key: row.get(key) for key in fields} for row in expected['segments']] or (len(actual) != len(expected['segments'])):
-            raise StageContractError(f'{slot}REDACTED_2955')
+            raise StageContractError(f'{slot}REDACTED_223')
         return
     segments = audio_program.get('segments')
     beats = copy_document.get('beats')
     if not isinstance(segments, list) or not isinstance(beats, list):
-        raise StageContractError(f'{slot}REDACTED_2956')
+        raise StageContractError(f'{slot}REDACTED_224')
     if len(segments) != len(beats):
-        raise StageContractError(f'{slot}REDACTED_2957')
+        raise StageContractError(f'{slot}REDACTED_225')
     for index, (segment, beat) in enumerate(zip(segments, beats, strict=True), start=1):
         if not isinstance(segment, dict) or not isinstance(beat, dict):
-            raise StageContractError(f'{slot}REDACTED_2958{index}REDACTED_2959')
+            raise StageContractError(f'{slot}REDACTED_226{index}REDACTED_227')
         event_id = str(beat.get('event_id', ''))
         mode = str(beat.get('voice_mode', ''))
         if str(segment.get('delivery_event_id', '')) != event_id:
-            raise StageContractError(f'{slot}REDACTED_2958{index}REDACTED_2960')
+            raise StageContractError(f'{slot}REDACTED_226{index}REDACTED_228')
         if str(segment.get('mode', '')) != mode:
-            raise StageContractError(f'{slot}REDACTED_2958{index}REDACTED_2961')
+            raise StageContractError(f'{slot}REDACTED_226{index}REDACTED_229')
         expected_proof = False
         if segment.get('requires_visual_proof') is not expected_proof:
-            raise StageContractError(f'{slot}REDACTED_2958{index}REDACTED_2962')
+            raise StageContractError(f'{slot}REDACTED_226{index}REDACTED_230')
 
 def _project_cleanup_proxy_support_intervals(package_root: Path, materials: dict[str, Any], plans: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     try:
@@ -2228,30 +2231,30 @@ def _validate_plan_documents(package_root: Path, package_name: str, slots: list[
     validate_plan_support_bindings(materials, stories, copies, support_validation_plans, predecessor_plans=reservation_plans, allocation=allocation, visual_eligibility=visual_eligibility, recover_committed_slots=recover_committed_slots)
     for slot, plan in plans.items():
         if plan.get('project', {}).get('media_reuse_permission') != stories[slot].get('media_reuse_permission'):
-            raise StageContractError(f'{slot}REDACTED_2963')
+            raise StageContractError(f'{slot}REDACTED_231')
         package = plan.get('package', {})
         if Path(str(package.get('root', ''))).expanduser().resolve() != package_root:
-            raise StageContractError(f'{slot}REDACTED_2964')
+            raise StageContractError(f'{slot}REDACTED_232')
         if str(package.get('name', '')).strip() != package_name:
-            raise StageContractError(f'{slot}REDACTED_2965')
+            raise StageContractError(f'{slot}REDACTED_233')
         if str(package.get('slot', '')).strip().upper() != slot:
-            raise StageContractError(f'{slot}REDACTED_2966')
+            raise StageContractError(f'{slot}REDACTED_234')
         _assert_no_manual_reuse_escape(plan, slot)
         _validate_compiled_audio_semantics(plan, copies[slot], slot, stories[slot])
         program_contract_version = int(materials.get('program_model_contract_version', 0))
         program_required = program_contract_version >= 1
         compact_speed_required = program_contract_version >= PROGRAM_MODEL_CONTRACT_VERSION
         if program_required and (not (isinstance(plan.get('audio_program'), dict) and isinstance(plan.get('visual_program'), dict))):
-            raise StageContractError(f'{slot}REDACTED_2967')
+            raise StageContractError(f'{slot}REDACTED_235')
         if isinstance(plan.get('audio_program'), dict):
             delivery_story = stories[slot].get('delivery_story')
             if not isinstance(delivery_story, dict):
-                raise StageContractError(f'{slot}REDACTED_2968')
+                raise StageContractError(f'{slot}REDACTED_236')
             try:
                 if compact_speed_required:
                     for segment in plan['audio_program'].get('segments', []):
                         if segment.get('mode') == 'original' and (not isinstance(segment.get('source_ranges'), list) or not isinstance(segment.get('pause_cleanup'), dict)):
-                            raise ProgramModelError('REDACTED_2969')
+                            raise ProgramModelError('REDACTED_237')
                 validate_audio_program(plan['audio_program'], delivery_story)
                 current_events = {str(item.get('event_id', '')): item for item in stories[slot].get('writing_context', {}).get('event_spine', []) if isinstance(item, dict) and str(item.get('event_id', ''))}
                 current_original_beats = {str(item.get('event_id', '')) for item in copies[slot].get('beats', []) if isinstance(item, dict) and item.get('voice_mode') == 'original' and str(item.get('event_id', ''))}
@@ -2263,7 +2266,7 @@ def _validate_plan_documents(package_root: Path, package_name: str, slots: list[
                     segment_source = str(segment.get('source_id', '')).replace('\\', '/').casefold()
                     event_source = str(event.get('source_id', '')).replace('\\', '/').casefold() if isinstance(event, dict) else ''
                     if segment.get('mode') != 'original' or event_id not in current_original_beats or (not event_source) or (segment_source != event_source):
-                        raise StageContractError(f'{slot}REDACTED_2970')
+                        raise StageContractError(f'{slot}REDACTED_238')
                 validate_visual_program(plan['visual_program'], plan['audio_program'])
                 _validate_original_aroll_sync(plan['audio_program'], plan['visual_program'], slot, package_root)
                 if compact_speed_required:
@@ -2285,7 +2288,7 @@ def _validate_plan_documents(package_root: Path, package_name: str, slots: list[
     audit = audit_delivery_diversity(package_root, focus_slots=slots, plan_overrides=plans, materials_override=materials)
     errors = [f'{slot}: {error}' for slot in slots for error in audit.get('errors_by_slot', {}).get(slot, [])]
     if errors:
-        raise StageContractError('REDACTED_2971' + '\n- '.join(errors))
+        raise StageContractError('REDACTED_239' + '\n- '.join(errors))
 
 def _validate_original_aroll_sync(audio_program: dict[str, Any], visual_program: dict[str, Any], slot: str, package_root: Path) -> None:
     spans = [row for row in visual_program.get('spans', []) if isinstance(row, dict) and row.get('role') == 'speaker_anchor']
@@ -2326,29 +2329,29 @@ def _validate_original_aroll_sync(audio_program: dict[str, Any], visual_program:
                 mapping = next((row for row in mappings if row['timeline_start_us'] <= left < right <= row['timeline_end_us']), None)
                 path = str(carrier.get('source_path', carrier.get('path', ''))).replace('\\', '/').casefold()
                 if mapping is None or not source_id or (not path.endswith(source_id)):
-                    raise StageContractError(f'{slot}: {event_id}REDACTED_2972')
+                    raise StageContractError(f'{slot}: {event_id}REDACTED_240')
                 expected = slice_source_timeline_mapping(mapping, left, right)
                 if any((int(carrier[key]) != int(expected[key]) for key in ('source_start_us', 'source_end_us'))):
-                    raise StageContractError(f'{slot}: {event_id}REDACTED_2973')
+                    raise StageContractError(f'{slot}: {event_id}REDACTED_241')
             continue
         if not carriers:
-            raise StageContractError(f'{slot}: {event_id}REDACTED_2974')
+            raise StageContractError(f'{slot}: {event_id}REDACTED_242')
         cursor = start
         actual_ranges: list[dict[str, int]] = []
         for carrier in carriers:
             carrier_start = int(carrier.get('timeline_start_us', -1))
             carrier_end = int(carrier.get('timeline_end_us', -1))
             if carrier_start != cursor or carrier_end > end:
-                raise StageContractError(f'{slot}: {event_id}REDACTED_2975')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_243')
             source_path = str(carrier.get('source_path', carrier.get('path', '')))
             normalized_path = source_path.replace('\\', '/').casefold()
             if any((left <= carrier_start < carrier_end <= right for left, right in expected_gaps)):
                 if carrier.get('carrier_only') is not True:
-                    raise StageContractError(f'{slot}: {event_id}REDACTED_2976')
+                    raise StageContractError(f'{slot}: {event_id}REDACTED_244')
                 cursor = carrier_end
                 continue
             if not source_id or not normalized_path.endswith(source_id):
-                raise StageContractError(f'{slot}: {event_id}REDACTED_2977')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_245')
             source_range = {'source_start_us': int(carrier.get('source_start_us', -1)), 'source_end_us': int(carrier.get('source_end_us', -1))}
             if actual_ranges and actual_ranges[-1]['source_end_us'] == source_range['source_start_us']:
                 actual_ranges[-1]['source_end_us'] = source_range['source_end_us']
@@ -2356,7 +2359,7 @@ def _validate_original_aroll_sync(audio_program: dict[str, Any], visual_program:
                 actual_ranges.append(source_range)
             cursor = carrier_end
         if cursor != end or actual_ranges != expected_ranges:
-            raise StageContractError(f'{slot}: {event_id}REDACTED_2978')
+            raise StageContractError(f'{slot}: {event_id}REDACTED_246')
 
 def validate_plans(package_root: Path, package_name: str, slots: list[str], *, content_chain: tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None=None) -> dict[str, dict[str, Any]]:
     try:
@@ -2382,7 +2385,7 @@ def validate_plans(package_root: Path, package_name: str, slots: list[str], *, c
     gaps = {slot: original_onset_preparation_gaps(plan, require_current_pause_cleanup=audio_only) for slot, plan in plans.items()}
     gaps = {slot: rows for slot, rows in gaps.items() if rows}
     if gaps:
-        raise StageContractError('REDACTED_2979' + json.dumps(gaps, ensure_ascii=False))
+        raise StageContractError('REDACTED_247' + json.dumps(gaps, ensure_ascii=False))
     if content_chain is None and all((plan.get('project', {}).get('visual_layout') == SINGLE_TRACK and plan.get('project', {}).get('cloud_cut_operation_id') for plan in plans.values())):
         content_chain = _load_locked_cloud_content_chain(package_root, slots)
     layouts: dict[str, list[str]] = {}
@@ -2443,13 +2446,13 @@ def _compile_plan_bundle(package_root: Path, package_name: str, slots: list[str]
         for beat_index, (segment, node) in enumerate(zip(segments, nodes, strict=True)):
             beat = copies[slot].get('beats', [])[beat_index]
             node['text'] = str(beat.get('text', ''))
-            node['spoken_caption_text'] = 'REDACTED_401'.join(spoken_caption_units_for_beat(beat))
-            node['caption_text'] = 'REDACTED_401'.join((str(item).strip() for item in subtitle_units_for_beat(beat)))
+            node['spoken_caption_text'] = 'REDACTED_248'.join(spoken_caption_units_for_beat(beat))
+            node['caption_text'] = 'REDACTED_248'.join((str(item).strip() for item in subtitle_units_for_beat(beat)))
             segment['text'] = node['text']
             voice = node.get('voice') if isinstance(node, dict) else None
             if segment.get('mode') == 'tts':
                 if not isinstance(voice, dict):
-                    raise StageContractError(f'{slot}REDACTED_2980')
+                    raise StageContractError(f'{slot}REDACTED_249')
                 voice['backend'] = str(beat.get('tts_backend', 'sami'))
                 voice['speaker'] = str(beat.get('speaker', voice.get('speaker', '')))
                 voice['target_units'] = max(1, round((int(segment['timeline_end_us']) - int(segment['timeline_start_us'])) / 125000))
@@ -2458,12 +2461,12 @@ def _compile_plan_bundle(package_root: Path, package_name: str, slots: list[str]
                 continue
             source_ranges = segment.get('source_ranges')
             if not isinstance(source_ranges, list) or not source_ranges:
-                raise StageContractError(f'{slot}REDACTED_2981')
+                raise StageContractError(f'{slot}REDACTED_250')
             segment['source_start_us'] = int(source_ranges[0]['source_start_us'])
             segment['source_end_us'] = int(source_ranges[-1]['source_end_us'])
             event = events.get(str(segment.get('delivery_event_id', '')).strip())
             if not isinstance(event, dict) or not isinstance(voice, dict):
-                raise StageContractError(f'{slot}REDACTED_2982')
+                raise StageContractError(f'{slot}REDACTED_251')
             voice['source_start_us'] = segment['source_start_us']
         for span in plans[slot].get('visual_program', {}).get('spans', []):
             if not isinstance(span, dict):
@@ -2490,15 +2493,15 @@ def _production_config() -> dict[str, Any]:
     path = WORKSPACE_ROOT / 'config' / 'aheng_production.json'
     value = read_json(path)
     if value.get('schema_version') != 1:
-        raise StageContractError(f'REDACTED_2983{path}')
+        raise StageContractError(f'REDACTED_252{path}')
     for field in ('jianying_drafts_root', 'native_template_donor', 'bgm', 'sfx'):
         target = Path(str(value.get(field, ''))).expanduser().resolve()
         if not target.exists():
-            raise StageContractError(f'REDACTED_2984{field}REDACTED_2985{target}')
+            raise StageContractError(f'REDACTED_253{field}REDACTED_254{target}')
         value[field] = str(target)
     for field in ('color_preset', 'quality_preset'):
         if not isinstance(value.get(field), dict) or not value[field]:
-            raise StageContractError(f'REDACTED_2986{field}: {path}')
+            raise StageContractError(f'REDACTED_255{field}: {path}')
     try:
         from scripts.aheng_bgm_database import load_bgm_database
     except ImportError:
@@ -2510,19 +2513,19 @@ def _production_config() -> dict[str, Any]:
     for catalog_name in ('food_sticker_catalog', 'food_native_effect_catalog'):
         catalog = value.get(catalog_name)
         if not isinstance(catalog, dict) or not catalog:
-            raise StageContractError(f'REDACTED_2987{catalog_name}: {path}')
+            raise StageContractError(f'REDACTED_256{catalog_name}: {path}')
     material_catalog_path = Path(str(value.get('learned_material_catalog', ''))).expanduser().resolve()
     if not material_catalog_path.is_file():
-        raise StageContractError(f'REDACTED_2988{material_catalog_path}')
+        raise StageContractError(f'REDACTED_257{material_catalog_path}')
     material_catalog = read_json(material_catalog_path)
     if material_catalog.get('schema_version') != 1 or material_catalog.get('catalog_id') != 'aheng_editing_materials_v1':
-        raise StageContractError(f'REDACTED_2989{material_catalog_path}')
+        raise StageContractError(f'REDACTED_258{material_catalog_path}')
     catalog_bindings = {'sound_effects': 'expression_sounds', 'stickers': 'food_sticker_catalog', 'native_effects': 'food_native_effect_catalog', 'native_transitions': 'native_transition_catalog', 'effect_caption_presets': 'effect_caption_presets'}
     material_index: dict[str, dict[str, Any]] = {str(row['material_id']): row for row in value['food_bgm_catalog'].values() if isinstance(row, dict) and str(row.get('material_id', '')).strip()}
     for section, config_field in catalog_bindings.items():
         rows = material_catalog.get(section)
         if not isinstance(rows, dict) or not rows:
-            raise StageContractError(f'REDACTED_2990{section}: {material_catalog_path}')
+            raise StageContractError(f'REDACTED_259{section}: {material_catalog_path}')
         value[config_field] = copy.deepcopy(rows)
         for row in rows.values():
             if isinstance(row, dict) and str(row.get('material_id', '')).strip():
@@ -2530,25 +2533,25 @@ def _production_config() -> dict[str, Any]:
     for section in ('learned_audio_events', 'frame_style_references', 'effect_caption_references'):
         rows = material_catalog.get(section)
         if not isinstance(rows, list):
-            raise StageContractError(f'REDACTED_2991{section}: {material_catalog_path}')
+            raise StageContractError(f'REDACTED_260{section}: {material_catalog_path}')
         for row in rows:
             if isinstance(row, dict) and str(row.get('material_id', '')).strip():
                 material_index[str(row['material_id'])] = row
     for row in material_catalog.get('native_styled_texts', {}).values():
         material_index[str(row['material_id'])] = row
-    editing_recipes = material_catalog.get('REDACTED_2517')
+    editing_recipes = material_catalog.get('REDACTED_93')
     if not isinstance(editing_recipes, dict) or not editing_recipes:
-        raise StageContractError(f'REDACTED_2992{material_catalog_path}')
+        raise StageContractError(f'REDACTED_261{material_catalog_path}')
     for recipe_id, recipe in editing_recipes.items():
-        if not isinstance(recipe, dict) or recipe.get('availability') != 'REDACTED_2993':
-            raise StageContractError(f'REDACTED_2994{recipe_id}')
+        if not isinstance(recipe, dict) or recipe.get('availability') != 'REDACTED_262':
+            raise StageContractError(f'REDACTED_263{recipe_id}')
         for component in recipe.get('materials', []):
             if str(component.get('material_id', '')) not in material_index:
-                raise StageContractError(f'REDACTED_2995{recipe_id}')
+                raise StageContractError(f'REDACTED_264{recipe_id}')
     value['learned_material_catalog'] = str(material_catalog_path)
     value['material_catalog'] = material_catalog
     value['material_index'] = material_index
-    value['REDACTED_2517'] = copy.deepcopy(editing_recipes)
+    value['REDACTED_93'] = copy.deepcopy(editing_recipes)
     return value
 
 def select_food_bgm(config: dict[str, Any], story: dict[str, Any], nodes: list[dict[str, Any]], *, reference_sample_id: str='', excluded_ids: list[str] | None=None, stable_key: str='') -> dict[str, Any]:
@@ -2571,13 +2574,13 @@ def _editing_visual_evidence_by_node(nodes: list[dict[str, Any]], audio_program:
     audio_segments = audio_program.get('segments', [])
     visual_spans = visual_program.get('spans', [])
     if not isinstance(audio_segments, list) or len(audio_segments) != len(nodes):
-        raise StageContractError('REDACTED_2996')
+        raise StageContractError('REDACTED_265')
     if not isinstance(visual_spans, list):
-        raise StageContractError('REDACTED_2997')
+        raise StageContractError('REDACTED_266')
     evidence: list[dict[str, Any]] = []
     for node_index, segment in enumerate(audio_segments):
         if not isinstance(segment, dict):
-            raise StageContractError(f'REDACTED_2998{node_index}REDACTED_2999')
+            raise StageContractError(f'REDACTED_267{node_index}REDACTED_268')
         start_us = int(segment.get('timeline_start_us', -1))
         end_us = int(segment.get('timeline_end_us', -1))
         audio_segment_id = str(segment.get('audio_segment_id', ''))
@@ -2606,8 +2609,8 @@ def _operation_editing_reference(operation):
     return {**reference, 'reference_id': reference_id}
 
 def _native_packaging_rejection(package_root: Path, slot: str, operation_id: str) -> dict[str, Any]:
-    plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
-    result_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
+    result_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     candidates = []
     plan = {}
     if plan_path.is_file():
@@ -2618,8 +2621,8 @@ def _native_packaging_rejection(package_root: Path, slot: str, operation_id: str
         candidates.append(record.get('packaging_rejection', {}).get(slot, {}))
         if record.get('operation_id') == operation_id:
             reviewed = record.get('semantic_matching', {}).get('reviewed_packaging_rejections', {}).get(slot, {})
-            marker = plan.get('packaging', {}).get('REDACTED_2832', {}).get('REDACTED_2518', {})
-            if reviewed and (not (marker.get('operation_id') == operation_id and marker.get('REDACTED_3000') == reviewed.get('REDACTED_3001') and (marker.get('review_feedback') == reviewed.get('reason')))):
+            marker = plan.get('packaging', {}).get('REDACTED_92', {}).get('REDACTED_269', {})
+            if reviewed and (not (marker.get('operation_id') == operation_id and marker.get('REDACTED_270') == reviewed.get('REDACTED_271') and (marker.get('review_feedback') == reviewed.get('reason')))):
                 candidates.append(reviewed)
     return next((row for row in candidates if isinstance(row, dict) and row.get('operation_id') == operation_id and (row.get('scope_kind') == 'packaging') and (row.get('choices', {}).get('method') in {'editing_model_v1', 'reiyo_expression_v1'})), {})
 
@@ -2629,8 +2632,8 @@ def _rework_owns_current_visual(package_root, slot, operation, plan):
     scoped_visual = rejection.get('operation_id') == operation_id and rejection.get('visual_target', {}).get('method') == 'qa_visible_spans'
     if not (scoped_visual or _native_packaging_rejection(package_root, slot, operation_id)):
         return False
-    draft_path = package_root / 'REDACTED_1301' / 'execution-draft.json'
-    result_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    draft_path = package_root / 'REDACTED_83' / 'execution-draft.json'
+    result_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     if not draft_path.is_file() or not result_path.is_file():
         return False
     draft, result = (read_json(draft_path), read_json(result_path))
@@ -2639,7 +2642,7 @@ def _rework_owns_current_visual(package_root, slot, operation, plan):
 
 def packaging_review_pictures(rejection: dict[str, Any], images: list[str]) -> dict[str, Any]:
     source = Path(str(rejection.get('source', '')))
-    if source.suffix.lower() != 'REDACTED_454' or not source.is_file():
+    if source.suffix.lower() != 'REDACTED_85' or not source.is_file():
         return {}
     review = read_json(source)
     if review.get('operation_id') != rejection.get('operation_id'):
@@ -2658,7 +2661,7 @@ def packaging_review_pictures(rejection: dict[str, Any], images: list[str]) -> d
         frames.append({**row, 'path': image_path, 'image_number': images.index(image_path) + 1})
     if not frames:
         return {}
-    return {key: copy.deepcopy(review[key]) for key in ('project', 'video', 'sha256', 'timeline_in', 'fps', 'visual_findings', 'audio_auditioned', 'whole_clip_accepted') if key in review} | {'frames': frames, 'meaning': 'REDACTED_3002'}
+    return {key: copy.deepcopy(review[key]) for key in ('project', 'video', 'sha256', 'timeline_in', 'fps', 'visual_findings', 'audio_auditioned', 'whole_clip_accepted') if key in review} | {'frames': frames, 'meaning': 'REDACTED_272'}
 
 def _packaging_source_validity(work):
     sources = {}
@@ -2681,18 +2684,18 @@ def local_visual_repair_baseline(package_root, slot, story, operation_id):
     if not repair:
         return {}
     if repair.get('operation_id') != operation_id:
-        raise StageContractError('REDACTED_3003')
+        raise StageContractError('REDACTED_273')
     path = Path(repair['baseline_plan_path'])
     content = path.read_bytes()
     if hashlib.sha256(content).hexdigest() != repair['baseline_plan_sha256']:
-        raise StageContractError('REDACTED_3004')
+        raise StageContractError('REDACTED_274')
     plan = json.loads(content.decode('utf-8-sig'))
     if plan.get('package', {}).get('slot') != slot or Path(plan.get('package', {}).get('root', '')).resolve() != package_root.resolve():
-        raise StageContractError('REDACTED_3005')
-    record_path = Path(plan.get('packaging', {}).get('REDACTED_2832', {}).get('REDACTED_2426', ''))
+        raise StageContractError('REDACTED_275')
+    record_path = Path(plan.get('packaging', {}).get('REDACTED_92', {}).get('REDACTED_106', ''))
     if record_path.is_file():
-        plan['REDACTED_3006'] = read_json(record_path)
-        plan['_source_validity'] = _packaging_source_validity(plan['REDACTED_3006'].get('work_identity', {}))
+        plan['REDACTED_276'] = read_json(record_path)
+        plan['_source_validity'] = _packaging_source_validity(plan['REDACTED_276'].get('work_identity', {}))
     return plan
 
 def retain_local_framing_inputs(baseline, program):
@@ -2724,7 +2727,7 @@ def retain_packaging_color_inputs(package_root, slot, operation, program):
     kinds = set(rejection.get('material_kinds', []))
     if rejection.get('scope_kind') != 'packaging' or rejection.get('operation_id') != operation['operation_id'] or (not kinds) or kinds - {'sticker', 'sound', 'text', 'effect', 'transition'}:
         return []
-    record = Path(baseline.get('packaging', {}).get('REDACTED_2832', {}).get('REDACTED_2426', ''))
+    record = Path(baseline.get('packaging', {}).get('REDACTED_92', {}).get('REDACTED_106', ''))
     if not record.is_file():
         return []
     baseline['_source_validity'] = _packaging_source_validity(read_json(record).get('work_identity', {}))
@@ -2732,11 +2735,11 @@ def retain_packaging_color_inputs(package_root, slot, operation, program):
 
 def local_packaging_recovery(baseline, story, nodes, visual_evidence, anchors, editing_instruction, user_requirements):
     repair = story.get('local_visual_repair', {})
-    receipt = baseline.get('packaging', {}).get('REDACTED_2832', {})
-    path = Path(receipt.get('REDACTED_2426', ''))
+    receipt = baseline.get('packaging', {}).get('REDACTED_92', {})
+    path = Path(receipt.get('REDACTED_106', ''))
     if not repair or not path.is_file():
         return None
-    record = baseline.get('REDACTED_3006') or read_json(path)
+    record = baseline.get('REDACTED_276') or read_json(path)
     work = record.get('work_identity', {})
     current_nodes = [{'text': str(n.get('text', '')), 'voice_duration_us': int(n.get('voice', {}).get('duration_us', 0))} for n in nodes]
     if work.get('editing_instruction') != editing_instruction or work.get('user_requirements') != user_requirements or work.get('creative_goal') != story.get('creative_goal') or (len(work.get('nodes', [])) != len(current_nodes)) or (len(work.get('semantic_anchors_by_node') or []) != len(current_nodes)):
@@ -2777,7 +2780,7 @@ def local_packaging_recovery(baseline, story, nodes, visual_evidence, anchors, e
     if not scopes:
         return None
     raw = json.loads(record['response_text'])
-    return {'instruction': 'REDACTED_3007', 'review_feedback': repair['reviewed_reason'], 'previous_choices': {**copy.deepcopy(receipt), 'method': 'editing_model_v1', 'ordinary_captions': copy.deepcopy(raw['ordinary_captions'])}, 'component_changes_by_node': scopes, 'preserve_bgm': story.get('music_clock', {}).get('bgm_id') == receipt.get('bgm_id'), 'preserve_ordinary_captions': work.get('nodes') == current_nodes and work.get('semantic_anchors_by_node') == anchors}
+    return {'instruction': 'REDACTED_277', 'review_feedback': repair['reviewed_reason'], 'previous_choices': {**copy.deepcopy(receipt), 'method': 'editing_model_v1', 'ordinary_captions': copy.deepcopy(raw['ordinary_captions'])}, 'component_changes_by_node': scopes, 'preserve_bgm': story.get('music_clock', {}).get('bgm_id') == receipt.get('bgm_id'), 'preserve_ordinary_captions': work.get('nodes') == current_nodes and work.get('semantic_anchors_by_node') == anchors}
 
 def _packaging_rejection_for_native(record, slot, operation_id, plan_rejection=None):
     if str(record.get('operation_id', '')) != str(operation_id):
@@ -2805,11 +2808,11 @@ def _native_packaging_recovery_baseline(rejection, prior_plan):
         return copy.deepcopy(rejection)
     if choices.get('method') != 'reiyo_expression_v1':
         return copy.deepcopy(rejection or {})
-    receipt = (prior_plan or {}).get('packaging', {}).get('REDACTED_2832', {})
+    receipt = (prior_plan or {}).get('packaging', {}).get('REDACTED_92', {})
     decisions = receipt.get('decisions')
     if not isinstance(decisions, list):
         return {}
-    return {**copy.deepcopy(rejection), 'choices': {'method': 'editing_model_v1', 'decisions': copy.deepcopy(decisions), 'REDACTED_2426': receipt.get('REDACTED_2426', '')}}
+    return {**copy.deepcopy(rejection), 'choices': {'method': 'editing_model_v1', 'decisions': copy.deepcopy(decisions), 'REDACTED_106': receipt.get('REDACTED_106', '')}}
 
 def _native_packaging_layout_can_be_reused(prior_plan, audio_program, visual_program, reauthor):
     if prior_plan.get('audio_program') != audio_program:
@@ -2821,14 +2824,14 @@ def _native_packaging_layout_can_be_reused(prior_plan, audio_program, visual_pro
 
 def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, Any], copy_document: dict[str, Any], nodes: list[dict[str, Any]], audio_program: dict[str, Any], visual_program: dict[str, Any], *, runner: Any | None=None, excluded_bgm_ids: list[str] | None=None, picture_provider: Any | None=None, repair_baseline: dict[str, Any] | None=None, timeout_seconds: int=600) -> dict[str, Any] | None:
     operation = current_operation_for_package(package_root)
-    execution_record_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    execution_record_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     reauthor_native_packaging = bool(_native_packaging_rejection(package_root, slot, str(operation.get('operation_id', ''))))
-    if any(('REDACTED_2482' in node or 'editing_cues' in node or 'editing_material_bindings' in node for node in nodes)):
+    if any(('REDACTED_278' in node or 'editing_cues' in node or 'editing_material_bindings' in node for node in nodes)):
         if not reauthor_native_packaging:
             return None
         nodes = copy.deepcopy(nodes)
         for node in nodes:
-            for field in ('REDACTED_2482', 'editing_cues', 'editing_material_bindings', 'REDACTED_2422', 'editing_shot_intents'):
+            for field in ('REDACTED_278', 'editing_cues', 'editing_material_bindings', 'REDACTED_279', 'editing_shot_intents'):
                 node.pop(field, None)
     copy_reference = copy_document.get('reference_input')
     delivery_story = story.get('delivery_story')
@@ -2845,17 +2848,17 @@ def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, 
         execution_record = read_json(execution_record_path)
         if str(execution_record.get('operation_id', '')) == str(operation.get('operation_id', '')):
             expression_decision = copy.deepcopy(execution_record.get('result', {}).get('slot_packaging', {}).get(slot))
-            plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+            plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
             registered_plan = read_json(plan_path) if plan_path.is_file() else {}
             plan_rejection = registered_plan.get('workflow_rejection', {})
             if plan_rejection.get('scope_kind') != 'packaging':
                 plan_rejection = {}
             rejection = _packaging_rejection_for_native(execution_record, slot, operation['operation_id'], plan_rejection)
             if isinstance(rejection.get('choices'), dict) and rejection['choices'].get('method') == 'reiyo_expression_v1':
-                expression_revision_feedback = {key: copy.deepcopy(rejection[key]) for key in ('reason', 'source', 'operation_id', 'REDACTED_3001') if key in rejection}
+                expression_revision_feedback = {key: copy.deepcopy(rejection[key]) for key in ('reason', 'source', 'operation_id', 'REDACTED_271') if key in rejection}
             rejection = _native_packaging_recovery_baseline(rejection, registered_plan)
             if isinstance(rejection, dict) and str(rejection.get('operation_id', '')) == str(operation.get('operation_id', '')) and str(rejection.get('reason', '')).strip():
-                packaging_recovery_requirement = {'instruction': 'REDACTED_3008', 'review_feedback': str(rejection['reason']).strip(), 'previous_choices': copy.deepcopy(rejection.get('choices', {})), 'operation_id': str(operation['operation_id']), 'REDACTED_3000': rejection.get('REDACTED_3001', 0), **({'material_kinds': copy.deepcopy(rejection['material_kinds'])} if rejection.get('material_kinds') else {}), **({'visual_span_ids': copy.deepcopy(rejection['visual_span_ids'])} if rejection.get('visual_span_ids') else {}), **({'component_changes_by_node': copy.deepcopy(rejection['component_changes_by_node'])} if rejection.get('component_changes_by_node') else {})}
+                packaging_recovery_requirement = {'instruction': 'REDACTED_280', 'review_feedback': str(rejection['reason']).strip(), 'previous_choices': copy.deepcopy(rejection.get('choices', {})), 'operation_id': str(operation['operation_id']), 'REDACTED_270': rejection.get('REDACTED_271', 0), **({'material_kinds': copy.deepcopy(rejection['material_kinds'])} if rejection.get('material_kinds') else {}), **({'visual_span_ids': copy.deepcopy(rejection['visual_span_ids'])} if rejection.get('visual_span_ids') else {}), **({'component_changes_by_node': copy.deepcopy(rejection['component_changes_by_node'])} if rejection.get('component_changes_by_node') else {})}
     expression_resource_requests = _actionable_packaging_missing_resources(expression_decision)
     family_context = production_editing_context(story.get('editing_route') or operation.get('editing_routes_by_slot', {}).get(slot, 'voice_led'), operation=operation, slot=slot)
     creator_route = family_context['creator_ids']
@@ -2874,7 +2877,7 @@ def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, 
         semantic_anchors_by_node.append(rows)
     measured_semantic_anchors = semantic_anchors_by_node if semantic_anchors_by_node and all(semantic_anchors_by_node) else None
     canvas_pictures, canvas_images = (None, [])
-    prior_plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+    prior_plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
     prior_plan = (repair_baseline if repair_baseline is not None else local_visual_repair_baseline(package_root, slot, story, operation['operation_id'])) or (read_json(prior_plan_path) if prior_plan_path.is_file() else {})
     editing_instruction = visual_instruction_for_operation(operation, str(story.get('current_requirement', '')))
     user_requirements = execution_user_requirements_for_slot({'user_requirements': execution_user_requirements(current_requirement_for_package(package_root), operation)}, slot)
@@ -2970,7 +2973,7 @@ def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, 
                 if local_number in reference_image_numbers:
                     sheet['image_number'] = reference_image_numbers[local_number]
     family_context = context_for_goal(family_context, story.get('creative_goal'))
-    semantic_path = package_root / 'REDACTED_2950'
+    semantic_path = package_root / 'REDACTED_218'
     if not story.get('creative_goal') and semantic_path.is_file():
         semantic = read_json(semantic_path)
         if semantic.get('operation_id') == operation.get('operation_id'):
@@ -2985,22 +2988,47 @@ def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, 
             except ImportError:
                 import aheng_copy_authoring as model_authoring
             selection_runner = model_authoring.CodexRunner(timeout_seconds=timeout_seconds)
-        goal_record_path = package_root / 'QA' / 'REDACTED_3009' / f'{slot}-goal-response.json'
+        goal_record_path = package_root / 'QA' / 'REDACTED_281' / f'{slot}-goal-response.json'
+        from scripts.aheng_trained_editing import production_editing_runner
+        selection_runner = production_editing_runner(selection_runner)
         family_context = select_goal_context(family_context, {'slot': slot, 'script': [{'node': index, 'text': str(node.get('text', '')), 'voice_duration_us': int(node.get('voice', {}).get('duration_us', 0))} for index, node in enumerate(nodes)], 'visual_evidence': visual_evidence}, {'current_requirement': str(story.get('current_requirement', '')), 'editing_instruction': editing_instruction, 'user_requirements': user_requirements, 'work_type': copy.deepcopy(family_context.get('work_type'))}, runner=selection_runner, response_record_path=goal_record_path, images=canvas_images, select_materials=False)
-    record_path = package_root / 'QA' / 'REDACTED_3009' / f'{slot}REDACTED_3010'
+    system_reference = family_context.get('reference_binding_method') == 'system_goal_selection'
+    if system_reference:
+        from scripts.aheng_editing_model import attach_selected_reference_evidence
+        canvas_images = attach_selected_reference_evidence(family_context, canvas_images)
+    record_path = package_root / 'QA' / 'REDACTED_281' / f'{slot}REDACTED_282'
     from scripts.aheng_edit_intent import planned_source_audio_observations
     current_source_audio = planned_source_audio_observations(package_root, story, visual_program, analyze_missing=True)
+    if story.get('editing_route') == 'music_led' and current_source_audio:
+        blocked_audio = _discarded_speech_spans(package_root, read_json(package_root / 'REDACTED_283'), visual_program['spans'])
+        current_source_audio = [row for row in current_source_audio if row['visual_span_id'] not in blocked_audio]
     applied_color_grades = [{'visual_span_id': span['visual_span_id'], 'color_grade': copy.deepcopy(span.get('color_grade', {}))} for span in (visual_program or {}).get('spans', [])]
-    work_identity = {'stage': 'content_package_editing_model', 'applied_color_grades': applied_color_grades, 'current_source_audio': current_source_audio, 'work_type': copy.deepcopy(family_context.get('work_type')), 'ordinary_caption_native_styles': native_ordinary_caption_styles(), 'contract_version': 10, 'editing_instruction': editing_instruction, 'user_requirements': user_requirements, 'previous_plan_screen_texts': previous_screen_texts, 'expression_decision': expression_decision, 'expression_resource_requests': expression_resource_requests, **({'expression_revision_feedback': expression_revision_feedback} if expression_revision_feedback else {}), **({'REDACTED_2518': packaging_recovery_requirement} if packaging_recovery_requirement else {}), 'current_editing_reference': current_editing_reference, **upstream_editing_evidence, 'package_root': str(package_root.resolve()), 'slot': slot, 'creator_id': receipt_creator_id, 'creator_ids': list(creator_route), 'editing_family': family_context['editing_family'], 'music_clock': copy.deepcopy(story.get('music_clock', {})), 'creative_goal': copy.deepcopy(family_context.get('creative_goal')), 'editing_runtime': str(story.get('editing_runtime') or 'jianying_local'), 'model_routing_sample_id': reference_sample_id, 'excluded_bgm_ids': list(excluded_bgm_ids or []), 'nodes': [{'text': str(node.get('text', '')), 'voice_duration_us': int(node.get('voice', {}).get('duration_us', 0))} for node in nodes], 'visual_evidence': visual_evidence, 'semantic_anchors_by_node': measured_semantic_anchors, **({'current_canvas_pictures': canvas_pictures} if canvas_pictures is not None else {})}
+    work_identity = {'stage': 'content_package_editing_model', 'applied_color_grades': applied_color_grades, 'current_source_audio': current_source_audio, 'work_type': copy.deepcopy(family_context.get('work_type')), 'ordinary_caption_native_styles': native_ordinary_caption_styles(), 'contract_version': 10, 'editing_instruction': editing_instruction, 'user_requirements': user_requirements, 'previous_plan_screen_texts': previous_screen_texts, 'expression_decision': expression_decision, 'expression_resource_requests': expression_resource_requests, **({'expression_revision_feedback': expression_revision_feedback} if expression_revision_feedback else {}), **({'REDACTED_269': packaging_recovery_requirement} if packaging_recovery_requirement else {}), 'current_editing_reference': current_editing_reference, **upstream_editing_evidence, 'package_root': str(package_root.resolve()), 'slot': slot, 'creator_id': receipt_creator_id, 'creator_ids': list(creator_route), 'editing_family': family_context['editing_family'], 'music_clock': copy.deepcopy(story.get('music_clock', {})), 'creative_goal': copy.deepcopy(family_context.get('creative_goal')), 'editing_runtime': str(story.get('editing_runtime') or 'jianying_local'), 'model_routing_sample_id': reference_sample_id, 'excluded_bgm_ids': list(excluded_bgm_ids or []), 'nodes': [{'text': str(node.get('text', '')), 'voice_duration_us': int(node.get('voice', {}).get('duration_us', 0))} for node in nodes], 'visual_evidence': visual_evidence, 'semantic_anchors_by_node': measured_semantic_anchors, **({'current_canvas_pictures': canvas_pictures} if canvas_pictures is not None else {})}
     from scripts.jianying.plan_builder import PACKAGING_LANDING_TARGET
     from scripts.aheng_product_cover import uses_subject_cover
     from scripts.aheng_expression_timing import native_timing_enabled
     learned_timing = native_timing_enabled() and (not packaging_recovery_requirement)
     scoped_kinds = set((packaging_recovery_requirement or {}).get('material_kinds', []))
-    require_packaging_landings = not learned_timing and (not expression_reference) and (story.get('conversion_mode') in {'long_conversion', 'real_voice_short_conversion'}) and (story.get('editing_route') != 'music_led') and (not uses_subject_cover(package_root)) and (not prior_plan or {'sound', 'effect', 'sticker'} <= scoped_kinds or bool(prior_plan.get('project', {}).get('packaging_landing_targets')))
+    excerpt = operation.get('kind') == 'cloud_cut_tts' and operation.get('script_approval_evidence', {}).get('kind') == 'confirmed_voice_bundle' and (len(nodes) == 1) and (0 < int(nodes[0].get('voice', {}).get('duration_us', 0)) < 10000000) and (not (prior_plan or {}).get('project', {}).get('packaging_landing_targets'))
+    if excerpt:
+        work_identity['locked_excerpt'] = True
+    require_packaging_landings = not excerpt and (not learned_timing) and (not (expression_reference or system_reference)) and (story.get('conversion_mode') in {'long_conversion', 'real_voice_short_conversion'}) and (story.get('editing_route') != 'music_led') and (not uses_subject_cover(package_root)) and (not prior_plan or {'sound', 'effect', 'sticker'} <= scoped_kinds or bool(prior_plan.get('project', {}).get('packaging_landing_targets')))
     if require_packaging_landings:
         work_identity['packaging_landing_targets'] = dict(PACKAGING_LANDING_TARGET)
-    decision = decide_content_package_editing(creator_route, nodes, visual_evidence, editing_family=family_context['editing_family'], reference_sample_id=reference_sample_id, content_package_context={'slot': slot, 'bgm_selection_key': f"{operation['operation_id']}:{slot}", 'current_source_audio': current_source_audio, 'packaging_landing_targets': work_identity.get('packaging_landing_targets'), 'expression_timing_policy': 'reference_context_v1' if expression_reference else '', 'applied_color_grades': applied_color_grades, 'editing_reference_context': family_context, 'creative_goal': copy.deepcopy(family_context.get('creative_goal')), 'creative_treatments': [{key: copy.deepcopy(beat[key]) for key in ('delivery_event_id', 'creative_treatment', 'timing_basis') if key in beat} for beat in story.get('delivery_story', {}).get('beats', [])], 'music_clock': copy.deepcopy(story.get('music_clock', {})), 'bgm_id': story.get('music_clock', {}).get('bgm_id', ''), 'music_source_start_us': story.get('music_clock', {}).get('music_source_start_us', 0), 'editing_runtime': str(story.get('editing_runtime') or 'jianying_local'), 'current_requirement': story.get('current_requirement', ''), 'current_editing_instruction': editing_instruction, 'user_requirements': user_requirements, 'previous_plan_screen_texts': previous_screen_texts, 'expression_decision': expression_decision, 'expression_resource_requests': expression_resource_requests, **({'expression_revision_feedback': expression_revision_feedback} if expression_revision_feedback else {}), **({'REDACTED_2518': packaging_recovery_requirement} if packaging_recovery_requirement else {}), 'current_editing_reference': current_editing_reference, **upstream_editing_evidence, 'conversion_mode': story.get('conversion_mode', ''), 'approved_copy_title': copy_document.get('title', ''), 'approved_node_count': len(nodes), 'total_voice_duration_us': sum((int(node.get('voice', {}).get('duration_us', 0)) for node in nodes)), 'excluded_bgm_ids': list(excluded_bgm_ids or [])}, semantic_anchors_by_node=measured_semantic_anchors, current_canvas_pictures=canvas_pictures, images=canvas_images, runner=runner, **{} if runner is not None else {'REDACTED_2426': record_path, 'work_identity': work_identity}, timeout_seconds=timeout_seconds)
+    expression_evidence = {}
+    if operation.get('editorial_reference_policy') == 'verified_work_v1' and (not prior_plan) and (story.get('editing_route') != 'music_led') and measured_semantic_anchors and visual_program:
+        from scripts.aheng_expression_probe import evidence
+        expression_evidence = evidence(nodes, audio_program, visual_program, motion=True)
+        work_identity['expression_evidence'] = expression_evidence
+    decision = decide_content_package_editing(creator_route, nodes, visual_evidence, editing_family=family_context['editing_family'], reference_sample_id=reference_sample_id, content_package_context={'slot': slot, 'bgm_selection_key': f"{operation['operation_id']}:{slot}", **({'expression_evidence': expression_evidence} if expression_evidence else {}), **({'take_audio_root': str(package_root)} if operation.get('editorial_reference_policy') == 'verified_work_v1' else {}), 'current_source_audio': current_source_audio, 'packaging_landing_targets': work_identity.get('packaging_landing_targets'), 'expression_timing_policy': 'reference_context_v1' if expression_reference or system_reference else '', 'applied_color_grades': applied_color_grades, 'editing_reference_context': family_context, 'creative_goal': copy.deepcopy(family_context.get('creative_goal')), 'creative_treatments': [{key: copy.deepcopy(beat[key]) for key in ('delivery_event_id', 'creative_treatment', 'timing_basis') if key in beat} for beat in story.get('delivery_story', {}).get('beats', [])], 'music_clock': copy.deepcopy(story.get('music_clock', {})), 'bgm_id': story.get('music_clock', {}).get('bgm_id', ''), 'music_source_start_us': story.get('music_clock', {}).get('music_source_start_us', 0), 'editing_runtime': str(story.get('editing_runtime') or 'jianying_local'), 'current_requirement': story.get('current_requirement', ''), 'current_editing_instruction': editing_instruction, 'user_requirements': user_requirements, 'previous_plan_screen_texts': previous_screen_texts, 'expression_decision': expression_decision, 'expression_resource_requests': expression_resource_requests, **({'expression_revision_feedback': expression_revision_feedback} if expression_revision_feedback else {}), **({'REDACTED_269': packaging_recovery_requirement} if packaging_recovery_requirement else {}), 'current_editing_reference': current_editing_reference, **upstream_editing_evidence, 'conversion_mode': story.get('conversion_mode', ''), 'approved_copy_title': copy_document.get('title', ''), 'approved_node_count': len(nodes), 'total_voice_duration_us': sum((int(node.get('voice', {}).get('duration_us', 0)) for node in nodes)), 'excluded_bgm_ids': list(excluded_bgm_ids or [])}, semantic_anchors_by_node=measured_semantic_anchors, current_canvas_pictures=canvas_pictures, images=canvas_images, runner=runner, **{} if runner is not None else {'REDACTED_106': record_path, 'work_identity': work_identity}, timeout_seconds=timeout_seconds)
+    if decision.get('same_take_sounds'):
+        from scripts.aheng_edit_intent import same_take_points, compile_take_sounds
+        from scripts.aheng_editing_model import observed_sample_landings
+        points = same_take_points(current_source_audio, observed_sample_landings(canvas_pictures))
+        excluded = []
+        decision['take_audio_items'] = compile_take_sounds(package_root, points, decision['same_take_sounds'], rejected=excluded)
+        if excluded:
+            decision['excluded_take_sounds'] = excluded
     actual_record_path: Path | None = None
     if runner is None:
         try:
@@ -3008,11 +3036,13 @@ def apply_creator_editing_model(package_root: Path, slot: str, story: dict[str, 
         except ImportError:
             from aheng_copy_authoring import saved_response_record_for_work
         actual_record_path = saved_response_record_for_work(record_path, work_identity)
-    decision['REDACTED_2426'] = str(actual_record_path or record_path) if runner is None else ''
+    decision['REDACTED_106'] = str(actual_record_path or record_path) if runner is None else ''
+    if operation.get('editorial_reference_policy') == 'verified_work_v1':
+        decision['measured_sticker_previews'] = {row['material_id']: {'sampled_frames': [{k: frame[k] for k in ('canvas_size_px', 'visible_bounds_px') if k in frame} for frame in row.get('sampled_frames', [])]} for row in work_identity.get('material_visual_previews', []) if str(row.get('material_id', '')).startswith('REDACTED_284') and row.get('sampled_frames')}
     if require_packaging_landings:
         decision['packaging_landing_targets'] = dict(PACKAGING_LANDING_TARGET)
     if packaging_recovery_requirement:
-        decision['REDACTED_2518'] = copy.deepcopy(packaging_recovery_requirement)
+        decision['REDACTED_269'] = copy.deepcopy(packaging_recovery_requirement)
     if expression_resource_requests:
         decision['expression_resource_requests'] = copy.deepcopy(expression_resource_requests)
     return decision
@@ -3031,14 +3061,14 @@ def clear_committed_native_packaging_rejections(package_root, slots, operation_i
         if not (isinstance(rejection, dict) and rejection.get('operation_id') == operation_id and isinstance(rejection.get('choices'), dict) and (rejection['choices'].get('method') == 'editing_model_v1')):
             continue
         saved_plan = assert_current_stage(package_root, 'execution', slot)
-        marker = saved_plan.get('packaging', {}).get('REDACTED_2832', {}).get('REDACTED_2518', {})
+        marker = saved_plan.get('packaging', {}).get('REDACTED_92', {}).get('REDACTED_269', {})
         if marker.get('operation_id') == operation_id:
             pending.pop(slot)
             cleared.append(slot)
     if cleared:
         if not pending:
             record.pop('packaging_rejection', None)
-        write_json_batch({model_result_path: record}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({model_result_path: record}, allowed_root=package_root / 'REDACTED_83')
     return cleared
 
 def _protect_food_framing_curve(span, points):
@@ -3063,7 +3093,7 @@ def _protect_food_framing_curve(span, points):
     if not food_safe(protected_base):
         analytic = food_crop({'food_framing': food, 'source_dimensions': dimensions})
         if not analytic or not food_safe(analytic):
-            raise StageContractError('REDACTED_3011')
+            raise StageContractError('REDACTED_285')
         protected_base = {key: analytic[key] for key in ('scale', 'transform_x', 'transform_y')}
     return {offset: values if food_safe(values) else dict(protected_base) for offset, values in points.items()}
 
@@ -3082,37 +3112,37 @@ def refresh_visual_editing_bindings(nodes, audio_program, visual_program):
         for comparison in node.get('editing_picture_windows', []):
             span_id = comparison['visual_span_id']
             if span_id not in windows:
-                raise StageContractError('REDACTED_3012')
+                raise StageContractError('REDACTED_286')
             span = spans_by_id[span_id]
             panels = comparison['panels']
             if not 2 <= len(panels) <= 4:
-                raise StageContractError('REDACTED_3013')
+                raise StageContractError('REDACTED_287')
             converted = []
             for panel in panels:
                 for key in ('source_crop', 'canvas_box'):
                     box = panel[key]
                     if any((type(box.get(k)) not in (int, float) or not 0 <= box[k] <= 1 for k in ('x', 'y', 'width', 'height'))) or box['width'] <= 0 or box['height'] <= 0 or (box['x'] + box['width'] > 1) or (box['y'] + box['height'] > 1):
-                        raise StageContractError('REDACTED_3014')
+                        raise StageContractError('REDACTED_288')
                 item = {key: copy.deepcopy(panel[key]) for key in ('source_crop', 'canvas_box')}
                 at = panel.get('freeze_source_time_us')
                 if at is not None:
                     if type(at) is not int or not int(span['source_start_us']) <= at < int(span['source_end_us']):
-                        raise StageContractError('REDACTED_3015')
+                        raise StageContractError('REDACTED_289')
                     item['freeze_frame'] = {'source_time_us': at, 'source_end_us': int(span['source_end_us'])}
                 converted.append(item)
             span['picture_windows'] = converted
         for fade in node.get('editing_picture_fades', []):
             span_id = fade['visual_span_id']
             if span_id not in windows:
-                raise StageContractError('REDACTED_3016')
+                raise StageContractError('REDACTED_290')
             span = spans_by_id[span_id]
             duration = int(span['timeline_end_us']) - int(span['timeline_start_us'])
             fade_in, fade_out = (fade['fade_in_us'], fade['fade_out_us'])
             if any((type(value) is not int or value < 0 for value in (fade_in, fade_out))) or fade_in + fade_out > duration:
-                raise StageContractError('REDACTED_3017')
+                raise StageContractError('REDACTED_291')
             alpha = float((span.get('clip_settings') or {}).get('alpha', 1.0))
             if not 0 <= alpha <= 1:
-                raise StageContractError('REDACTED_3018')
+                raise StageContractError('REDACTED_292')
             points = {0: 0.0 if fade_in else alpha, duration: 0.0 if fade_out else alpha}
             if fade_in:
                 points[fade_in] = alpha
@@ -3122,7 +3152,7 @@ def refresh_visual_editing_bindings(nodes, audio_program, visual_program):
         for curve in node.get('editing_framing_curves', []):
             span_id = curve['visual_span_id']
             if span_id not in windows:
-                raise StageContractError('REDACTED_3019')
+                raise StageContractError('REDACTED_293')
             span = spans_by_id[span_id]
             left, right = (int(span['timeline_start_us']), int(span['timeline_end_us']))
             landings = {'span_start': left, 'span_end': right, **{name: point['timeline_us'] for name, point in project_action_landmarks(span).items()}}
@@ -3131,24 +3161,24 @@ def refresh_visual_editing_bindings(nodes, audio_program, visual_program):
                 at = landings.get(point['at'])
                 values = {key: point[key] for key in ('scale', 'transform_x', 'transform_y')}
                 if at is None or not left <= at <= right or any((type(value) not in (int, float) or not -3 <= value <= 3 for value in values.values())) or (not 1 <= values['scale'] <= 3):
-                    raise StageContractError('REDACTED_3020')
+                    raise StageContractError('REDACTED_294')
                 offset = at - left
                 if offset in points and points[offset] != values:
-                    raise StageContractError('REDACTED_3021')
+                    raise StageContractError('REDACTED_295')
                 points[offset] = values
             if len(points) < 2:
-                raise StageContractError('REDACTED_3022')
+                raise StageContractError('REDACTED_296')
             from scripts.visual_framing import fit_composition_translation
             dimensions = span.get('source_dimensions') or {}
             if not dimensions.get('width') or not dimensions.get('height'):
-                raise StageContractError('REDACTED_3023')
+                raise StageContractError('REDACTED_297')
             points = {offset: fit_composition_translation(values, dimensions) for offset, values in points.items()}
             points = _protect_food_framing_curve(span, points)
             span['framing_keyframes'] = [{'offset_us': offset, 'clip_settings': {'scale_x': values['scale'], 'scale_y': values['scale'], 'transform_x': values['transform_x'], 'transform_y': values['transform_y']}} for offset, values in sorted(points.items())]
         for curve in node.get('editing_color_curves', []):
             span_id, control = (curve['visual_span_id'], curve['control'])
             if span_id not in windows or control not in NATIVE_COLOR_CURVE_CONTROLS:
-                raise StageContractError('REDACTED_3024')
+                raise StageContractError('REDACTED_298')
             span = spans_by_id[span_id]
             left, right = (int(span['timeline_start_us']), int(span['timeline_end_us']))
             landings = {'span_start': left, 'span_end': right, **{name: point['timeline_us'] for name, point in project_action_landmarks(span).items()}}
@@ -3156,27 +3186,27 @@ def refresh_visual_editing_bindings(nodes, audio_program, visual_program):
             for point in curve['points']:
                 at, value = (landings.get(point['at']), point['value'])
                 if at is None or not left <= at <= right or type(value) not in (int, float) or (not -100 <= value <= 100):
-                    raise StageContractError('REDACTED_3025')
+                    raise StageContractError('REDACTED_299')
                 offset = at - left
                 if offset in points and points[offset] != value:
-                    raise StageContractError('REDACTED_3026')
+                    raise StageContractError('REDACTED_300')
                 points[offset] = value
             if len(points) < 2:
-                raise StageContractError('REDACTED_3027')
+                raise StageContractError('REDACTED_301')
             span['color_grade'].setdefault('keyframes', {})[control] = [{'offset_us': offset, 'value': value} for offset, value in sorted(points.items())]
         for intent in node.get('editing_shot_intents', []):
             span_id = intent.get('visual_span_id')
             if span_id is not None:
                 if span_id not in windows:
-                    raise StageContractError(f'REDACTED_3028{span_id}')
+                    raise StageContractError(f'REDACTED_302{span_id}')
                 intent['visible_window'] = copy.deepcopy(windows[span_id])
-        for field in ('REDACTED_2422', 'editing_material_bindings', 'capcut_sound_effect_bindings', 'capcut_video_effect_bindings'):
+        for field in ('REDACTED_279', 'editing_material_bindings', 'capcut_sound_effect_bindings', 'capcut_video_effect_bindings'):
             for binding in node.get(field, []):
                 span_id = binding.get('visual_span_id')
                 if span_id is None:
                     continue
                 if span_id not in windows:
-                    raise StageContractError(f'REDACTED_3029{span_id}')
+                    raise StageContractError(f'REDACTED_303{span_id}')
                 binding['visible_window'] = copy.deepcopy(windows[span_id])
                 if binding.get('text_display_scope') == 'selected_shot':
                     binding['text_window'] = copy.deepcopy(windows[span_id])
@@ -3193,12 +3223,12 @@ def refresh_visual_editing_bindings(nodes, audio_program, visual_program):
                             from scripts.aheng_editing_model import project_action_landmarks
                             source_point = project_action_landmarks(spans_by_id[span_id]).get('action_apex')
                         if source_point is None:
-                            raise ValueError('REDACTED_3030')
+                            raise ValueError('REDACTED_304')
                         point = project_observed_frame(spans_by_id[span_id], source_point)
                     except (KeyError, ValueError) as exc:
-                        raise StageContractError(f'REDACTED_3031{span_id}: {exc}') from exc
+                        raise StageContractError(f'REDACTED_305{span_id}: {exc}') from exc
                     if not windows[span_id]['timeline_start_us'] <= point < windows[span_id]['timeline_end_us']:
-                        raise StageContractError(f'REDACTED_3032{span_id}')
+                        raise StageContractError(f'REDACTED_306{span_id}')
                     binding['anchor_offset_us'] = point - start
                     if binding.get('observed_action_landmark'):
                         binding['observed_action_landmark']['timeline_us'] = point
@@ -3221,13 +3251,13 @@ def apply_native_ordinary_caption_style(caption_spec, selection):
         return caption_spec
     style = styles.get(style_id)
     if style is None:
-        raise StageContractError('REDACTED_3033' + style_id)
+        raise StageContractError('REDACTED_307' + style_id)
     font = copy.deepcopy(style['font_resource'])
     path = Path(font['path'])
     if not path.is_absolute():
         path = WORKSPACE_ROOT / path
     if not path.is_file():
-        raise StageContractError('REDACTED_3034' + str(path))
+        raise StageContractError('REDACTED_308' + str(path))
     font['path'] = str(path.resolve())
     result = copy.deepcopy(caption_spec)
     anchor = copy.deepcopy(caption_spec.get('clip_settings', {}))
@@ -3258,7 +3288,7 @@ def apply_native_ordinary_caption_style(caption_spec, selection):
         for binding in selection['phrase_bindings']:
             bound = styles.get(binding['native_style_id'])
             if not bound or not bound.get('font_resource'):
-                raise StageContractError('REDACTED_3035')
+                raise StageContractError('REDACTED_309')
             clip = copy.deepcopy(bound.get('clip_settings', {}))
             clip.update(transform_x=anchor_x, transform_y=anchor_y, scale_x=float(binding['scale']), scale_y=float(binding['scale']))
             result['phrase_bindings'].append({**copy.deepcopy(binding), 'center_x': (anchor_x + 1) / 2, 'center_y': (1 - anchor_y) / 2, 'style': {**{key: copy.deepcopy(bound[key]) for key in ('font_resource', 'text_style', 'font_size', 'shadow', 'border') if key in bound}, 'clip_settings': clip}})
@@ -3267,7 +3297,7 @@ def apply_native_ordinary_caption_style(caption_spec, selection):
 def _sticker_motion_keyframes(points, start_us, end_us):
     times = [point['node_offset_us'] for point in points]
     if len(times) < 2 or any((b <= a for a, b in zip(times, times[1:]))) or (not times[0] <= start_us < end_us <= times[-1]):
-        raise StageContractError('REDACTED_3036')
+        raise StageContractError('REDACTED_310')
 
     def at(time_us):
         for left, right in zip(points, points[1:]):
@@ -3275,17 +3305,17 @@ def _sticker_motion_keyframes(points, start_us, end_us):
             if a <= time_us <= b:
                 ratio = (time_us - a) / (b - a)
                 return {key: value + ratio * (right['clip_settings'][key] - value) for key, value in left['clip_settings'].items()}
-        raise StageContractError('REDACTED_3037')
+        raise StageContractError('REDACTED_311')
     return [{'offset_us': stamp - start_us, 'clip_settings': at(stamp)} for stamp in sorted({start_us, end_us, *(t for t in times if start_us < t < end_us)})]
 
 def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     index = config.get('material_index', {})
     if not isinstance(index, dict):
-        raise StageContractError('REDACTED_3038')
-    recipes = config.get('REDACTED_2517', {})
+        raise StageContractError('REDACTED_312')
+    recipes = config.get('REDACTED_93', {})
     if not isinstance(recipes, dict):
-        raise StageContractError('REDACTED_3039')
-    resolved: dict[str, list[dict[str, Any]]] = {'sfx': [], 'effects': [], 'stickers': [], 'references': [], 'effect_captions': [], 'transitions': [], 'bgm_hints': [], 'REDACTED_3040': []}
+        raise StageContractError('REDACTED_313')
+    resolved: dict[str, list[dict[str, Any]]] = {'sfx': [], 'effects': [], 'stickers': [], 'references': [], 'effect_captions': [], 'transitions': [], 'bgm_hints': [], 'REDACTED_314': []}
     for node_index, node in enumerate(nodes):
         cues = copy.deepcopy(node.get('editing_cues', []))
         for binding in node.get('editing_material_bindings', []):
@@ -3294,113 +3324,113 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
             if binding.get('effect_caption_text') is not None:
                 cue['text'] = str(binding['effect_caption_text']).strip()
             cues.append(cue)
-        recipe_bindings = node.get('REDACTED_2422', [])
-        recipe_ids = node.get('REDACTED_2482', [])
+        recipe_bindings = node.get('REDACTED_279', [])
+        recipe_ids = node.get('REDACTED_278', [])
         if recipe_ids not in (None, []) and (not isinstance(recipe_ids, list)):
-            raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3041')
+            raise StageContractError(f'REDACTED_315{node_index}REDACTED_316')
         if recipe_bindings not in (None, []) and (not isinstance(recipe_bindings, list)):
-            raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3042')
-        resolved_recipe_bindings = recipe_bindings if recipe_bindings else [{'REDACTED_2419': recipe_id} for recipe_id in recipe_ids or []]
+            raise StageContractError(f'REDACTED_315{node_index}REDACTED_317')
+        resolved_recipe_bindings = recipe_bindings if recipe_bindings else [{'REDACTED_318': recipe_id} for recipe_id in recipe_ids or []]
         for binding in resolved_recipe_bindings:
-            recipe_id = str(binding.get('REDACTED_2419', ''))
+            recipe_id = str(binding.get('REDACTED_318', ''))
             recipe = recipes.get(str(recipe_id))
             if not isinstance(recipe, dict):
-                raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3043{recipe_id}')
+                raise StageContractError(f'REDACTED_315{node_index}REDACTED_319{recipe_id}')
             component_ids = binding.get('component_material_ids')
             if component_ids is not None and (not isinstance(component_ids, list) or not component_ids or len(component_ids) != len(set(component_ids)) or set(component_ids) - {part['material_id'] for part in recipe.get('materials', [])}):
-                raise StageContractError('REDACTED_3044')
-            if binding.get('replaces_expression_sound_index') is not None and (not any((str(component.get('material_id', '')).startswith(('REDACTED_2507', 'REDACTED_3045')) for component in recipe.get('materials', []) if component_ids is None or component['material_id'] in component_ids))):
-                raise StageContractError('REDACTED_3046')
-            resolved['REDACTED_3040'].append({'node': node_index, 'REDACTED_2419': str(recipe_id), 'apply_only_when': recipe.get('apply_only_when'), **{key: copy.deepcopy(binding[key]) for key in ('semantic_anchor_id', 'visual_span_id', 'timing_basis', 'anchor_offset_us', 'visual_sample_id', 'observed_visual_sample', 'text_display_scope', 'text_window', 'component_material_ids') if key in binding}, **({'shot_intent': copy.deepcopy(binding['shot_intent'])} if 'shot_intent' in binding else {})})
+                raise StageContractError('REDACTED_320')
+            if binding.get('replaces_expression_sound_index') is not None and (not any((str(component.get('material_id', '')).startswith(('REDACTED_321', 'REDACTED_322')) for component in recipe.get('materials', []) if component_ids is None or component['material_id'] in component_ids))):
+                raise StageContractError('REDACTED_323')
+            resolved['REDACTED_314'].append({'node': node_index, 'REDACTED_318': str(recipe_id), 'apply_only_when': recipe.get('apply_only_when'), **{key: copy.deepcopy(binding[key]) for key in ('semantic_anchor_id', 'visual_span_id', 'timing_basis', 'anchor_offset_us', 'visual_sample_id', 'observed_visual_sample', 'text_display_scope', 'text_window', 'component_material_ids') if key in binding}, **({'shot_intent': copy.deepcopy(binding['shot_intent'])} if 'shot_intent' in binding else {})})
             for component in recipe.get('materials', []):
                 if 'component_material_ids' in binding and component['material_id'] not in binding['component_material_ids']:
                     continue
                 cue = copy.deepcopy(component)
-                cue['REDACTED_2419'] = str(recipe_id)
+                cue['REDACTED_318'] = str(recipe_id)
                 cue.update({key: copy.deepcopy(binding[key]) for key in ('semantic_anchor_id', 'visual_span_id', 'timing_basis', 'visual_sample_id', 'observed_visual_sample', 'visible_window', 'sticker_placement', 'sticker_motion_points', 'text_layout', 'text_display_scope', 'text_duration_us', 'text_window', 'expression_request_indices', 'effect_duration_us') if key in binding})
-                if str(cue.get('material_id', '')).startswith(('REDACTED_2507', 'REDACTED_3045')):
+                if str(cue.get('material_id', '')).startswith(('REDACTED_321', 'REDACTED_322')):
                     if 'replaces_expression_sound_index' in binding:
                         cue['replaces_expression_sound_index'] = binding['replaces_expression_sound_index']
                 if 'shot_intent' in binding:
                     cue['shot_intent'] = copy.deepcopy(binding['shot_intent'])
                 if 'anchor_offset_us' in binding:
                     cue['offset_us'] = int(binding['anchor_offset_us'])
-                if binding.get('effect_caption_text') is not None and str(cue.get('material_id', '')).startswith(('REDACTED_2392', 'REDACTED_2488')):
+                if binding.get('effect_caption_text') is not None and str(cue.get('material_id', '')).startswith(('REDACTED_324', 'REDACTED_325')):
                     cue['text'] = str(binding['effect_caption_text']).strip()
                 cues.append(cue)
         if cues in (None, []):
             continue
         if not isinstance(cues, list):
-            raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3047')
+            raise StageContractError(f'REDACTED_315{node_index}REDACTED_326')
         for cue in cues:
             if not isinstance(cue, dict):
-                raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3048')
+                raise StageContractError(f'REDACTED_315{node_index}REDACTED_327')
             material_id = str(cue.get('material_id', '')).strip()
             material = index.get(material_id)
             if not isinstance(material, dict):
-                raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3049{material_id}')
+                raise StageContractError(f'REDACTED_315{node_index}REDACTED_328{material_id}')
             effect_parameters = cue.get('effect_parameters')
             sound_parameters = cue.get('sound_parameters')
-            if cue.get('replaces_expression_sound_index') is not None and (not material_id.startswith(('REDACTED_2507', 'REDACTED_3045')) or type(cue['replaces_expression_sound_index']) is not int):
-                raise StageContractError('REDACTED_3050')
-            if sound_parameters is not None and (not material_id.startswith(('REDACTED_2507', 'REDACTED_3045')) or not isinstance(sound_parameters, dict)):
-                raise StageContractError(f'REDACTED_3051{material_id}')
+            if cue.get('replaces_expression_sound_index') is not None and (not material_id.startswith(('REDACTED_321', 'REDACTED_322')) or type(cue['replaces_expression_sound_index']) is not int):
+                raise StageContractError('REDACTED_329')
+            if sound_parameters is not None and (not material_id.startswith(('REDACTED_321', 'REDACTED_322')) or not isinstance(sound_parameters, dict)):
+                raise StageContractError(f'REDACTED_330{material_id}')
             if effect_parameters is not None:
                 controls = {row['name']: row for row in material.get('adjustable_parameters', [])}
-                if not material_id.startswith('REDACTED_3052') or not isinstance(effect_parameters, list):
-                    raise StageContractError(f'REDACTED_3053{material_id}')
+                if not material_id.startswith('REDACTED_331') or not isinstance(effect_parameters, list):
+                    raise StageContractError(f'REDACTED_332{material_id}')
                 names = set()
                 for parameter in effect_parameters:
                     name = parameter.get('name') if isinstance(parameter, dict) else None
                     value = parameter.get('value') if isinstance(parameter, dict) else None
                     if name not in controls or name in names or isinstance(value, bool) or (not isinstance(value, (int, float))) or (not 0 <= value <= 100):
-                        raise StageContractError(f'REDACTED_3054{material_id}/{name}')
+                        raise StageContractError(f'REDACTED_333{material_id}/{name}')
                     names.add(name)
             offset_us = int(cue.get('offset_us', node.get('editing_anchor_offset_us', 0)))
             if offset_us < 0:
-                raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3055{material_id}')
+                raise StageContractError(f'REDACTED_315{node_index}REDACTED_334{material_id}')
             availability = str(material.get('availability', ''))
             selection = {'material_id': material_id, 'catalog_id': 'aheng_editing_materials_v1', 'model_cue': copy.deepcopy(cue)}
-            if material_id.startswith(('REDACTED_2507', 'REDACTED_3045')):
+            if material_id.startswith(('REDACTED_321', 'REDACTED_322')):
                 path = str(material.get('path') or material.get('audio_target_clip') or '')
                 if availability not in {'executable_local_file', 'executable_local_file_by_exact_id'} or not Path(path).is_file():
-                    raise StageContractError(f'REDACTED_3056{material_id}')
-                if material_id.startswith('REDACTED_3045') and (not bool(cue.get('exact_reference_selection'))):
-                    raise StageContractError(f'REDACTED_3057{material_id}')
+                    raise StageContractError(f'REDACTED_335{material_id}')
+                if material_id.startswith('REDACTED_322') and (not bool(cue.get('exact_reference_selection'))):
+                    raise StageContractError(f'REDACTED_336{material_id}')
                 material_duration_us = int(material.get('duration_us') or 0)
                 source_offset_us = (sound_parameters or {}).get('source_offset_us')
                 if source_offset_us is None:
                     source_offset_us = 0
                 if type(source_offset_us) is not int or source_offset_us < 0 or (material_duration_us > 0 and source_offset_us >= material_duration_us) or (material_duration_us <= 0 and source_offset_us != 0):
-                    raise StageContractError(f'REDACTED_3058{material_id}')
+                    raise StageContractError(f'REDACTED_337{material_id}')
                 available_us = material_duration_us - source_offset_us
                 requested_duration_us = int(cue.get('duration_us') or material_duration_us)
                 explicit_duration_us = (sound_parameters or {}).get('duration_us')
                 if explicit_duration_us is not None:
                     if type(explicit_duration_us) is not int or not 0 < explicit_duration_us <= available_us:
-                        raise StageContractError(f'REDACTED_3059{material_id}')
+                        raise StageContractError(f'REDACTED_338{material_id}')
                     requested_duration_us = explicit_duration_us
                 duration_us = min(requested_duration_us, available_us) if material_duration_us > 0 else requested_duration_us
                 if duration_us <= 0:
-                    raise StageContractError(f'REDACTED_3060{material_id}')
+                    raise StageContractError(f'REDACTED_339{material_id}')
                 source_start_us = int(material.get('source_start_us', 0)) + source_offset_us
                 volume = (sound_parameters or {}).get('volume')
                 if volume is None:
                     volume = cue.get('volume', material.get('volume', 1.0))
                 if type(volume) not in (int, float) or not math.isfinite(volume) or volume < 0:
-                    raise StageContractError(f'REDACTED_3061{material_id}')
+                    raise StageContractError(f'REDACTED_340{material_id}')
                 window = cue.get('visible_window')
                 if isinstance(window, dict):
                     start = max(offset_us, int(window['node_offset_start_us']))
                     end = min(offset_us + duration_us, int(window['node_offset_end_us']))
                     if end <= start:
-                        raise StageContractError(f'REDACTED_3062{material_id}')
+                        raise StageContractError(f'REDACTED_341{material_id}')
                     source_start_us += start - offset_us
                     offset_us, duration_us = (start, end - start)
                 resolved['sfx'].append({'path': path, 'node': node_index, 'offset_us': offset_us, 'source_start_us': source_start_us, 'duration_us': duration_us, 'volume': float(volume), 'selection': selection})
-            elif material_id.startswith('REDACTED_3052'):
+            elif material_id.startswith('REDACTED_331'):
                 if availability != 'executable_native_effect':
-                    raise StageContractError(f'REDACTED_3063{material_id}')
+                    raise StageContractError(f'REDACTED_342{material_id}')
                 duration = int(cue.get('effect_duration_us') or cue.get('duration_us') or material.get('duration_us') or 0)
                 end = offset_us + duration
                 window = cue.get('visible_window')
@@ -3408,30 +3438,30 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                     offset_us = max(offset_us, int(window['node_offset_start_us']))
                     end = min(end, int(window['node_offset_end_us']))
                     if end <= offset_us:
-                        raise StageContractError(f'REDACTED_3064{material_id}')
+                        raise StageContractError(f'REDACTED_343{material_id}')
                 resolved['effects'].append({'name': material['name'], 'node': node_index, 'offset_us': offset_us, 'duration_us': end - offset_us, **({'effect_parameters': copy.deepcopy(effect_parameters)} if effect_parameters is not None else {}), **({'effect_resource': copy.deepcopy(material['effect_resource'])} if material.get('effect_resource') else {}), 'selection': selection})
-            elif material_id.startswith('REDACTED_2588'):
+            elif material_id.startswith('REDACTED_344'):
                 if availability != 'executable_native_transition':
-                    raise StageContractError(f'REDACTED_3065{material_id}')
+                    raise StageContractError(f'REDACTED_345{material_id}')
                 visual_span_id = str(cue.get('visual_span_id') or '').strip()
                 if not visual_span_id:
-                    raise StageContractError(f'REDACTED_3066{material_id}')
+                    raise StageContractError(f'REDACTED_346{material_id}')
                 default_duration_us = int(material.get('default_duration_us') or 0)
                 requested_duration_us = int(cue.get('effect_duration_us') or cue.get('duration_us') or default_duration_us)
                 duration_us = requested_duration_us
                 if duration_us <= 0:
-                    raise StageContractError(f'REDACTED_3067{material_id}')
+                    raise StageContractError(f'REDACTED_347{material_id}')
                 resolved['transitions'].append({'name': str(material['name']), 'resource_id': str(material['resource_id']), 'effect_id': str(material['effect_id']), 'md5': str(material['md5']), 'is_overlap': bool(material['is_overlap']), 'resource_root': str(material['resource_root']), 'duration_us': duration_us, 'visual_span_id': visual_span_id, 'node': node_index, 'selection': selection})
-            elif material_id.startswith('REDACTED_2489'):
+            elif material_id.startswith('REDACTED_284'):
                 if availability not in {'executable_resource_id', 'executable_local_animation', 'executable_local_image'}:
-                    raise StageContractError(f'REDACTED_3068{material_id}')
+                    raise StageContractError(f'REDACTED_348{material_id}')
                 sticker = copy.deepcopy(material)
                 sticker.update({'node': node_index, 'offset_us': offset_us, 'selection': selection})
                 placement = cue.get('sticker_placement')
                 if placement is not None:
                     if placement.get('visible_width_fraction') is not None:
                         if not sticker.get('media_path') or placement.get('motion_points'):
-                            raise StageContractError('REDACTED_3069')
+                            raise StageContractError('REDACTED_349')
                         sticker['visible_width_fraction'] = placement['visible_width_fraction']
                     sticker['clip_settings'] = {**sticker.get('clip_settings', {}), 'transform_x': 2 * float(placement['center_x']) - 1, 'transform_y': 1 - 2 * float(placement['center_y']), 'scale_x': float(placement['scale']), 'scale_y': float(placement['scale'])}
                     for field in ('rotation', 'flip_horizontal'):
@@ -3442,18 +3472,18 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                 if source_start is None:
                     source_start = material.get('source_start_us', 0)
                 if type(source_start) is not int or source_start < 0:
-                    raise StageContractError(f'REDACTED_3070{material_id}')
+                    raise StageContractError(f'REDACTED_350{material_id}')
                 if source_start and (not material.get('media_path')):
-                    raise StageContractError(f'REDACTED_3071{material_id}')
+                    raise StageContractError(f'REDACTED_351{material_id}')
                 original_offset_us = offset_us
                 motion = cue.get('sticker_motion_points')
                 end = motion[-1]['node_offset_us'] if motion else offset_us + duration
                 if material.get('media_kind') == 'static_image':
                     if source_start:
-                        raise StageContractError(f'REDACTED_3072{material_id}')
+                        raise StageContractError(f'REDACTED_352{material_id}')
                 elif material.get('media_path') and (not material.get('motion_template')):
                     if source_start >= int(material['media_duration_us']):
-                        raise StageContractError(f'REDACTED_3073{material_id}')
+                        raise StageContractError(f'REDACTED_353{material_id}')
                     end = min(end, offset_us + int(material['media_duration_us']) - source_start)
                 window = cue.get('visible_window')
                 if window and 'node_offset_start_us' in window and ('node_offset_end_us' in window):
@@ -3463,11 +3493,11 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                 if node_duration > 0:
                     end = min(end, node_duration)
                 if end <= offset_us:
-                    raise StageContractError(f'REDACTED_3074{material_id}')
+                    raise StageContractError(f'REDACTED_354{material_id}')
                 sticker.update(offset_us=offset_us, duration_us=end - offset_us)
                 if material.get('motion_template'):
                     if source_start:
-                        raise StageContractError('REDACTED_3075')
+                        raise StageContractError('REDACTED_355')
                     from scripts.aheng_motion_templates import render_text_template
                     sticker = render_text_template(sticker, cue.get('text', ''), end - offset_us)
                     original_offset_us = offset_us
@@ -3477,20 +3507,20 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                     sticker['motion_keyframes'] = _sticker_motion_keyframes(motion, offset_us, end)
                     sticker['clip_settings'].update(sticker['motion_keyframes'][0]['clip_settings'])
                 resolved['stickers'].append(sticker)
-            elif material_id.startswith('REDACTED_2392'):
+            elif material_id.startswith('REDACTED_324'):
                 if availability != 'executable_native_styled_text':
-                    raise StageContractError(f'REDACTED_3076{material_id}')
+                    raise StageContractError(f'REDACTED_356{material_id}')
                 text = str(cue.get('text') or node.get('effect_caption_text') or '').strip()
                 full_video = cue.get('text_display_scope') == 'full_video'
                 if full_video and (node_index != 0 or offset_us != 0):
-                    raise StageContractError('REDACTED_3077')
+                    raise StageContractError('REDACTED_357')
                 duration = sum((int(item.get('voice', {}).get('duration_us', 0)) for item in nodes)) if full_video else int(node.get('voice', {}).get('duration_us', 0))
                 minimum = int(material.get('minimum_duration_us', 0 if material.get('font_resource') else 1500000))
-                short_comic_reaction = material.get('text_character_set') == 'latin_digits_symbols' and re.fullmatch('REDACTED_3078', text) is not None and (cue.get('text_display_scope') == 'selected_shot')
+                short_comic_reaction = material.get('text_character_set') == 'latin_digits_symbols' and re.fullmatch('REDACTED_358', text) is not None and (cue.get('text_display_scope') == 'selected_shot')
                 if short_comic_reaction:
                     minimum = min(minimum, 600000)
                 if not text or duration < minimum:
-                    raise StageContractError(f'REDACTED_3079{material_id}')
+                    raise StageContractError(f'REDACTED_359{material_id}')
                 requested_anchor_offset_us = offset_us
                 start = min(offset_us, duration - minimum)
                 placement = cue.get('sticker_placement')
@@ -3506,19 +3536,19 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                         requested_duration = int(window['node_offset_end_us']) - start
                     end = min(start + requested_duration, duration, int(window['node_offset_end_us']))
                     if end <= start or end - start < minimum:
-                        raise StageContractError(f'REDACTED_3080{material_id}')
+                        raise StageContractError(f'REDACTED_360{material_id}')
                 text_style = copy.deepcopy(material.get('text_style', {}))
                 layout = cue.get('text_layout')
                 if layout is not None:
                     if layout not in ('horizontal', 'vertical', 'arc_up', 'arc_down'):
-                        raise StageContractError(f'REDACTED_3081{material_id}')
+                        raise StageContractError(f'REDACTED_361{material_id}')
                     if layout.startswith('arc_') and (not material.get('font_resource') or material.get('intro_animation') or material.get('text_animations') or ('\n' in text) or (not 2 <= len(text.strip()) <= 14)):
-                        raise StageContractError(f'REDACTED_3082{material_id}')
+                        raise StageContractError(f'REDACTED_362{material_id}')
                     requested_vertical = layout == 'vertical'
                     if material.get('font_resource'):
                         text_style['vertical'] = requested_vertical
                     elif requested_vertical != bool(text_style.get('vertical', False)):
-                        raise StageContractError(f'REDACTED_3083{material_id}')
+                        raise StageContractError(f'REDACTED_363{material_id}')
                 intro_animation = copy.deepcopy(material.get('intro_animation'))
                 if intro_animation:
                     intro_animation['path'] = str((WORKSPACE_ROOT / intro_animation['path']).resolve())
@@ -3529,16 +3559,16 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                 if node.get('text') and placement is None:
                     clip_settings.update(caption_center_clip())
                 if (placement or {}).get('visible_width_fraction') is not None and (not material.get('font_resource')):
-                    raise StageContractError('REDACTED_3084')
+                    raise StageContractError('REDACTED_364')
                 if placement is not None:
                     clip_settings.update({'transform_x': 2 * float(placement['center_x']) - 1, 'transform_y': 1 - 2 * float(placement['center_y']), 'scale_x': float(placement['scale']), 'scale_y': float(placement['scale'])})
                 resolved['effect_captions'].append({'node': node_index, 'offset_us': start, 'semantic_anchor_offset_us': requested_anchor_offset_us, 'duration_us': end - start, 'minimum_duration_us': minimum, **({'text_display_scope': 'full_video'} if full_video else {}), 'text': text, 'style_id': material['style_id'], 'render_mode': 'styled_text', 'donor_index': 0, 'resource_root': material['resource_root'], 'font_size': float(material.get('font_size', 15)), **({'visible_width_fraction': placement['visible_width_fraction']} if (placement or {}).get('visible_width_fraction') is not None else {}), **{key: copy.deepcopy(material[key]) for key in ('font_resource', 'border', 'shadow', 'line_colors', 'text_animations', 'text_background') if key in material}, 'text_style': text_style, **({'text_layout': layout} if layout in ('arc_up', 'arc_down') else {}), **({'text_fades': copy.deepcopy(cue['text_fades'])} if cue.get('text_fades') is not None else {}), **({'intro_animation': intro_animation} if intro_animation else {}), 'clip_settings': clip_settings, 'selection': selection})
-            elif material_id.startswith('REDACTED_2488'):
+            elif material_id.startswith('REDACTED_325'):
                 if availability != 'executable_native_template_preset':
-                    raise StageContractError(f'REDACTED_3085{material_id}')
+                    raise StageContractError(f'REDACTED_365{material_id}')
                 text = str(cue.get('text') or node.get('effect_caption_text') or '').strip()
                 if not text:
-                    raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3086')
+                    raise StageContractError(f'REDACTED_315{node_index}REDACTED_366')
                 node_duration_us = int(node.get('voice', {}).get('duration_us', 0))
                 minimum_us = int(material.get('minimum_duration_us', 1500000))
                 requested_anchor_offset_us = offset_us
@@ -3552,12 +3582,12 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
                         duration_us = int(text_window['node_offset_end_us']) - offset_us
                     duration_us = min(duration_us, int(text_window['node_offset_end_us']) - offset_us, node_duration_us - offset_us)
                 if duration_us < minimum_us or offset_us + duration_us > node_duration_us:
-                    raise StageContractError(f'REDACTED_1222{node_index}REDACTED_3087{material_id}')
+                    raise StageContractError(f'REDACTED_315{node_index}REDACTED_367{material_id}')
                 resolved['effect_captions'].append({'node': node_index, 'offset_us': offset_us, 'semantic_anchor_offset_us': requested_anchor_offset_us, 'duration_us': duration_us, 'text': text, 'donor_index': int(material.get('donor_index', 0)), 'font_size': float(material.get('font_size', 12.0)), 'fit_scale': float(material.get('fit_scale', 1.0)), 'selection': selection})
-            elif material_id.startswith('REDACTED_1205'):
+            elif material_id.startswith('REDACTED_368'):
                 path = str(material.get('path', ''))
                 if availability != 'executable_local_file' or not Path(path).is_file():
-                    raise StageContractError(f'REDACTED_3088{material_id}')
+                    raise StageContractError(f'REDACTED_369{material_id}')
                 resolved['bgm_hints'].append({'material_id': material_id, 'path': path, 'name': material.get('name'), 'selection': selection})
             else:
                 resolved['references'].append({'node': node_index, 'offset_us': offset_us, 'material_id': material_id, 'availability': availability, 'source_frame': material.get('source_frame'), 'selection': selection})
@@ -3575,7 +3605,7 @@ def resolve_explicit_editing_cues(config: dict[str, Any], nodes: list[dict[str, 
     for transition in resolved['transitions']:
         span_id = transition['visual_span_id']
         if span_id in transition_spans:
-            raise StageContractError(f'REDACTED_3089{span_id}')
+            raise StageContractError(f'REDACTED_370{span_id}')
         transition_spans.add(span_id)
     resolved['sfx'] = unique(resolved['sfx'], lambda row: (int(row['node']), int(row.get('offset_us', 0)), row['path'], row['source_start_us'], row['duration_us'], row['volume']))
     resolved['effects'] = unique(resolved['effects'], lambda row: (int(row['node']), int(row.get('offset_us', 0)), str(row.get('name', ''))))
@@ -3590,7 +3620,7 @@ def _source_path(package_root: Path, source_id: str) -> Path:
     by_name = sorted(package_root.rglob(Path(source_id).name))
     matches = [path.resolve() for path in by_name if path.is_file()]
     if len(matches) != 1:
-        raise StageContractError(f'REDACTED_3090{source_id}')
+        raise StageContractError(f'REDACTED_371{source_id}')
     return matches[0]
 
 def _project_original_onset_protection(package_root: Path, dialogue: dict[str, Any], decision: dict[str, Any], boundary_cache: dict[str, Any]) -> tuple[dict[str, Any], bool]:
@@ -3622,14 +3652,14 @@ def _normalize_original_source_ranges(ranges: list[dict[str, Any]], *, owner: st
     normalized: list[dict[str, Any]] = []
     for index, raw in enumerate(ranges):
         if not isinstance(raw, dict):
-            raise StageContractError(f'{owner}REDACTED_3091{index}REDACTED_3092')
+            raise StageContractError(f'{owner}REDACTED_372{index}REDACTED_373')
         row = copy.deepcopy(raw)
         start_us = int(row.get('source_start_us', -1))
         end_us = int(row.get('source_end_us', -1))
         if start_us < 0 or end_us <= start_us:
-            raise StageContractError(f'{owner}REDACTED_3091{index}REDACTED_3093')
+            raise StageContractError(f'{owner}REDACTED_372{index}REDACTED_374')
         if normalized and start_us < int(normalized[-1]['source_start_us']):
-            raise StageContractError(f'{owner}REDACTED_3091{index}REDACTED_3094')
+            raise StageContractError(f'{owner}REDACTED_372{index}REDACTED_375')
         if normalized and start_us <= int(normalized[-1]['source_end_us']):
             normalized[-1]['source_end_us'] = max(int(normalized[-1]['source_end_us']), end_us)
             if str(row.get('text', '')):
@@ -3637,19 +3667,19 @@ def _normalize_original_source_ranges(ranges: list[dict[str, Any]], *, owner: st
             continue
         normalized.append(row)
     if not normalized:
-        raise StageContractError(f'{owner}REDACTED_3095')
+        raise StageContractError(f'{owner}REDACTED_376')
     return normalized
 
 def _attach_original_onset_protection(resolved_voice_node: dict[str, Any], cleaned_ranges: list[dict[str, Any]], *, owner: str, pause_cleanup: dict[str, Any] | None=None) -> list[dict[str, Any]]:
     if not cleaned_ranges:
-        raise StageContractError(f'{owner}REDACTED_3096')
+        raise StageContractError(f'{owner}REDACTED_377')
     adopted_ranges = resolved_voice_node.get('source_ranges')
     if not isinstance(adopted_ranges, list) or not adopted_ranges:
-        raise StageContractError(f'{owner}REDACTED_3097')
+        raise StageContractError(f'{owner}REDACTED_378')
     adopted_first = adopted_ranges[0]
     onset = adopted_first.get('onset_protection') if isinstance(adopted_first, dict) else None
     if not isinstance(onset, dict):
-        raise StageContractError(f'{owner}REDACTED_3098')
+        raise StageContractError(f'{owner}REDACTED_379')
     try:
         validate_original_onset_receipt(onset)
     except SmartEditError as exc:
@@ -3663,7 +3693,7 @@ def _attach_original_onset_protection(resolved_voice_node: dict[str, Any], clean
             decision = decisions.get(cut.get('review_id'), {})
             left, right = (int(cut['source_start_us']), int(cut['source_end_us']))
             if decision.get('action') != 'remove' or decision.get('disposition') != 'excess_blank' or (not expected[0][0] <= left < right <= expected[0][1]) or (not int(decision.get('remove_start_us', -1)) <= left < right <= int(decision.get('remove_end_us', -1))):
-                raise StageContractError(f'{owner}REDACTED_3099')
+                raise StageContractError(f'{owner}REDACTED_380')
             removed.append((left, right))
         try:
             from scripts.aheng_smart_edit import _subtract_time_ranges
@@ -3671,7 +3701,7 @@ def _attach_original_onset_protection(resolved_voice_node: dict[str, Any], clean
             from aheng_smart_edit import _subtract_time_ranges
         actual = [(max(expected[0][0], r['source_start_us']), min(expected[0][1], r['source_end_us'])) for r in cleaned_ranges if r['source_start_us'] < expected[0][1] and r['source_end_us'] > expected[0][0]]
         if available.get('source_start_us') != expected[0][0] or available.get('source_end_us') != expected[0][1] or _subtract_time_ranges(expected, removed) != actual:
-            raise StageContractError(f'{owner}REDACTED_3100')
+            raise StageContractError(f'{owner}REDACTED_381')
     actual_start_us = int(cleaned_ranges[0].get('source_start_us', -1))
     if onset.get('status') == 'event_start_preserved_no_word_onset':
         protected_until_us = int(onset.get('protected_until_us', -1))
@@ -3685,7 +3715,7 @@ def _attach_original_onset_protection(resolved_voice_node: dict[str, Any], clean
             if protected_cursor_us >= protected_until_us:
                 break
         if actual_start_us != int(onset.get('source_start_us', -1)) or protected_until_us <= actual_start_us or protected_cursor_us < protected_until_us:
-            raise StageContractError(f'{owner}REDACTED_3101')
+            raise StageContractError(f'{owner}REDACTED_382')
         projected = copy.deepcopy(cleaned_ranges)
         projected_onset = copy.deepcopy(onset)
         projected_onset['range_policy_version'] = ORIGINAL_RANGE_POLICY_VERSION
@@ -3693,10 +3723,10 @@ def _attach_original_onset_protection(resolved_voice_node: dict[str, Any], clean
         return projected
     retained_word_start_us = int(onset.get('retained_word_start_us', -1))
     if retained_word_start_us < 0 or actual_start_us < 0:
-        raise StageContractError(f'{owner}REDACTED_3102')
+        raise StageContractError(f'{owner}REDACTED_383')
     retained_preroll_us = retained_word_start_us - actual_start_us
     if not 0 <= retained_preroll_us <= ORIGINAL_ONSET_PREROLL_US:
-        raise StageContractError(f'{owner}REDACTED_3103{actual_start_us}REDACTED_3104{retained_word_start_us}')
+        raise StageContractError(f'{owner}REDACTED_384{actual_start_us}REDACTED_385{retained_word_start_us}')
     projected = copy.deepcopy(cleaned_ranges)
     projected_onset = copy.deepcopy(onset)
     projected_onset['source_start_us'] = actual_start_us
@@ -3758,7 +3788,7 @@ def _registered_complete_original_coverage(package_root: Path, dialogue: dict[st
 def _prepare_original_audio(package_root: Path, slots: list[str], materials: dict[str, Any], stories: dict[str, dict[str, Any]], copies: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     parents: dict[str, dict[str, Any]] = {}
-    index_path = package_root / 'REDACTED_1301' / 'REDACTED_1954' / 'material_index.json'
+    index_path = package_root / 'REDACTED_83' / 'REDACTED_191' / 'material_index.json'
     material_index = read_json(index_path) if index_path.is_file() else {'materials': []}
     indexed_sources = {str(item.get('relative_path', '')).replace('\\', '/').casefold(): item for item in material_index.get('materials', []) if isinstance(item, dict)}
     try:
@@ -3766,7 +3796,7 @@ def _prepare_original_audio(package_root: Path, slots: list[str], materials: dic
     except ImportError:
         from aheng_creative_authoring import compile_dialogue_registry
     dialogue_by_id = {str(row.get('source_event_id', '')): row for row in compile_dialogue_registry(package_root, materials) if isinstance(row, dict) and str(row.get('source_event_id', ''))}
-    boundary_cache_path = package_root / 'REDACTED_1301' / 'REDACTED_2077' / 'REDACTED_3105'
+    boundary_cache_path = package_root / 'REDACTED_83' / 'REDACTED_386' / 'REDACTED_387'
     saved_boundary_cache = read_json(boundary_cache_path) if boundary_cache_path.is_file() else {}
     boundary_cache = {str(row.get('source_event_id', '')): row for row in saved_boundary_cache.get('events', []) if isinstance(row, dict) and str(row.get('source_event_id', ''))}
     original_boundary_cache = copy.deepcopy(boundary_cache)
@@ -3780,27 +3810,27 @@ def _prepare_original_audio(package_root: Path, slots: list[str], materials: dic
             event_id = str(beat.get('event_id', ''))
             event = events.get(event_id)
             if not isinstance(event, dict):
-                raise StageContractError(f'{slot}REDACTED_3106{event_id}REDACTED_3107')
+                raise StageContractError(f'{slot}REDACTED_388{event_id}REDACTED_389')
             parent_id = f'{slot}:{event_id}'
             decision = canonical.get(event_id)
             if not isinstance(decision, dict):
-                raise StageContractError(f'{parent_id}REDACTED_3108')
+                raise StageContractError(f'{parent_id}REDACTED_390')
             dialogue = dialogue_by_id.get(str(decision.get('source_event_id', '')))
             if isinstance(dialogue, dict):
                 position_basis = dialogue.get('semantic_binding', {}).get('position_basis', {})
                 if decision.get('decision') == 'keep_original' and (not isinstance(position_basis, dict) or position_basis.get('supports_keep_original') is not True) and (not _registered_complete_original_coverage(package_root, dialogue, decision)):
-                    raise StageContractError(f'{parent_id}REDACTED_3109')
+                    raise StageContractError(f'{parent_id}REDACTED_391')
                 if decision.get('decision') == 'trim_original' and (not isinstance(position_basis, dict) or position_basis.get('supports_trim_original') is not True):
                     try:
                         alignment_quality = saved_source_alignment_quality(package_root, dialogue)
                     except (OSError, ValueError, SmartEditError) as exc:
-                        raise StageContractError(f'{parent_id}REDACTED_3110{exc}') from exc
+                        raise StageContractError(f'{parent_id}REDACTED_392{exc}') from exc
                     if alignment_quality.get('passed') is not True and (not _registered_complete_original_coverage(package_root, dialogue, decision)):
-                        raise StageContractError(f'{parent_id}REDACTED_3111{alignment_quality}')
+                        raise StageContractError(f'{parent_id}REDACTED_393{alignment_quality}')
                 decision, _onset_projected = _project_original_onset_protection(package_root, dialogue, decision, boundary_cache)
             source_ranges = decision.get('source_ranges') if isinstance(decision, dict) else None
             if not isinstance(source_ranges, list) or not source_ranges:
-                raise StageContractError(f'{parent_id}REDACTED_3112')
+                raise StageContractError(f'{parent_id}REDACTED_394')
             source_ranges = _normalize_original_source_ranges(source_ranges, owner=parent_id)
             parents[parent_id] = {'id': parent_id, 'text': str(beat.get('text', '')), 'resolved_voice_node': copy.deepcopy(decision), 'range_ids': []}
             source_id = str(event.get('source_id', ''))
@@ -3809,15 +3839,15 @@ def _prepare_original_audio(package_root: Path, slots: list[str], materials: dic
             protected = [{'source_start_us': int(row['source_start_us']) if isinstance(row.get('source_start_us'), int) else seconds_to_us(row['source_start']), 'source_end_us': int(row['source_end_us']) if isinstance(row.get('source_end_us'), int) else seconds_to_us(row['source_end']), 'protection_kind': 'vocal_event'} for row in indexed_source.get('speech_cleanup_review', {}).get('operations', []) if isinstance(row, dict) and row.get('kind') == 'protected_vocal_event']
             for range_index, source_range in enumerate(source_ranges, start=1):
                 if not isinstance(source_range, dict):
-                    raise StageContractError(f'{parent_id}REDACTED_3113')
-                range_id = f'{parent_id}REDACTED_3114{range_index}'
+                    raise StageContractError(f'{parent_id}REDACTED_395')
+                range_id = f'{parent_id}REDACTED_396{range_index}'
                 parents[parent_id]['range_ids'].append(range_id)
-                rows.append({'id': range_id, 'path': source_path, 'source_start_us': int(source_range.get('source_start_us', -1)), 'source_end_us': int(source_range.get('source_end_us', -1)), 'onset_protection': copy.deepcopy(source_range.get('onset_protection', {})), 'text': str(source_range.get('text', '')), 'source_duration_us': int(indexed_source.get('duration_us', 0)), 'semantic_text': str(indexed_source.get('semantic_transcription_review', {}).get('transcript', '')), 'pause_analysis_root': str(package_root / 'REDACTED_3115'), 'transcript_segments': [*copy.deepcopy(indexed_source.get('segments', [])), *(saved_pause_word_segments(package_root, dialogue) if isinstance(dialogue, dict) else [])], 'protected_source_ranges': [*protected, *[{**copy.deepcopy(protected_range), 'protection_kind': 'original_onset'} for protected_range in decision.get('protected_source_ranges', []) if isinstance(protected_range, dict)]]})
+                rows.append({'id': range_id, 'path': source_path, 'source_start_us': int(source_range.get('source_start_us', -1)), 'source_end_us': int(source_range.get('source_end_us', -1)), 'onset_protection': copy.deepcopy(source_range.get('onset_protection', {})), 'text': str(source_range.get('text', '')), 'source_duration_us': int(indexed_source.get('duration_us', 0)), 'semantic_text': str(indexed_source.get('semantic_transcription_review', {}).get('transcript', '')), 'pause_analysis_root': str(package_root / 'REDACTED_397'), 'transcript_segments': [*copy.deepcopy(indexed_source.get('segments', [])), *(saved_pause_word_segments(package_root, dialogue) if isinstance(dialogue, dict) else [])], 'protected_source_ranges': [*protected, *[{**copy.deepcopy(protected_range), 'protection_kind': 'original_onset'} for protected_range in decision.get('protected_source_ranges', []) if isinstance(protected_range, dict)]]})
     if boundary_cache != original_boundary_cache:
-        write_json_batch({boundary_cache_path: {'schema_version': 1, 'scope': 'original_voice_onset_protection', 'events': list(boundary_cache.values())}}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({boundary_cache_path: {'schema_version': 1, 'scope': 'original_voice_onset_protection', 'events': list(boundary_cache.values())}}, allowed_root=package_root / 'REDACTED_83')
     if not rows:
         return {}
-    saved_path = package_root / 'REDACTED_1301' / 'REDACTED_2923' / 'story-pause-cleanup.json'
+    saved_path = package_root / 'REDACTED_83' / 'REDACTED_190' / 'story-pause-cleanup.json'
     reused = {}
     saved_by_id = {}
     if saved_path.is_file():
@@ -3862,8 +3892,8 @@ def _prepare_original_audio(package_root: Path, slots: list[str], materials: dic
         playback_mapping = _retained_playback_mapping(cleaned_ranges)
         final_pause_audit = reiyo_final_cut_audit(cleaned_ranges, [r.get('pause_cleanup', {}) for r in range_results])
         compiled[parent_id] = {**parent, 'source_start_us': int(cleaned_ranges[0]['source_start_us']), 'source_end_us': int(cleaned_ranges[-1]['source_end_us']), 'source_ranges': cleaned_ranges, 'playback_mapping': playback_mapping, 'final_pause_audit': final_pause_audit, 'kept_source_duration_us': sum((int(row['source_end_us']) - int(row['source_start_us']) for row in cleaned_ranges)), 'voice_resolution': {'operation': 'resolved_voice_sequence_then_pause_cleanup', 'source_ranges': copy.deepcopy(cleaned_ranges), 'playback_mapping': copy.deepcopy(playback_mapping), 'final_text': parent['text'], **{key: copy.deepcopy(parent['resolved_voice_node'].get(key)) for key in ('event_id', 'voice_mode', 'kind', 'decision', 'source_event_id', 'source_event_ids', 'aligned_unit_ids', 'selected_text_unit_ids', 'text_to_source_mapping', 'confirmed_prefix_exclusion', 'protected_source_ranges') if key in parent['resolved_voice_node']}}, 'pause_cleanup': copy.deepcopy(range_results[0].get('pause_cleanup', {})) if len(range_results) == 1 else {'method': 'per_resolved_source_range', 'ranges': [copy.deepcopy(range_result.get('pause_cleanup', {})) for range_result in range_results], 'removed_ranges': [copy.deepcopy(removed) for range_result in range_results for removed in range_result.get('pause_cleanup', {}).get('removed_ranges', []) if isinstance(removed, dict)]}}
-    output = package_root / 'REDACTED_1301' / 'REDACTED_2923' / 'story-pause-cleanup.json'
-    write_json_batch({output: {'schema_version': 4, 'onset_contract_version': ORIGINAL_ONSET_CONTRACT_VERSION, 'pause_cleanup_contract_version': PAUSE_CLEANUP_CONTRACT_VERSION, 'original_range_policy_version': ORIGINAL_RANGE_POLICY_VERSION, 'segments': list({**saved_by_id, **compiled}.values())}}, allowed_root=package_root / 'REDACTED_1301')
+    output = package_root / 'REDACTED_83' / 'REDACTED_190' / 'story-pause-cleanup.json'
+    write_json_batch({output: {'schema_version': 4, 'onset_contract_version': ORIGINAL_ONSET_CONTRACT_VERSION, 'pause_cleanup_contract_version': PAUSE_CLEANUP_CONTRACT_VERSION, 'original_range_policy_version': ORIGINAL_RANGE_POLICY_VERSION, 'segments': list({**saved_by_id, **compiled}.values())}}, allowed_root=package_root / 'REDACTED_83')
     return compiled
 
 def _playback_duration_us(source_duration_us: int, playback_rate: float=1.1) -> int:
@@ -3884,7 +3914,7 @@ def _retained_playback_mapping(source_ranges: list[dict[str, Any]], playback_rat
         source_start_us = int(row['source_start_us'])
         source_end_us = int(row['source_end_us'])
         if source_end_us <= source_start_us:
-            raise StageContractError('REDACTED_3116')
+            raise StageContractError('REDACTED_398')
         playback_start_us = _playback_duration_us(cumulative_source_us, playback_rate)
         cumulative_source_us += source_end_us - source_start_us
         playback_end_us = _playback_duration_us(cumulative_source_us, playback_rate)
@@ -3899,7 +3929,7 @@ def _original_semantic_anchors(package_root: Path, dialogue: dict[str, Any], res
     event_id = str(dialogue.get('source_event_id', ''))
     source_file = _source_path(package_root, str(dialogue.get('source_id', '')))
     alignment_input = {'version': 2, 'mapping_basis': POSITION_MAPPING_BASIS, 'mapping_version': POSITION_MAPPING_VERSION, 'source': _file_identity(source_file), 'source_range': copy.deepcopy(dialogue.get('source_range')), 'semantic_binding': copy.deepcopy(dialogue.get('semantic_binding', {})), 'text': str(dialogue.get('text', '')), 'word_timing': copy.deepcopy(dialogue.get('word_timing', []))}
-    alignment_cache_path = package_root / 'REDACTED_1301' / 'REDACTED_2077' / 'REDACTED_3117'
+    alignment_cache_path = package_root / 'REDACTED_83' / 'REDACTED_386' / 'REDACTED_399'
     alignment_cache = read_json(alignment_cache_path) if alignment_cache_path.is_file() else {'events': {}}
     saved_alignment = alignment_cache.get('events', {}).get(event_id, {})
 
@@ -3942,7 +3972,7 @@ def _original_semantic_anchors(package_root: Path, dialogue: dict[str, Any], res
         characters = copy.deepcopy(saved_alignment['characters'])
         anchor_timing_source = str(saved_alignment.get('timing_source', anchor_timing_source))
     else:
-        trim_cache_path = package_root / 'REDACTED_1301' / 'REDACTED_2077' / 'dialogue-units.json'
+        trim_cache_path = package_root / 'REDACTED_83' / 'REDACTED_386' / 'dialogue-units.json'
         trim_cache = read_json(trim_cache_path) if trim_cache_path.is_file() else {}
         current_trim_input = {'mapping_basis': POSITION_MAPPING_BASIS, 'mapping_version': POSITION_MAPPING_VERSION, 'source_file': alignment_input['source'], 'source_range': alignment_input['source_range'], 'semantic_binding': alignment_input['semantic_binding'], 'text': alignment_input['text'], 'full_event_alignment_model': 'medium'}
         trim_mapping = next((row for row in trim_cache.get('events', []) if isinstance(row, dict) and row.get('source_event_id') == event_id and isinstance(row.get('alignment_input'), dict) and full_event_alignment_inputs_match(row['alignment_input'], current_trim_input)), None)
@@ -3957,25 +3987,25 @@ def _original_semantic_anchors(package_root: Path, dialogue: dict[str, Any], res
                 characters = _full_character_audio_map(event_id, str(dialogue.get('text', '')), words)
             except (SmartEditError, KeyError, ValueError, TypeError) as exc:
                 if not (whole_event_decision or bound_text_projection or isinstance(resolved.get('confirmed_prefix_exclusion'), dict)):
-                    raise StageContractError(f'{event_id}REDACTED_3118') from exc
+                    raise StageContractError(f'{event_id}REDACTED_400') from exc
                 characters = []
                 coarse_whole_event = True
                 anchor_timing_source = 'confirmed_prefix_boundary_playback_mapping' if isinstance(resolved.get('confirmed_prefix_exclusion'), dict) else 'edge_bounded_trim_playback_mapping' if bound_text_projection else 'whole_event_playback_mapping'
     retained: list[dict[str, Any]] = []
     if len(playback_mapping) != len(retained_ranges):
-        raise StageContractError(f'{event_id}REDACTED_3119')
+        raise StageContractError(f'{event_id}REDACTED_401')
     for row, mapping in zip(retained_ranges, playback_mapping, strict=True):
         source_start = int(row['source_start_us'])
         source_end = int(row['source_end_us'])
         if source_end <= source_start:
-            raise StageContractError(f'{event_id}REDACTED_3120')
+            raise StageContractError(f'{event_id}REDACTED_402')
         if int(mapping.get('source_start_us', -1)) != source_start or int(mapping.get('source_end_us', -1)) != source_end:
-            raise StageContractError(f'{event_id}REDACTED_3121')
+            raise StageContractError(f'{event_id}REDACTED_403')
         local_start = int(mapping.get('playback_start_us', -1))
         local_end = int(mapping.get('playback_end_us', -1))
         retained.append(build_source_timeline_mapping({'timeline_start_us': source_start, 'timeline_end_us': source_end, 'source_start_us': timeline_start_us + local_start, 'source_end_us': timeline_start_us + local_end}))
     if not playback_mapping or timeline_start_us + int(playback_mapping[-1].get('playback_end_us', -1)) != timeline_end_us:
-        raise StageContractError(f'{event_id}REDACTED_3122')
+        raise StageContractError(f'{event_id}REDACTED_404')
     if isinstance(resolved.get('confirmed_prefix_exclusion'), dict):
         coarse_whole_event = True
         anchor_timing_source = 'confirmed_prefix_boundary_playback_mapping'
@@ -4023,17 +4053,17 @@ def _original_semantic_anchors(package_root: Path, dialogue: dict[str, Any], res
         if not located:
             if bound_text_projection:
                 return [{'text': final_text, 'timeline_start_us': timeline_start_us, 'timeline_end_us': timeline_end_us, 'spoken_start_us': timeline_start_us, 'spoken_end_us': timeline_end_us, 'spoken_ranges': [{'timeline_start_us': timeline_start_us + int(row['playback_start_us']), 'timeline_end_us': timeline_start_us + int(row['playback_end_us'])} for row in playback_mapping], 'timing_source': 'edge_bounded_trim_playback_mapping'}]
-            raise StageContractError(f'{event_id}REDACTED_3123{unit}')
+            raise StageContractError(f'{event_id}REDACTED_405{unit}')
         spoken.append((min((left for left, _ in located)), max((right for _, right in located))))
         spoken_parts.append([{'timeline_start_us': left, 'timeline_end_us': right} for left, right in sorted(set(located))])
         final_cursor = final_end
     if final_cursor != len(str(resolved.get('final_text', ''))):
-        raise StageContractError(f'{event_id}REDACTED_3124')
+        raise StageContractError(f'{event_id}REDACTED_406')
     boundaries = [timeline_start_us]
     for previous, following in zip(spoken, spoken[1:]):
         boundary = (previous[1] + following[0]) // 2
         if boundary <= boundaries[-1] or boundary >= timeline_end_us:
-            raise StageContractError(f'{event_id}REDACTED_3125')
+            raise StageContractError(f'{event_id}REDACTED_407')
         boundaries.append(boundary)
     boundaries.append(timeline_end_us)
     unit_timing_source = 'locator_words_with_unmapped_retained_tail_range' if retained_unmapped_tail else anchor_timing_source
@@ -4041,7 +4071,7 @@ def _original_semantic_anchors(package_root: Path, dialogue: dict[str, Any], res
 
 def _compile_location_sound_program(package_root: Path, slot: str, materials: dict[str, Any], audio_program: dict[str, Any], nodes: list[dict[str, Any]], selections: list[dict[str, Any]], authorization: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if authorization.get('slot') != slot:
-        raise StageContractError(f'{slot}REDACTED_3126')
+        raise StageContractError(f'{slot}REDACTED_408')
     try:
         from scripts.jianying.plan_builder import _probe_media_stream_bounds_us
     except ImportError:
@@ -4053,30 +4083,30 @@ def _compile_location_sound_program(package_root: Path, slot: str, materials: di
     for index, selection in enumerate(selections):
         candidate = candidates.get(selection.get('visual_candidate_id'))
         if not candidate or candidate.get('usability') == 'reject':
-            raise StageContractError(f'{slot}REDACTED_3127')
+            raise StageContractError(f'{slot}REDACTED_409')
         source_id = candidate['source_id']
         source = sources.get(source_id, {})
         if source.get('generated_visual_approval'):
-            raise StageContractError(f'{slot}REDACTED_3128')
+            raise StageContractError(f'{slot}REDACTED_410')
         if source.get('has_human_speech') is not False or source.get('selection_review', {}).get('disposition') != 'usable' or source.get('speech_extraction_review', {}).get('extraction_complete') is not True:
-            raise StageContractError(f'{slot}: {source_id}REDACTED_3129')
+            raise StageContractError(f'{slot}: {source_id}REDACTED_411')
         support = next((row for row in candidate.get('evidence_support', []) if row.get('support_id') == selection.get('visual_support_id')), None)
         if not support:
-            raise StageContractError(f'{slot}REDACTED_3130')
+            raise StageContractError(f'{slot}REDACTED_412')
         start, end = (int(selection['source_start_us']), int(selection['source_end_us']))
         lower = max(int(candidate['source_start_us']), int(support['source_start_us']))
         upper = min(int(candidate['source_end_us']), int(support['source_end_us']))
         if not lower <= start < end <= upper:
-            raise StageContractError(f'{slot}REDACTED_3131')
+            raise StageContractError(f'{slot}REDACTED_413')
         path = (package_root / source_id).resolve()
         if not path.is_relative_to(package_root.resolve()) or not path.is_file():
-            raise StageContractError(f'{slot}REDACTED_3132')
+            raise StageContractError(f'{slot}REDACTED_414')
         if path.stat().st_size != source.get('bytes'):
-            raise StageContractError(f'{slot}REDACTED_3133')
+            raise StageContractError(f'{slot}REDACTED_415')
         audio_start, audio_end = _probe_media_stream_bounds_us(path)['audio']
         if not audio_start <= start < end <= audio_end:
-            raise StageContractError(f'{slot}REDACTED_3134')
-        identity = f'{slot}REDACTED_3135{index + 1:02d}'
+            raise StageContractError(f'{slot}REDACTED_416')
+        identity = f'{slot}REDACTED_417{index + 1:02d}'
         paths[identity] = str(path)
         interludes.append({'before_audio_segment_id': selection['before_audio_segment_id'], 'segment': {'audio_segment_id': identity, 'mode': 'location_sound', 'delivery_event_id': '', 'text': '', 'source_id': source_id, 'source_start_us': start, 'source_end_us': end, 'playback_rate': 1.0, 'location_sound_evidence': {'source_id': source_id, 'visual_candidate_id': candidate['candidate_id'], 'visual_support_id': support['support_id'], 'source_start_us': lower, 'source_end_us': upper, 'has_audio': True, 'speech_status': 'no_speech'}}})
     program = insert_location_sound_interludes(audio_program, interludes, authorization)
@@ -4093,7 +4123,7 @@ def _compile_location_sound_program(package_root: Path, slot: str, materials: di
 def _display_visual_anchors(slot, event_id, segment, node, anchors):
     mode = str(segment.get('mode', ''))
     coarse_sources = {'tts': {'complete_tts_audio_extent_with_deterministic_caption_display', 'generated_audio_extent_without_word_position'}, 'original': {'whole_event_playback_mapping', 'whole_event_source_range_only', 'whole_event_trim_playback_mapping', 'edge_bounded_trim_playback_mapping', 'confirmed_prefix_boundary_playback_mapping'}}
-    units = str(node.get('spoken_caption_text', '')).split('REDACTED_401')
+    units = str(node.get('spoken_caption_text', '')).split('REDACTED_248')
     if len(anchors) != 1 or len(units) <= 1 or str(anchors[0].get('timing_source', '')) not in coarse_sources.get(mode, set()):
         return anchors
     try:
@@ -4104,8 +4134,8 @@ def _display_visual_anchors(slot, event_id, segment, node, anchors):
     duration = int(segment['timeline_end_us']) - origin
     ranges = _display_caption_unit_ranges(node, duration, preserve_punctuation=True, plan={'audio_program': {'segments': [segment], 'semantic_time_anchors': anchors}}, node_index=0)
     if len(ranges) != len(units):
-        raise StageContractError(f'{slot}: {event_id}REDACTED_3136')
-    return [{'anchor_id': f'{slot}-{event_id}REDACTED_2763{index + 1:02d}', 'event_id': event_id, 'voice_mode': mode, 'caption_unit_index': index, 'caption_unit_indices': [index], 'text': text, 'timeline_start_us': origin + start, 'timeline_end_us': origin + end, 'spoken_ranges': [], 'timing_source': 'estimated_caption_display_for_visual_selection'} for index, (text, (start, end)) in enumerate(zip(units, ranges, strict=True))]
+        raise StageContractError(f'{slot}: {event_id}REDACTED_418')
+    return [{'anchor_id': f'{slot}-{event_id}REDACTED_12{index + 1:02d}', 'event_id': event_id, 'voice_mode': mode, 'caption_unit_index': index, 'caption_unit_indices': [index], 'text': text, 'timeline_start_us': origin + start, 'timeline_end_us': origin + end, 'spoken_ranges': [], 'timing_source': 'estimated_caption_display_for_visual_selection'} for index, (text, (start, end)) in enumerate(zip(units, ranges, strict=True))]
 
 def _with_display_visual_clock(slot, plan):
     plan = copy.deepcopy(plan)
@@ -4127,25 +4157,25 @@ def _with_display_visual_clock(slot, plan):
 
 def _compile_music_led_clock(slot: str, story: dict[str, Any], copy_document: dict[str, Any]):
     if copy_document.get('editing_route') != 'music_led':
-        raise StageContractError(f'{slot}REDACTED_3137')
+        raise StageContractError(f'{slot}REDACTED_419')
     if copy_document.get('resolved_voice_sequence') or any((row.get('voice_mode') in {'original', 'tts'} for row in copy_document.get('beats', []) if isinstance(row, dict))):
-        raise StageContractError(f'{slot}REDACTED_3138')
+        raise StageContractError(f'{slot}REDACTED_420')
     beats = story.get('delivery_story', {}).get('beats', [])
     if not isinstance(beats, list) or not beats:
-        raise StageContractError(f'{slot}REDACTED_3139')
+        raise StageContractError(f'{slot}REDACTED_421')
     segments, nodes, anchors = ([], [], [])
     cursor = 0
     seen = set()
     for index, beat in enumerate(beats, 1):
         if not isinstance(beat, dict) or beat.get('origin') != 'visual':
-            raise StageContractError(f'{slot}REDACTED_3140')
+            raise StageContractError(f'{slot}REDACTED_422')
         event_id = str(beat.get('delivery_event_id', '')).strip()
         intent = str(beat.get('statement', '')).strip()
         duration = beat.get('duration_us')
         if not event_id or event_id in seen or (not intent) or isinstance(duration, bool) or (not isinstance(duration, int)) or (duration <= 0):
-            raise StageContractError(f'{slot}REDACTED_3141')
+            raise StageContractError(f'{slot}REDACTED_423')
         seen.add(event_id)
-        segment_id, anchor_id = (f'{slot}REDACTED_3142{index:02d}', f'{slot}-{event_id}REDACTED_3143')
+        segment_id, anchor_id = (f'{slot}REDACTED_424{index:02d}', f'{slot}-{event_id}REDACTED_425')
         segments.append({'audio_segment_id': segment_id, 'delivery_event_id': event_id, 'mode': 'silent', 'text': '', 'playback_rate': 1.0, 'timeline_start_us': cursor, 'timeline_end_us': cursor + duration, 'semantic_time_anchor_ids': [anchor_id], 'requires_visual_proof': False})
         anchors.append({'anchor_id': anchor_id, 'event_id': event_id, 'voice_mode': 'silent', 'caption_unit_index': 0, 'text': intent, 'timeline_start_us': cursor, 'timeline_end_us': cursor + duration, 'timing_source': 'authored_visual_segment_not_speech'})
         if beat.get('visual_candidate_ids'):
@@ -4164,7 +4194,7 @@ def _compile_music_led_clock(slot: str, story: dict[str, Any], copy_document: di
 def compile_audio_program(package_root: Path, slot: str, materials: dict[str, Any], story: dict[str, Any], copy_document: dict[str, Any], cleanup: dict[str, dict[str, Any]], *, location_sound_selections: list[dict[str, Any]] | None=None, location_sound_authorization: dict[str, Any] | None=None, original_rate_authorization: dict[str, Any] | None=None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if story.get('editing_route') == 'music_led':
         if location_sound_selections:
-            raise StageContractError(f'{slot}REDACTED_3144')
+            raise StageContractError(f'{slot}REDACTED_426')
         return _compile_music_led_clock(slot, story, copy_document)
     original_rate = float((original_rate_authorization or {}).get('rate', 1.1))
     events = {str(item.get('event_id', '')): item for item in story.get('writing_context', {}).get('event_spine', []) if isinstance(item, dict)}
@@ -4172,7 +4202,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
     segments: list[dict[str, Any]] = []
     nodes: list[dict[str, Any]] = []
     semantic_time_anchors: list[dict[str, Any]] = []
-    tts_receipt_path = package_root / 'QA' / 'REDACTED_1324' / 'podcast_tts_generation.json'
+    tts_receipt_path = package_root / 'QA' / 'REDACTED_427' / 'podcast_tts_generation.json'
     tts_receipt = read_json(tts_receipt_path) if tts_receipt_path.is_file() else {}
     tts_alignment_by_identity = {json.dumps(row['alignment_identity'], ensure_ascii=False, sort_keys=True): row.get('semantic_time_anchors') for row in tts_receipt.get('nodes', []) if isinstance(row, dict) and str(row.get('slot', '')).upper() == slot and isinstance(row.get('alignment_identity'), dict) and isinstance(row.get('semantic_time_anchors'), list)}
     dialogue_by_id: dict[str, dict[str, Any]] | None = None
@@ -4182,11 +4212,11 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
         mode = str(beat.get('voice_mode', ''))
         resolved = canonical.get(event_id)
         if not isinstance(resolved, dict):
-            raise StageContractError(f'{slot}: {event_id}REDACTED_3145')
+            raise StageContractError(f'{slot}: {event_id}REDACTED_428')
         expected_mode = str(resolved.get('voice_mode') or ('original' if resolved.get('kind') == 'original' else 'tts'))
         if mode != expected_mode or str(beat.get('text', '')) != str(resolved.get('final_text', '')):
-            raise StageContractError(f'{slot}: {event_id}REDACTED_3146')
-        audio_id = f'{slot}REDACTED_3147{index:02d}'
+            raise StageContractError(f'{slot}: {event_id}REDACTED_429')
+        audio_id = f'{slot}REDACTED_430{index:02d}'
         base = {'audio_segment_id': audio_id, 'delivery_event_id': event_id, 'mode': mode, 'text': str(resolved.get('final_text', '')), 'timeline_start_us': cursor, 'playback_rate': 1.1, 'requires_visual_proof': False}
         if mode == 'tts':
             try:
@@ -4198,17 +4228,17 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
             base.update(playback_rate=rate, tts_backend=backend)
             raw_duration = int(beat.get('audio_duration_us', -1))
             if raw_duration <= 0:
-                raise StageContractError(f'{slot}REDACTED_3148{event_id}REDACTED_3149')
+                raise StageContractError(f'{slot}REDACTED_431{event_id}REDACTED_432')
             duration = _playback_duration_us(raw_duration, rate)
             path = (package_root / str(beat.get('audio_path', ''))).resolve()
             if not path.is_file():
-                raise StageContractError(f'{slot}REDACTED_3150{path}')
-            voice = {'mode': 'tts', 'path': str(path), 'pre_generated_path': str(path), 'backend': backend, 'target_units': max(1, round(duration / 125000)), 'duration_us': duration, 'volume': 1.0, 'playback_rate': rate, 'speaker': str(beat.get('speaker', 'REDACTED_3151')), 'processing': {'denoise': False, 'loudness_normalization': True, 'jianying_native_noise_reduction': True, 'jianying_native_voice_enhance': True}}
+                raise StageContractError(f'{slot}REDACTED_433{path}')
+            voice = {'mode': 'tts', 'path': str(path), 'pre_generated_path': str(path), 'backend': backend, 'target_units': max(1, round(duration / 125000)), 'duration_us': duration, 'volume': 1.0, 'playback_rate': rate, 'speaker': str(beat.get('speaker', 'REDACTED_434')), 'processing': {'denoise': False, 'loudness_normalization': True, 'jianying_native_noise_reduction': True, 'jianying_native_voice_enhance': True}}
         elif mode == 'original':
             event = events.get(event_id)
             prepared = cleanup.get(f'{slot}:{event_id}')
             if not isinstance(event, dict) or not isinstance(prepared, dict):
-                raise StageContractError(f'{slot}REDACTED_3106{event_id}REDACTED_3152')
+                raise StageContractError(f'{slot}REDACTED_388{event_id}REDACTED_435')
             source_ranges = prepared.get('source_ranges', [])
             kept = sum((int(row['source_end_us']) - int(row['source_start_us']) for row in source_ranges))
             duration = _playback_duration_us(kept, original_rate)
@@ -4222,7 +4252,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
             base.update({'source_id': str(event.get('source_id', '')), 'source_start_us': int(source_ranges[0]['source_start_us']), 'source_end_us': int(source_ranges[-1]['source_end_us']), 'source_ranges': source_ranges, 'playback_mapping': copy.deepcopy(prepared.get('playback_mapping', [])), 'voice_resolution': prepared.get('voice_resolution'), 'pause_cleanup': prepared.get('pause_cleanup'), 'final_pause_audit': prepared.get('final_pause_audit')})
             voice = {'mode': 'original', 'path': str(path), 'candidate_id': event_id, 'source_start_us': int(source_ranges[0]['source_start_us']), 'duration_us': duration, 'volume': 1.0, 'playback_rate': original_rate, 'source_ranges': source_ranges, 'playback_mapping': copy.deepcopy(prepared.get('playback_mapping', [])), 'voice_resolution': base['voice_resolution'], 'pause_cleanup': base['pause_cleanup'], 'final_pause_audit': base['final_pause_audit'], 'processing': {'separate_from_picture': True, 'denoise': True, 'loudness_normalization': True, 'jianying_native_noise_reduction': True, 'jianying_native_voice_enhance': True}}
         else:
-            raise StageContractError(f'{slot}REDACTED_3153{mode}')
+            raise StageContractError(f'{slot}REDACTED_436{mode}')
         base['timeline_end_us'] = cursor + duration
         aligned_resolved = resolved
         if mode == 'tts':
@@ -4233,7 +4263,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
             alignment_key = json.dumps(_tts_alignment_identity(path, str(resolved.get('final_text', '')), _semantic_units_for_beat(copy_document, beat), raw_duration), ensure_ascii=False, sort_keys=True)
             tts_anchors = tts_alignment_by_identity.get(alignment_key)
             if not isinstance(tts_anchors, list) or not tts_anchors:
-                raise StageContractError(f'{slot}REDACTED_3148{event_id}REDACTED_3154')
+                raise StageContractError(f'{slot}REDACTED_431{event_id}REDACTED_437')
             aligned_resolved = copy.deepcopy(resolved)
             aligned_resolved['semantic_time_anchors'] = [{**({'caption_unit_indices': row['caption_unit_indices']} if 'caption_unit_indices' in row else {}), **{key: row[key] for key in ('start_boundary_source', 'end_boundary_source') if key in row}, 'text': str(row.get('text', '')), 'timeline_start_us': int(base['timeline_start_us']) + _playback_duration_us(int(row['audio_start_us']), rate), 'timeline_end_us': int(base['timeline_start_us']) + _playback_duration_us(int(row['audio_end_us']), rate), **{key: int(base['timeline_start_us']) + _playback_duration_us(int(row[key]), rate) for key in ('spoken_start_us', 'spoken_end_us') if key in row}, 'timing_source': str(row.get('timing_source', ''))} for row in tts_anchors if isinstance(row, dict)]
         elif mode == 'original':
@@ -4246,7 +4276,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
             source_event_id = str(resolved.get('source_event_id', ''))
             dialogue = dialogue_by_id.get(source_event_id)
             if not isinstance(dialogue, dict):
-                raise StageContractError(f'{slot}: {event_id}REDACTED_3155')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_438')
             aligned_resolved = copy.deepcopy(prepared.get('voice_resolution', resolved))
             aligned_resolved['final_text'] = str(resolved.get('final_text', ''))
             aligned_resolved['caption_units'] = copy.deepcopy(resolved.get('caption_units', []))
@@ -4258,7 +4288,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
         semantic_time_anchors.extend(anchors)
         cursor += duration
         segments.append(base)
-        nodes.append({'text': base['text'], 'information_hold_us': 0, 'spoken_caption_text': 'REDACTED_401'.join(spoken_caption_units_for_beat(beat)), 'caption_text': 'REDACTED_401'.join(subtitle_units_for_beat(beat)), **({'caption_unit_groups': [row['caption_unit_indices'] for row in anchors]} if mode == 'tts' and all(('caption_unit_indices' in row for row in anchors)) else {}), 'voice': voice, 'visuals': []})
+        nodes.append({'text': base['text'], 'information_hold_us': 0, 'spoken_caption_text': 'REDACTED_248'.join(spoken_caption_units_for_beat(beat)), 'caption_text': 'REDACTED_248'.join(subtitle_units_for_beat(beat)), **({'caption_unit_groups': [row['caption_unit_indices'] for row in anchors]} if mode == 'tts' and all(('caption_unit_indices' in row for row in anchors)) else {}), 'voice': voice, 'visuals': []})
         display_anchors = _display_visual_anchors(slot, event_id, base, nodes[-1], anchors)
         if display_anchors is not anchors:
             semantic_time_anchors[-len(anchors):] = display_anchors
@@ -4272,7 +4302,7 @@ def compile_audio_program(package_root: Path, slot: str, materials: dict[str, An
 def _execution_audio_inputs(package_root: Path, slot: str, materials: dict[str, Any], story: dict[str, Any], copy_document: dict[str, Any], *, original_rate_authorization: dict[str, Any] | None=None) -> dict[str, Any]:
     if story.get('editing_route') == 'music_led':
         if copy_document.get('editing_route') != 'music_led':
-            raise StageContractError(f'{slot}REDACTED_3156')
+            raise StageContractError(f'{slot}REDACTED_439')
         return {'schema_version': 3, 'slot': slot, 'editing_route': 'music_led', 'visual_beats': copy.deepcopy(story.get('delivery_story', {}).get('beats', []))}
     events = {str(item.get('event_id', '')): item for item in story.get('writing_context', {}).get('event_spine', []) if isinstance(item, dict)}
     canonical = {str(node.get('event_id', '')): node for node in copy_document.get('resolved_voice_sequence', []) if isinstance(node, dict) and str(node.get('event_id', ''))}
@@ -4281,7 +4311,7 @@ def _execution_audio_inputs(package_root: Path, slot: str, materials: dict[str, 
     except ImportError:
         from aheng_creative_authoring import compile_dialogue_registry
     dialogue_by_id = {str(item.get('source_event_id', '')): item for item in (compile_dialogue_registry(package_root, materials) if any((beat.get('voice_mode') == 'original' for beat in copy_document.get('beats', []))) else []) if isinstance(item, dict) and str(item.get('source_event_id', ''))}
-    tts_receipt_path = package_root / 'QA' / 'REDACTED_1324' / 'podcast_tts_generation.json'
+    tts_receipt_path = package_root / 'QA' / 'REDACTED_427' / 'podcast_tts_generation.json'
     tts_receipt = read_json(tts_receipt_path) if tts_receipt_path.is_file() else {}
     tts_timings = {int(row.get('node', -1)): row.get('semantic_time_anchors', []) for row in tts_receipt.get('nodes', []) if isinstance(row, dict) and str(row.get('slot', '')).upper() == slot}
     beats: list[dict[str, Any]] = []
@@ -4294,7 +4324,7 @@ def _execution_audio_inputs(package_root: Path, slot: str, materials: dict[str, 
             event = events.get(event_id, {})
             resolved = canonical.get(event_id)
             if not isinstance(resolved, dict):
-                raise StageContractError(f'{slot}: {event_id}REDACTED_3157')
+                raise StageContractError(f'{slot}: {event_id}REDACTED_440')
             source_path = _source_path(package_root, str(event.get('source_id', '')))
             row['original_source'] = {'file': _file_identity(source_path), 'source_id': event.get('source_id'), 'source_start_us': event.get('source_start_us'), 'source_end_us': event.get('source_end_us'), 'candidate_id': event.get('candidate_id'), 'voice_resolution': copy.deepcopy(resolved)}
             dialogue = dialogue_by_id.get(str(resolved.get('source_event_id', '')))
@@ -4310,9 +4340,9 @@ def _execution_audio_inputs(package_root: Path, slot: str, materials: dict[str, 
             row['tts_file'] = _file_identity(audio_path) if audio_path.is_file() else {'path': str(audio_path), 'missing': True}
             row['tts_semantic_time_anchors'] = copy.deepcopy(tts_timings.get(beat_index, []))
         beats.append(row)
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
-    tts_receipt_path = package_root / 'QA' / 'REDACTED_1324' / 'podcast_tts_generation.json'
-    return {'schema_version': 3, 'slot': slot, 'beats': beats, 'alignment_inputs': {'materials': _file_identity(materials_path) if materials_path.is_file() else None, 'REDACTED_3158': _file_identity(tts_receipt_path) if tts_receipt_path.is_file() else None, 'playback_rate': float((original_rate_authorization or {}).get('rate', 1.1)), 'tts_playback_rate': DEFAULT_TTS_PLAYBACK_RATE, 'program_model_contract_version': PROGRAM_MODEL_CONTRACT_VERSION, **({'original_rate_authorization': copy.deepcopy(original_rate_authorization)} if original_rate_authorization else {}), 'original_alignment_version': 2, 'tts_visual_display_clock_version': int(any((beat.get('voice_mode') == 'tts' for beat in copy_document.get('beats', [])))), 'original_range_policy_version': ORIGINAL_RANGE_POLICY_VERSION, 'onset_contract_version': ORIGINAL_ONSET_CONTRACT_VERSION, 'pause_cleanup_contract_version': PAUSE_CLEANUP_CONTRACT_VERSION}}
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
+    tts_receipt_path = package_root / 'QA' / 'REDACTED_427' / 'podcast_tts_generation.json'
+    return {'schema_version': 3, 'slot': slot, 'beats': beats, 'alignment_inputs': {'materials': _file_identity(materials_path) if materials_path.is_file() else None, 'REDACTED_441': _file_identity(tts_receipt_path) if tts_receipt_path.is_file() else None, 'playback_rate': float((original_rate_authorization or {}).get('rate', 1.1)), 'tts_playback_rate': DEFAULT_TTS_PLAYBACK_RATE, 'program_model_contract_version': PROGRAM_MODEL_CONTRACT_VERSION, **({'original_rate_authorization': copy.deepcopy(original_rate_authorization)} if original_rate_authorization else {}), 'original_alignment_version': 2, 'tts_visual_display_clock_version': int(any((beat.get('voice_mode') == 'tts' for beat in copy_document.get('beats', [])))), 'original_range_policy_version': ORIGINAL_RANGE_POLICY_VERSION, 'onset_contract_version': ORIGINAL_ONSET_CONTRACT_VERSION, 'pause_cleanup_contract_version': PAUSE_CLEANUP_CONTRACT_VERSION}}
 
 def _execution_audio_consumption_projection(value: dict[str, Any]) -> dict[str, Any]:
     if value.get('editing_route') == 'music_led':
@@ -4354,7 +4384,7 @@ def _prepare_execution_audio(package_root: Path, slots: list[str], prepared_cont
     missing_slots: list[str] = []
     audio_inputs = {slot: _execution_audio_inputs(package_root, slot, materials, stories[slot], copies[slot], original_rate_authorization=rate_authorizations[slot]) for slot in slots}
     for slot in slots:
-        cache_path = package_root / 'REDACTED_1301' / 'REDACTED_2829' / f'{slot}REDACTED_454'
+        cache_path = package_root / 'REDACTED_83' / 'REDACTED_89' / f'{slot}REDACTED_85'
         cached: dict[str, Any] | None = None
         if cache_path.is_file():
             try:
@@ -4362,7 +4392,7 @@ def _prepare_execution_audio(package_root: Path, slots: list[str], prepared_cont
                 audio_program = candidate.get('audio_program')
                 cached_nodes = candidate.get('nodes')
                 if not isinstance(cached_nodes, list):
-                    plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+                    plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
                     if plan_path.is_file():
                         current_plan = read_json(plan_path)
                         if current_plan.get('audio_program') == audio_program:
@@ -4371,15 +4401,15 @@ def _prepare_execution_audio(package_root: Path, slots: list[str], prepared_cont
                 if _execution_audio_consumption_projection(candidate.get('audio_inputs', {})) == _execution_audio_consumption_projection(audio_inputs[slot]) and isinstance(audio_program, dict) and isinstance(cached_nodes, list) and (len(cached_nodes) == len(expected_nodes)):
                     validate_audio_program(audio_program, stories[slot].get('delivery_story', {}))
                     if original_onset_preparation_gaps({'nodes': cached_nodes}):
-                        raise StageContractError('REDACTED_3159')
+                        raise StageContractError('REDACTED_442')
                     comparison_beats = [{'text': ''} for _ in cached_nodes] if slot in music_slots else copies[slot].get('beats', [])
                     for segment, node, beat in zip(audio_program.get('segments', []), cached_nodes, comparison_beats, strict=True):
                         if str(segment.get('text', '')) != str(beat.get('text', '')) or str(node.get('text', '')) != str(beat.get('text', '')):
-                            raise StageContractError(f'{slot}REDACTED_3160')
+                            raise StageContractError(f'{slot}REDACTED_443')
                         voice = node.get('voice', {})
                         voice_path = Path(str(voice.get('path', ''))).expanduser()
                         if voice.get('mode') != 'silent' and (not voice_path.is_file()):
-                            raise StageContractError(f'{slot}REDACTED_3161')
+                            raise StageContractError(f'{slot}REDACTED_444')
                     normalized_nodes = compile_current_delivery_controls({'nodes': cached_nodes})['nodes']
                     for cached_node in normalized_nodes:
                         voice = cached_node.get('voice') if isinstance(cached_node, dict) else None
@@ -4402,7 +4432,7 @@ def _prepare_execution_audio(package_root: Path, slots: list[str], prepared_cont
         audio_program, slot_nodes = compile_audio_program(package_root, slot, materials, stories[slot], copies[slot], cleanup, original_rate_authorization=rate_authorizations[slot])
         audio_programs[slot] = audio_program
         nodes[slot] = slot_nodes
-        outputs[package_root / 'REDACTED_1301' / 'REDACTED_2829' / f'{slot}REDACTED_454'] = {'schema_version': 3, 'slot': slot, 'audio_inputs': audio_inputs[slot], 'audio_program': audio_program, 'nodes': slot_nodes}
+        outputs[package_root / 'REDACTED_83' / 'REDACTED_89' / f'{slot}REDACTED_85'] = {'schema_version': 3, 'slot': slot, 'audio_inputs': audio_inputs[slot], 'audio_program': audio_program, 'nodes': slot_nodes}
     if original_slots:
         try:
             from scripts.visual_selection_policy import separate_character_genders, source_character_genders
@@ -4423,9 +4453,9 @@ def _prepare_execution_audio(package_root: Path, slots: list[str], prepared_cont
                 if observed_genders.get(source_id) != expected_gender:
                     continue
                 observations = list(dict.fromkeys((str(row.get('visual_statement', '')).strip() for row in visual_candidates if str(row.get('source_id', '')).strip() == source_id and str(row.get('content_focus', '')).strip() == 'person_or_face' and str(row.get('visual_statement', '')).strip())))[:3]
-                voice['speaker_identity'] = {'gender': expected_gender, 'production_character_group': f'REDACTED_3162{expected_gender}REDACTED_3163', 'same_presenter_assignment': True, 'group_authority': 'registered_delivery_request', 'source_id': source_id, 'source_gender_authority': 'saved_direct_visual_observation', 'source_visual_observations': observations}
+                voice['speaker_identity'] = {'gender': expected_gender, 'production_character_group': f'REDACTED_445{expected_gender}REDACTED_446', 'same_presenter_assignment': True, 'group_authority': 'registered_delivery_request', 'source_id': source_id, 'source_gender_authority': 'saved_direct_visual_observation', 'source_visual_observations': observations}
     if outputs:
-        write_json_batch(outputs, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch(outputs, allowed_root=package_root / 'REDACTED_83')
     carrier_sources = original_carrier_source_ids(materials)
     visual_layout = resolve_visual_layout(operation.get('visual_layout') if isinstance(operation, dict) else None, default=DUAL_TRACK)
     narration_pictures = ((operation or {}).get('visual_contract') or {}).get('narration_pictures') is True
@@ -4447,21 +4477,21 @@ def project_canonical_audio_mappings(slots: list[str], content_chain: tuple[dict
         if audio_programs[slot].get('editing_route') == 'music_led':
             for segment, node in zip(audio_programs[slot].get('segments', []), nodes_by_slot[slot], strict=True):
                 if segment.get('mode') != 'silent' or node.get('voice', {}).get('mode') != 'silent':
-                    raise StageContractError(f'{slot}REDACTED_3164')
+                    raise StageContractError(f'{slot}REDACTED_447')
             continue
         events = {str(item.get('event_id', '')): item for item in stories[slot].get('writing_context', {}).get('event_spine', []) if isinstance(item, dict)}
         pairs = list(zip(audio_programs[slot].get('segments', []), nodes_by_slot[slot], strict=True))
         speech_pairs = [(index, segment, node) for index, (segment, node) in enumerate(pairs) if segment.get('mode') != 'location_sound']
         beats = copies[slot].get('beats', [])
         if len(speech_pairs) != len(beats):
-            raise StageContractError(f'{slot}REDACTED_3165')
+            raise StageContractError(f'{slot}REDACTED_448')
         for (_, segment, node), beat in zip(speech_pairs, beats, strict=True):
             if segment.get('delivery_event_id') != beat.get('event_id') or segment.get('mode') != beat.get('voice_mode') or node.get('voice', {}).get('mode') != segment.get('mode'):
-                raise StageContractError(f'{slot}REDACTED_3166')
+                raise StageContractError(f'{slot}REDACTED_449')
         for (index, segment, node), beat in zip(speech_pairs, beats, strict=True):
             node['text'] = str(beat.get('text', ''))
-            node['spoken_caption_text'] = 'REDACTED_401'.join(spoken_caption_units_for_beat(beat))
-            node['caption_text'] = 'REDACTED_401'.join((str(item).strip() for item in subtitle_units_for_beat(beat)))
+            node['spoken_caption_text'] = 'REDACTED_248'.join(spoken_caption_units_for_beat(beat))
+            node['caption_text'] = 'REDACTED_248'.join((str(item).strip() for item in subtitle_units_for_beat(beat)))
             segment['text'] = node['text']
             if segment.get('mode') != 'original':
                 continue
@@ -4469,7 +4499,7 @@ def project_canonical_audio_mappings(slots: list[str], content_chain: tuple[dict
             event = events.get(str(segment.get('delivery_event_id', '')))
             voice = node.get('voice')
             if not isinstance(source_ranges, list) or not source_ranges or (not isinstance(event, dict)) or (not isinstance(voice, dict)):
-                raise StageContractError(f'{slot}REDACTED_3167{index}REDACTED_3168')
+                raise StageContractError(f'{slot}REDACTED_450{index}REDACTED_451')
             segment['source_start_us'] = int(source_ranges[0]['source_start_us'])
             segment['source_end_us'] = int(source_ranges[-1]['source_end_us'])
             voice['source_start_us'] = segment['source_start_us']
@@ -4478,7 +4508,7 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
     visual_layout = resolve_visual_layout(visual_layout, default=DUAL_TRACK)
     raw = decisions.get('spans')
     if not isinstance(raw, list) or not raw:
-        raise StageContractError(f'{slot}REDACTED_3169')
+        raise StageContractError(f'{slot}REDACTED_452')
     try:
         from scripts.material_result_contract import reference_image_visual_candidates, observed_visual_candidates
         from scripts.visual_framing import display_source_dimensions, composition_covers_source, fit_composition_translation
@@ -4491,15 +4521,15 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
     audio_segments = audio_program['segments']
     for index, decision in enumerate(raw, start=1):
         if not isinstance(decision, dict):
-            raise StageContractError(f'{slot}REDACTED_3170{index - 1}REDACTED_2117')
+            raise StageContractError(f'{slot}REDACTED_453{index - 1}REDACTED_454')
         candidate_id = str(decision.get('visual_candidate_id', ''))
         candidate = candidates.get(candidate_id)
         if not isinstance(candidate, dict):
-            raise StageContractError(f'{slot}REDACTED_3171{candidate_id}')
+            raise StageContractError(f'{slot}REDACTED_455{candidate_id}')
         support_id = str(decision.get('visual_support_id', ''))
         support = next((item for item in candidate.get('evidence_support', []) if isinstance(item, dict) and item.get('support_id') == support_id), None)
         if not isinstance(support, dict):
-            raise StageContractError(f'{slot}: {candidate_id}REDACTED_3172{support_id}')
+            raise StageContractError(f'{slot}: {candidate_id}REDACTED_456{support_id}')
         timeline_start = int(decision.get('timeline_start_us', -1))
         timeline_end = int(decision.get('timeline_end_us', -1))
         source_start = int(decision.get('source_start_us', -1))
@@ -4514,14 +4544,14 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
         computed_mapping = _visible_source_time_mapping({**decision, 'source_start_us': source_start, 'source_end_us': source_end})
         canonical_lower_carrier = decision.get('canonical_lower_carrier') is True or str(decision.get('boundary_review', '')) in {'original_event_carrier', 'tts_hidden_carrier', 'voiceover_hidden_carrier', 'original_picture_gap_carrier'}
         if timeline_start < 0 or timeline_end <= timeline_start or (not canonical_lower_carrier and source_start < int(support.get('source_start_us', -1))) or (not canonical_lower_carrier and source_end > int(support.get('source_end_us', -1))) or (source_end <= source_start):
-            raise StageContractError(f'{slot}: {candidate_id}REDACTED_3173')
+            raise StageContractError(f'{slot}: {candidate_id}REDACTED_457')
         if not canonical_lower_carrier:
             for anchor in audio_program.get('semantic_time_anchors', []):
                 source_window = anchor.get('source_window')
                 if not source_window or max(timeline_start, anchor['timeline_start_us']) >= min(timeline_end, anchor['timeline_end_us']):
                     continue
                 if candidate_id != source_window['candidate_id'] or candidate['source_id'] != source_window['source_id'] or source_start < source_window['source_start_us'] or (source_end > source_window['source_end_us']):
-                    raise StageContractError(f"{slot}: {candidate_id}REDACTED_3174{anchor['anchor_id']}")
+                    raise StageContractError(f"{slot}: {candidate_id}REDACTED_458{anchor['anchor_id']}")
         playback_rate = float(computed_mapping['playback_rate'])
         relationship = _visual_audio_relationship(decision, audio_program)
         intersects = relationship['audio_segment_ids']
@@ -4531,7 +4561,7 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
         purpose_to_role = {'speaker': 'speaker_anchor', 'speaker_anchor': 'speaker_anchor', 'fact_proof': 'proof', 'proof': 'proof', 'establishing': 'establishing', 'reaction': 'reaction'}
         role = purpose_to_role.get(proposed_purpose)
         if role is None:
-            raise StageContractError(f'{slot}: {candidate_id}REDACTED_3175')
+            raise StageContractError(f'{slot}: {candidate_id}REDACTED_459')
         candidate_roles = set(candidate.get('allowed_roles', []))
         if role == 'establishing' and 'aroll' not in candidate_roles and ('proof' in candidate_roles):
             proposed_purpose = 'fact_proof'
@@ -4549,27 +4579,27 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
         else:
             allowed_role = 'aroll'
         if allowed_role not in candidate_roles and (not (role == 'speaker_anchor' and (canonical_lower_carrier or (character_speaker_carrier and 'aroll' in candidate_roles)))):
-            raise StageContractError(f"{slot}: {candidate_id}REDACTED_3176{role}REDACTED_3177{allowed_role}REDACTED_3178{sorted(candidate_roles)}REDACTED_3179{decision.get('boundary_review')!r}REDACTED_3180{canonical_lower_carrier}REDACTED_3181{sorted(intersecting_modes)}")
+            raise StageContractError(f"{slot}: {candidate_id}REDACTED_460{role}REDACTED_461{allowed_role}REDACTED_462{sorted(candidate_roles)}REDACTED_463{decision.get('boundary_review')!r}REDACTED_464{canonical_lower_carrier}REDACTED_465{sorted(intersecting_modes)}")
         privacy_regions = privacy.get('regions', []) if isinstance(privacy.get('regions'), list) else []
         overlapping_privacy_regions = [copy.deepcopy(region) for region in privacy_regions if isinstance(region, dict) and source_end > int(region.get('start_us', 0)) and (source_start < int(region.get('end_us', 10 ** 18)))]
         privacy_risk_overlaps = privacy.get('contact_result') == 'mosaic_required' and (not privacy_regions or bool(overlapping_privacy_regions))
         framing_mode = str(decision.get('framing_mode', 'smart_portrait_reframe')).strip()
         if framing_mode != 'smart_portrait_reframe':
-            raise StageContractError(f'{slot}: {candidate_id}REDACTED_3182')
+            raise StageContractError(f'{slot}: {candidate_id}REDACTED_466')
         source_dimensions = display_source_dimensions(_source_path(package_root, str(candidate.get('source_id', ''))), candidate.get('source_dimensions') or {'width': int(source_rows.get(str(candidate.get('source_id', '')), {}).get('width', 0)), 'height': int(source_rows.get(str(candidate.get('source_id', '')), {}).get('height', 0))})
         if not canonical_lower_carrier and isinstance(decision.get('composition'), dict):
             decision = copy.deepcopy(decision)
             fitted = fit_composition_translation(decision['composition'], source_dimensions)
             decision['composition'] = fitted
             decision.setdefault('clip_settings', {}).update(scale_x=fitted['scale'], scale_y=fitted['scale'], transform_x=fitted['transform_x'], transform_y=fitted['transform_y'])
-        span = {'visual_span_id': (decision.get('visual_span_id').strip() if isinstance(decision.get('visual_span_id'), str) else '') or f'{slot}REDACTED_3183{index:02d}', 'timeline_start_us': timeline_start, 'timeline_end_us': timeline_end, 'role': role, 'visual_purpose': proposed_purpose, 'visual_candidate_id': candidate_id, 'visual_support_id': support_id, 'shot_family_id': candidate.get('shot_family_id'), 'source_path': str(_source_path(package_root, str(candidate.get('source_id', '')))), 'source_start_us': source_start, 'source_end_us': source_end, 'source_dimensions': source_dimensions, 'source_timeline_mapping': copy.deepcopy(computed_mapping), 'supports_audio_segment_ids': intersects, 'supports_delivery_event_ids': relationship['delivery_event_ids'], 'playback_rate': playback_rate, **({'playback_rate_adjustment': copy.deepcopy(decision['playback_rate_adjustment'])} if isinstance(decision.get('playback_rate_adjustment'), dict) else {}), 'audio_policy': 'mute', 'volume': 0.0, 'proof_tags': candidate.get('proof_tags', []), 'semantic_unit': decision.get('semantic_unit') or candidate.get('visual_statement'), 'multi_dish_fast_cut': decision.get('multi_dish_fast_cut') is True, 'REDACTED_2810': decision.get('REDACTED_2810') is True and decision.get('multi_dish_fast_cut') is True and (timeline_end - timeline_start <= 1000000) and (timeline_end - timeline_start > picture_display_capacity_us(source_end - source_start)), 'visible_evidence': support.get('visible_evidence'), 'selection_reason': decision.get('selection_reason'), 'boundary_review': decision.get('boundary_review'), 'canonical_lower_carrier': canonical_lower_carrier, 'character_speaker_carrier': character_speaker_carrier, 'playback_instance_id': str(decision.get('playback_instance_id', '')), 'clip_settings': copy.deepcopy(decision.get('clip_settings', {})), 'framing': {'mode': framing_mode, 'full_subject_reviewed': False, 'review_method': 'sampled_frame_model_review', 'decision_reason': decision.get('framing_reason', 'REDACTED_3184'), 'subject': candidate.get('visual_statement'), **({'subject': decision['composition']['subject'], 'face_policy': decision['composition']['face_policy'], **food_framing_receipt(candidate, decision['composition'])} if isinstance(decision.get('composition'), dict) else {})}, 'text_safety': {'review_method': privacy.get('review_method', 'sampled_frame_model_review'), 'reviewed_full_interval': privacy.get('reviewed_full_interval', False), 'final_mp4_privacy_qa_required': contact_review_required, 'contact_result': _project_contact_result(str(privacy.get('contact_result', '')), privacy_risk_overlaps), 'regions': overlapping_privacy_regions}, 'color_grade': copy.deepcopy(color_preset), 'quality_enhancement': copy.deepcopy(quality_preset), 'coverage_mode': 'full_frame'}
+        span = {'visual_span_id': (decision.get('visual_span_id').strip() if isinstance(decision.get('visual_span_id'), str) else '') or f'{slot}REDACTED_467{index:02d}', 'timeline_start_us': timeline_start, 'timeline_end_us': timeline_end, 'role': role, 'visual_purpose': proposed_purpose, 'visual_candidate_id': candidate_id, 'visual_support_id': support_id, 'shot_family_id': candidate.get('shot_family_id'), 'source_path': str(_source_path(package_root, str(candidate.get('source_id', '')))), 'source_start_us': source_start, 'source_end_us': source_end, 'source_dimensions': source_dimensions, 'source_timeline_mapping': copy.deepcopy(computed_mapping), 'supports_audio_segment_ids': intersects, 'supports_delivery_event_ids': relationship['delivery_event_ids'], 'playback_rate': playback_rate, **({'playback_rate_adjustment': copy.deepcopy(decision['playback_rate_adjustment'])} if isinstance(decision.get('playback_rate_adjustment'), dict) else {}), 'audio_policy': 'mute', 'volume': 0.0, 'proof_tags': candidate.get('proof_tags', []), 'semantic_unit': decision.get('semantic_unit') or candidate.get('visual_statement'), 'multi_dish_fast_cut': decision.get('multi_dish_fast_cut') is True, 'REDACTED_64': decision.get('REDACTED_64') is True and decision.get('multi_dish_fast_cut') is True and (timeline_end - timeline_start <= 1000000) and (timeline_end - timeline_start > picture_display_capacity_us(source_end - source_start)), 'visible_evidence': support.get('visible_evidence'), 'selection_reason': decision.get('selection_reason'), 'boundary_review': decision.get('boundary_review'), 'canonical_lower_carrier': canonical_lower_carrier, 'character_speaker_carrier': character_speaker_carrier, 'playback_instance_id': str(decision.get('playback_instance_id', '')), 'clip_settings': copy.deepcopy(decision.get('clip_settings', {})), 'framing': {'mode': framing_mode, 'full_subject_reviewed': False, 'review_method': 'sampled_frame_model_review', 'decision_reason': decision.get('framing_reason', 'REDACTED_468'), 'subject': candidate.get('visual_statement'), **({'subject': decision['composition']['subject'], 'face_policy': decision['composition']['face_policy'], **food_framing_receipt(candidate, decision['composition'])} if isinstance(decision.get('composition'), dict) else {})}, 'text_safety': {'review_method': privacy.get('review_method', 'sampled_frame_model_review'), 'reviewed_full_interval': privacy.get('reviewed_full_interval', False), 'final_mp4_privacy_qa_required': contact_review_required, 'contact_result': _project_contact_result(str(privacy.get('contact_result', '')), privacy_risk_overlaps), 'regions': overlapping_privacy_regions}, 'color_grade': copy.deepcopy(color_preset), 'quality_enhancement': copy.deepcopy(quality_preset), 'coverage_mode': 'full_frame'}
         if not canonical_lower_carrier and isinstance(decision.get('composition'), dict) and (not composition_covers_source(decision['composition'], span['source_dimensions'])):
-            raise StageContractError(f"{slot}: {span['visual_span_id']}REDACTED_3185")
+            raise StageContractError(f"{slot}: {span['visual_span_id']}REDACTED_469")
         identity_anchor = observed_store_identity_anchor(candidate)
         if identity_anchor is not None:
             span['identity_anchor'] = identity_anchor
         if role == 'speaker_anchor':
-            span['continuity_group_id'] = f'{slot}:{candidate_id}:{support_id}REDACTED_3186'
+            span['continuity_group_id'] = f'{slot}:{candidate_id}:{support_id}REDACTED_470'
         span['path'] = span['source_path']
         spans.append(span)
     upper_ranges = sorted(((int(span['timeline_start_us']), int(span['timeline_end_us'])) for span in spans if span.get('role') != 'speaker_anchor'))
@@ -4596,7 +4626,7 @@ def compile_visual_program(package_root: Path, slot: str, decisions: dict[str, A
             continue
         if span.get('role') == 'speaker_anchor' and span.get('carrier_only') is True and (str(span.get('boundary_review', '')) in hidden_carrier_kinds):
             continue
-        raise StageContractError(f"{slot}: {span.get('visual_candidate_id')}/{span.get('visual_support_id')}REDACTED_3187")
+        raise StageContractError(f"{slot}: {span.get('visual_candidate_id')}/{span.get('visual_support_id')}REDACTED_471")
     program = {'schema_version': 1, 'program_type': 'visual_program', 'visual_layout': visual_layout, 'program_profile': audio_program['program_profile'], 'duration_us': audio_program['duration_us'], 'spans': spans, 'privacy_effects': compile_native_privacy_effects(spans, visual_layout=visual_layout)}
     visible_program_evidence_selections(materials, program)
     return program
@@ -4650,45 +4680,45 @@ def compile_native_privacy_effects(spans: Any, *, visual_layout: str) -> list[di
                     continue
                 projected_source_start = source_start + round((timeline_start - span_start) * rate)
                 projected_source_end = min(source_end, source_start + round((timeline_end - span_start) * rate))
-                span_token = re.sub('REDACTED_3188', '-', str(span.get('visual_span_id', 'span'))).strip('-')[:48] or 'span'
+                span_token = re.sub('REDACTED_472', '-', str(span.get('visual_span_id', 'span'))).strip('-')[:48] or 'span'
                 identity = f'{span_token}-{region_index}-{timeline_start}-{timeline_end}'
                 region = {key: copy.deepcopy(raw_region[key]) for key in ('label', 'x', 'y', 'width', 'height') if key in raw_region}
-                effects.append({'privacy_effect_id': f'REDACTED_3189{identity}', 'native_effect_name': 'REDACTED_3190', 'visual_span_id': str(span.get('visual_span_id', '')), 'visual_candidate_id': str(span.get('visual_candidate_id', '')), 'visual_support_id': str(span.get('visual_support_id', '')), 'target_role': str(span.get('role', '')), 'source_path': str(span.get('source_path', span.get('path', ''))), 'source_start_us': projected_source_start, 'source_end_us': projected_source_end, 'timeline_start_us': timeline_start, 'timeline_end_us': timeline_end, 'region': region, 'strength': NATIVE_PRIVACY_MOSAIC_STRENGTH, 'source_dimensions': copy.deepcopy(span.get('source_dimensions', {})), 'framing': copy.deepcopy(span.get('framing', {})), 'clip_settings': copy.deepcopy(span.get('clip_settings', {}))})
+                effects.append({'privacy_effect_id': f'REDACTED_473{identity}', 'native_effect_name': 'REDACTED_474', 'visual_span_id': str(span.get('visual_span_id', '')), 'visual_candidate_id': str(span.get('visual_candidate_id', '')), 'visual_support_id': str(span.get('visual_support_id', '')), 'target_role': str(span.get('role', '')), 'source_path': str(span.get('source_path', span.get('path', ''))), 'source_start_us': projected_source_start, 'source_end_us': projected_source_end, 'timeline_start_us': timeline_start, 'timeline_end_us': timeline_end, 'region': region, 'strength': NATIVE_PRIVACY_MOSAIC_STRENGTH, 'source_dimensions': copy.deepcopy(span.get('source_dimensions', {})), 'framing': copy.deepcopy(span.get('framing', {})), 'clip_settings': copy.deepcopy(span.get('clip_settings', {}))})
     return effects
 
 def validate_visible_decisions(slots: list[str], decisions: dict[str, Any], audio_programs: dict[str, dict[str, Any]]) -> None:
     for slot in slots:
         spans = decisions.get(slot, {}).get('spans')
         if not isinstance(spans, list) or not spans:
-            raise StageContractError(f'{slot}REDACTED_3191')
+            raise StageContractError(f'{slot}REDACTED_475')
         cursor = 0
         for index, span in enumerate(sorted(spans, key=lambda item: int(item.get('timeline_start_us', -1)))):
             start = int(span.get('timeline_start_us', -1))
             end = int(span.get('timeline_end_us', -1))
             if start != cursor or end <= start:
-                raise StageContractError(f'{slot}REDACTED_3192{index}]={start}-{end}REDACTED_3193{cursor}REDACTED_3194')
+                raise StageContractError(f'{slot}REDACTED_476{index}]={start}-{end}REDACTED_477{cursor}REDACTED_478')
             cursor = end
         duration = int(audio_programs[slot]['duration_us'])
         if cursor != duration:
-            raise StageContractError(f'{slot}REDACTED_3195{cursor}REDACTED_3196{duration}')
+            raise StageContractError(f'{slot}REDACTED_479{cursor}REDACTED_480{duration}')
 
 def _canonical_lower_track_decisions(slots: list[str], visual_options: dict[str, dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     result: dict[str, list[dict[str, Any]]] = {}
     for slot in slots:
         rows = visual_options[slot].get('canonical_lower_track')
         if not isinstance(rows, list) or (not rows and visual_options[slot].get('visual_layout') != SINGLE_TRACK):
-            raise StageContractError(f'{slot}REDACTED_3197')
+            raise StageContractError(f'{slot}REDACTED_481')
         result[slot] = []
         for row in rows:
             if not isinstance(row, dict):
-                raise StageContractError(f'{slot}REDACTED_3198')
+                raise StageContractError(f'{slot}REDACTED_482')
             row_start, row_end = (int(row['timeline_start_us']), int(row['timeline_end_us']))
             ordered_cuts = [row_start, row_end]
             base_playback_id = str(row.get('playback_instance_id') or row.get('lower_track_id', ''))
             for part_index, (part_start, part_end) in enumerate(zip(ordered_cuts, ordered_cuts[1:]), start=1):
                 source_start = int(row['source_start_us']) + round((part_start - row_start) * (int(row['source_end_us']) - int(row['source_start_us'])) / (row_end - row_start))
                 source_end = int(row['source_start_us']) + round((part_end - row_start) * (int(row['source_end_us']) - int(row['source_start_us'])) / (row_end - row_start))
-                result[slot].append({'visual_span_id': f"{row['lower_track_id']}REDACTED_3199{part_index:02d}", 'timeline_start_us': part_start, 'timeline_end_us': part_end, 'visual_purpose': 'speaker', 'visual_candidate_id': str(row['visual_candidate_id']), 'visual_support_id': str(row['visual_support_id']), 'source_start_us': source_start, 'source_end_us': source_end, 'playback_rate': (source_end - source_start) / (part_end - part_start), 'semantic_unit': ','.join((str(value) for value in row.get('audio_event_ids', []))), 'selection_reason': 'REDACTED_3200', 'framing_mode': 'smart_portrait_reframe', 'framing_reason': 'REDACTED_3201', 'boundary_review': str(row.get('carrier_kind', 'canonical_lower_track')), 'playback_instance_id': base_playback_id, 'clip_settings': copy.deepcopy(row.get('clip_settings', {}))})
+                result[slot].append({'visual_span_id': f"{row['lower_track_id']}REDACTED_483{part_index:02d}", 'timeline_start_us': part_start, 'timeline_end_us': part_end, 'visual_purpose': 'speaker', 'visual_candidate_id': str(row['visual_candidate_id']), 'visual_support_id': str(row['visual_support_id']), 'source_start_us': source_start, 'source_end_us': source_end, 'playback_rate': (source_end - source_start) / (part_end - part_start), 'semantic_unit': ','.join((str(value) for value in row.get('audio_event_ids', []))), 'selection_reason': 'REDACTED_484', 'framing_mode': 'smart_portrait_reframe', 'framing_reason': 'REDACTED_485', 'boundary_review': str(row.get('carrier_kind', 'canonical_lower_track')), 'playback_instance_id': base_playback_id, 'clip_settings': copy.deepcopy(row.get('clip_settings', {}))})
     return result
 
 def _merge_canonical_original_aroll(slots: list[str], model_decisions: dict[str, Any], canonical: dict[str, list[dict[str, Any]]], audio_programs: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -4696,7 +4726,7 @@ def _merge_canonical_original_aroll(slots: list[str], model_decisions: dict[str,
     for slot in slots:
         raw_spans = model_decisions[slot].get('spans')
         if not isinstance(raw_spans, list):
-            raise StageContractError(f'{slot}REDACTED_3169')
+            raise StageContractError(f'{slot}REDACTED_452')
         compiled_original = [span for span in canonical[slot] if str(span.get('semantic_unit', '')).strip()]
         retained_visible: list[dict[str, Any]] = []
         for span in raw_spans:
@@ -4711,7 +4741,7 @@ def _merge_canonical_original_aroll(slots: list[str], model_decisions: dict[str,
                 continue
             if intersecting_audio and all((segment.get('mode') == 'original' and segment.get('visual_binding') != 'independent_voiceover' for segment in intersecting_audio)):
                 if purpose in {'speaker', 'speaker_anchor'}:
-                    raise StageContractError(f'{slot}REDACTED_3202')
+                    raise StageContractError(f'{slot}REDACTED_486')
             retained_visible.append(span)
         spans = [*canonical[slot], *retained_visible]
         spans.sort(key=lambda item: (int(item.get('timeline_start_us', 0)), 0 if str(item.get('visual_purpose', '')) in {'speaker', 'speaker_anchor'} else 1, int(item.get('timeline_end_us', 0))))
@@ -4724,8 +4754,8 @@ def _compile_cover_packaging(package_root, slot, materials, config, cover_contra
         return omission
     cover_info = cover_contract['formal_covers'].get(slot)
     if not isinstance(cover_info, dict):
-        raise StageContractError(f'{slot}REDACTED_3203')
-    receipt = read_json(Path(str(cover_info['REDACTED_1761'])))
+        raise StageContractError(f'{slot}REDACTED_487')
+    receipt = read_json(Path(str(cover_info['REDACTED_488'])))
     if receipt.get('cover_mode') in {'eyewear_product_v1', 'observed_subject_v1'}:
         try:
             from scripts.aheng_product_cover import packaging
@@ -4764,7 +4794,7 @@ def _compile_cover_packaging(package_root, slot, materials, config, cover_contra
     person_source = {'source_image': copy.deepcopy(cover_sources['person_reference'])} if 'person_reference' in cover_sources else cover_source(person_candidate, 'person')
     store_source = cover_source(store_candidate, 'store_identity')
     food_sources = [cover_source(item, f'food_{index}') for index, item in enumerate(food_candidates, start=1) if isinstance(item, dict)]
-    return {'canvas': {'orientation': 'portrait', 'width_ratio': 3, 'height_ratio': 4}, 'generator': config['cover_generator'], 'identity': {**person_source, 'subject_role': 'designated_person_reference' if 'person_reference' in cover_sources else 'current_package_person', 'subject_count': 1, 'composition_role': 'single_real_person', 'selection_reason': 'REDACTED_3204'}, 'food': {'mode': food_mode, 'sources': food_sources, 'visual_priority': 'product_first', 'selection_reason': 'REDACTED_3205'}, 'storefront': {**store_source, 'selection_reason': 'REDACTED_3206'}, 'output_path': cover_info['output_path'], 'selection_reason': 'REDACTED_3207', 'brand_label': text['store_label'], 'headline': text['value_kicker'], 'subtitle': text['main_headline'], 'layout_reference': cover_contract['cover_contract_data']['layout_reference'], 'series_template': cover_contract['cover_contract_data']['series_template'], 'series_contract': cover_contract['cover_contract_data']['series_contract'], 'template_text': text, 'generation_scope': cover_contract['cover_contract_data']['generation_scope']}
+    return {'canvas': {'orientation': 'portrait', 'width_ratio': 3, 'height_ratio': 4}, 'generator': config['cover_generator'], 'identity': {**person_source, 'subject_role': 'designated_person_reference' if 'person_reference' in cover_sources else 'current_package_person', 'subject_count': 1, 'composition_role': 'single_real_person', 'selection_reason': 'REDACTED_489'}, 'food': {'mode': food_mode, 'sources': food_sources, 'visual_priority': 'product_first', 'selection_reason': 'REDACTED_490'}, 'storefront': {**store_source, 'selection_reason': 'REDACTED_491'}, 'output_path': cover_info['output_path'], 'selection_reason': 'REDACTED_492', 'brand_label': text['store_label'], 'headline': text['value_kicker'], 'subtitle': text['main_headline'], 'layout_reference': cover_contract['cover_contract_data']['layout_reference'], 'series_template': cover_contract['cover_contract_data']['series_template'], 'series_contract': cover_contract['cover_contract_data']['series_contract'], 'template_text': text, 'generation_scope': cover_contract['cover_contract_data']['generation_scope']}
 
 def _preserve_packaging_for_local_visual_revision(package_root: Path, slot: str, operation_id: str, resources: dict[str, Any]) -> bool:
     revision = resources.get('visual_revisions', {}).get(slot)
@@ -4774,7 +4804,7 @@ def bound_execution_goals(package_root, stories, operation_id):
     goals = {slot: copy.deepcopy(story.get('creative_goal')) for slot, story in stories.items()}
     if all(goals.values()):
         return goals
-    path = Path(package_root) / 'REDACTED_2950'
+    path = Path(package_root) / 'REDACTED_218'
     if path.is_file():
         semantic = read_json(path)
         if semantic.get('operation_id') == operation_id:
@@ -4784,9 +4814,27 @@ def bound_execution_goals(package_root, stories, operation_id):
                     goals[slot] = copy.deepcopy((contexts.get(slot) or {}).get('creative_goal'))
     return goals
 
+def _discarded_speech_spans(package_root, materials, spans):
+    discarded = {(package_root / m['file']).resolve() for m in materials.get('materials', []) if m.get('file') and str(m.get('source_audio_disposition', '')).startswith('discard_')}
+    if not discarded:
+        return set()
+    index = package_root / 'REDACTED_493'
+    indexed = read_json(index).get('materials', []) if index.is_file() else []
+    ranges = {(package_root / row['relative_path']).resolve(): (row.get('speech_activity_review') or {}).get('REDACTED_494') for row in indexed if row.get('relative_path')}
+    blocked = set()
+    for span in spans:
+        source = Path(span.get('source_path') or span.get('path', ''))
+        source = (package_root / source).resolve()
+        if source not in discarded:
+            continue
+        windows = ranges.get(source)
+        if not windows or any((round(w['source_start'] * 1000000) < span['source_end_us'] and round(w['source_end'] * 1000000) > span['source_start_us'] for w in windows)):
+            blocked.add(span['visual_span_id'])
+    return blocked
+
 def _compile_decision_bundle(package_root: Path, package_name: str, slots: list[str], template: dict[str, Any], decisions: dict[str, Any], *, content_chain: tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]], audio_programs: dict[str, dict[str, Any]], nodes_by_slot: dict[str, list[dict[str, Any]]], resources: dict[str, Any], selected_visual_programs: dict[str, dict[str, Any]] | None=None, packaging_timeout_seconds: int=600) -> dict[str, Any]:
     if set(decisions) != set(slots):
-        raise StageContractError(f'REDACTED_3208{slots}')
+        raise StageContractError(f'REDACTED_495{slots}')
     materials, stories, copies = content_chain
     config = resources['production_config']
     visual_layout = resolve_visual_layout(template.get('authoring_request', {}).get('visual_layout'), default=DUAL_TRACK)
@@ -4799,13 +4847,16 @@ def _compile_decision_bundle(package_root: Path, package_name: str, slots: list[
             from scripts.aheng_action_retime import apply_story_actions
             visual_programs[slot] = apply_story_actions(visual_programs[slot], stories[slot], materials, audio_programs[slot])
             beats_by_id = {beat['delivery_event_id']: beat for beat in stories[slot]['delivery_story']['beats']}
+            blocked_audio = _discarded_speech_spans(package_root, materials, visual_programs[slot]['spans'])
             for span in visual_programs[slot]['spans']:
                 authored = [beats_by_id[event] for event in span.get('supports_delivery_event_ids', []) if event in beats_by_id]
                 if len(authored) == 1:
                     beat = authored[0]
                     if beat.get('creative_treatment'):
                         span['creative_treatment'] = copy.deepcopy(beat['creative_treatment'])
-                    if beat.get('source_audio') == 'visible_ambience' and (not span.get('freeze_frame')):
+                    if span['visual_span_id'] in blocked_audio:
+                        span['audio_policy'], span['volume'] = ('mute', 0.0)
+                    elif beat.get('source_audio') == 'visible_ambience' and (not span.get('freeze_frame')):
                         span['audio_policy'] = 'visible_ambience'
                         span['volume'] = float(beat['source_volume'])
     try:
@@ -4846,13 +4897,14 @@ def _compile_decision_bundle(package_root: Path, package_name: str, slots: list[
     for slot in slots:
         audio_program = audio_programs[slot]
         if audio_program.get('editing_route') == 'music_led' and operation.get('editing_routes_by_slot', {}).get(slot) != 'music_led':
-            raise StageContractError(f'{slot}REDACTED_3209')
+            raise StageContractError(f'{slot}REDACTED_496')
         editing_learning = None
         if audio_program.get('editing_route') == 'music_led':
             editing_learning = stories[slot].get('editing_learning')
         nodes = nodes_by_slot[slot]
         visual_program = visual_programs[slot]
-        excluded_slot_bgm_ids = list(dict.fromkeys([*used_bgm_ids, *(sorted(reserved_music_ids) if audio_program.get('editing_route') != 'music_led' else [])]))
+        fixed_track = stories[slot].get('music_clock', {}).get('bgm_id') if audio_program.get('editing_route') == 'music_led' else None
+        excluded_slot_bgm_ids = list(dict.fromkeys([*(track for track in used_bgm_ids if track != fixed_track), *(sorted(reserved_music_ids) if audio_program.get('editing_route') != 'music_led' else [])]))
         if _preserve_packaging_for_local_visual_revision(package_root, slot, str(operation.get('operation_id', '')), resources):
             editing_model_decision = None
         else:
@@ -4870,16 +4922,16 @@ def _compile_decision_bundle(package_root: Path, package_name: str, slots: list[
             visual_programs[slot] = visual_program
         delivery_story = stories[slot].get('delivery_story')
         reference_sample_id = str(copies[slot].get('reference_sample_id') or stories[slot].get('reference_sample_id') or (delivery_story.get('reference_sample_id', '') if isinstance(delivery_story, dict) else '')).strip()
-        selected_bgm = select_food_bgm(config, stories[slot], nodes, reference_sample_id=reference_sample_id, excluded_ids=excluded_slot_bgm_ids, stable_key=f'{package_root.resolve()}REDACTED_401{slot}')
+        selected_bgm = select_food_bgm(config, stories[slot], nodes, reference_sample_id=reference_sample_id, excluded_ids=excluded_slot_bgm_ids, stable_key=f'{package_root.resolve()}REDACTED_248{slot}')
         if editing_model_decision is not None:
             model_bgm_id = str(editing_model_decision['bgm_id'])
             model_bgm = config.get('food_bgm_catalog', {}).get(model_bgm_id)
             if model_bgm_id and (not isinstance(model_bgm, dict)):
-                raise StageContractError(f'REDACTED_3210{model_bgm_id}')
-            selected_bgm = {'bgm_id': model_bgm_id, 'name': (model_bgm or {}).get('name', 'REDACTED_3211'), 'path': (model_bgm or {}).get('path', ''), 'material_id': (model_bgm or {}).get('material_id', f'REDACTED_1205{model_bgm_id}'), 'matched_terms': [], 'selection_source': 'creator_editing_model', 'bgm_database_id': editing_model_decision.get('bgm_database_id')}
+                raise StageContractError(f'REDACTED_497{model_bgm_id}')
+            selected_bgm = {'bgm_id': model_bgm_id, 'name': (model_bgm or {}).get('name', 'REDACTED_498'), 'path': (model_bgm or {}).get('path', ''), 'material_id': (model_bgm or {}).get('material_id', f'REDACTED_368{model_bgm_id}'), 'matched_terms': [], 'selection_source': 'creator_editing_model', 'bgm_database_id': editing_model_decision.get('bgm_database_id')}
         explicit_cues = resolve_explicit_editing_cues(config, nodes)
         if explicit_cues['bgm_hints'] and selected_bgm['bgm_id'] and ((editing_model_decision or {}).get('rhythm_plan') is None):
-            selected_bgm = {**explicit_cues['bgm_hints'][-1], 'selection_source': 'REDACTED_3212'}
+            selected_bgm = {**explicit_cues['bgm_hints'][-1], 'selection_source': 'REDACTED_499'}
         used_bgm_ids.append(str(selected_bgm['bgm_id']))
         cover_packaging = requested_cover_omission(package_root, slot) or {'mode': 'standalone_asset'}
         project_name, execution_revision = _next_jianying_project_identity(package_name, slot, str(config['jianying_drafts_root']))
@@ -4890,14 +4942,23 @@ def _compile_decision_bundle(package_root: Path, package_name: str, slots: list[
             caption_spec['language_layout'] = str(caption_profile['layout'])
         if not caption_profile or (editing_model_decision or {}).get('ordinary_captions', {}).get('native_style_id') or (editing_model_decision or {}).get('ordinary_captions', {}).get('phrase_bindings'):
             caption_spec = apply_native_ordinary_caption_style(caption_spec, (editing_model_decision or {}).get('ordinary_captions', {}))
-        bilingual_serif_titles = [{'node': index, 'offset_us': 0, 'duration_us': min(1800000, int(node.get('voice', {}).get('duration_us', 1800000))), 'zh': str(node['bilingual_serif_title']['zh']), 'en': str(node['bilingual_serif_title']['en']), 'font': str(caption_profile.get('font', 'REDACTED_3213'))} for index, node in enumerate(nodes) if isinstance(node.get('bilingual_serif_title'), dict)]
-        plan = {'schema_version': 10, 'execution_compile_contract_version': EXECUTION_COMPILE_CONTRACT_VERSION, 'package': {'name': package_name, 'root': str(package_root), 'slot': slot}, 'output_scope': {'requested_slots': list(slots), 'current_slot': slot, 'existing_result_slots': list(template.get('output_scope', {}).get('existing_result_slots', []))}, 'project': {'name': project_name, 'execution_revision': execution_revision, 'drafts_root': config['jianying_drafts_root'], 'width': 1080, 'height': 1920, 'conversion_mode': stories[slot].get('conversion_mode'), 'duration_requirement': copy.deepcopy(stories[slot].get('duration_requirement', {'kind': 'none'})), 'no_narration': audio_program.get('editing_route') == 'music_led', 'one_take_original_only': stories[slot].get('conversion_mode') == 'one_take_quick', 'preserve_prepared_take_continuity': False, 'visual_layout': visual_layout}, 'rhythm': copy.deepcopy(({**stories[slot]['music_clock'], 'min_gap_us': 0, 'timing_source': 'authored_visual_action_and_measured_music'} if stories[slot].get('creative_goal') and stories[slot].get('music_clock') else None) or (editing_model_decision or {}).get('rhythm_plan') or {'bpm': 120, 'beat_offset_us': 0, 'subdivision': 4, 'min_gap_us': 0}), 'captions': caption_spec, 'nodes': nodes, 'mix': {'voice_first': True, 'primary_voice_policy': 'one_at_a_time', 'proof_audio_policy': 'muted'}, 'packaging': {'cover': cover_packaging, **({'editing_learning': copy.deepcopy(editing_learning)} if editing_learning is not None else {}), 'bgm': [{'path': selected_bgm['path'], 'start_us': 0, 'source_start_us': int(stories[slot].get('music_clock', {}).get('music_source_start_us', 0)), 'gain_db': BGM_GAIN_DB, 'volume': BGM_VOLUME, 'fade': {'in': '0.25s', 'out': '0.65s'}, 'selection': selected_bgm}] if selected_bgm['bgm_id'] else [], **({'bgm_omission': {'source': 'authored_visual_clock', 'bgm_id': ''}} if not selected_bgm['bgm_id'] else {}), 'sfx': list(explicit_cues['sfx']), 'effects': explicit_cues['effects'], **({'voice_treatments': voice_treatments} if (voice_treatments := [{**item, 'node': index} for index, node in enumerate(nodes) for item in node.get('editing_voice_treatments', [])]) else {}), 'transitions': explicit_cues['transitions'], 'stickers': explicit_cues['stickers'], 'learned_material_references': explicit_cues['references'], 'material_catalog': {'catalog_id': 'aheng_editing_materials_v1', 'path': config['learned_material_catalog']}, 'native_templates': {'donor_draft': config['native_template_donor'], 'items': explicit_cues['effect_captions']}, 'REDACTED_3214': explicit_cues['REDACTED_3040'], 'bilingual_serif_titles': bilingual_serif_titles, **({'REDACTED_2832': {'expression_timing_policy': editing_model_decision.get('expression_timing_policy', ''), 'editing_model_id': editing_model_decision['editing_model_id'], 'editing_family': editing_model_decision.get('editing_family'), 'creator_id': editing_model_decision['creator_id'], 'training_sample_ids': copy.deepcopy(editing_model_decision['training_sample_ids']), 'reference_sample_id': editing_model_decision.get('reference_sample_id'), 'editing_reference_sample_id': editing_model_decision.get('editing_reference_sample_id'), 'creative_goal': copy.deepcopy(editing_model_decision.get('creative_goal')), 'reference_binding_method': editing_model_decision.get('reference_binding_method'), 'decisions': copy.deepcopy(editing_model_decision['decisions']), **({'expression_resource_requests': copy.deepcopy(editing_model_decision['expression_resource_requests'])} if editing_model_decision.get('expression_resource_requests') else {}), **({'REDACTED_2518': copy.deepcopy(editing_model_decision['REDACTED_2518'])} if editing_model_decision.get('REDACTED_2518') else {}), 'bgm_id': editing_model_decision['bgm_id'], 'ordinary_captions': copy.deepcopy(editing_model_decision['ordinary_captions']), 'REDACTED_2426': editing_model_decision['REDACTED_2426']}} if editing_model_decision is not None else {}), 'outro': None if omit_restaurant_outro else {'path': str(WORKSPACE_ROOT / 'assets' / 'brand' / 'REDACTED_2922'), 'duration_us': 1800000, 'volume': 1.0}}, 'audio_program': audio_program, 'visual_program': visual_program}
+        bilingual_serif_titles = [{'node': index, 'offset_us': 0, 'duration_us': min(1800000, int(node.get('voice', {}).get('duration_us', 1800000))), 'zh': str(node['bilingual_serif_title']['zh']), 'en': str(node['bilingual_serif_title']['en']), 'font': str(caption_profile.get('font', 'REDACTED_500'))} for index, node in enumerate(nodes) if isinstance(node.get('bilingual_serif_title'), dict)]
+        plan = {'schema_version': 10, 'execution_compile_contract_version': EXECUTION_COMPILE_CONTRACT_VERSION, 'package': {'name': package_name, 'root': str(package_root), 'slot': slot}, 'output_scope': {'requested_slots': list(slots), 'current_slot': slot, 'existing_result_slots': list(template.get('output_scope', {}).get('existing_result_slots', []))}, 'project': {'name': project_name, 'execution_revision': execution_revision, 'drafts_root': config['jianying_drafts_root'], 'width': 1080, 'height': 1920, 'conversion_mode': stories[slot].get('conversion_mode'), 'duration_requirement': copy.deepcopy(stories[slot].get('duration_requirement', {'kind': 'none'})), 'no_narration': audio_program.get('editing_route') == 'music_led', 'one_take_original_only': stories[slot].get('conversion_mode') == 'one_take_quick', 'preserve_prepared_take_continuity': False, 'visual_layout': visual_layout}, 'rhythm': copy.deepcopy(({**stories[slot]['music_clock'], 'min_gap_us': 0, 'timing_source': 'authored_visual_action_and_measured_music'} if stories[slot].get('creative_goal') and stories[slot].get('music_clock') else None) or (editing_model_decision or {}).get('rhythm_plan') or {'bpm': 120, 'beat_offset_us': 0, 'subdivision': 4, 'min_gap_us': 0}), 'captions': caption_spec, 'nodes': nodes, 'mix': {'voice_first': True, 'primary_voice_policy': 'one_at_a_time', 'proof_audio_policy': 'muted'}, 'packaging': {'cover': cover_packaging, **({'editing_learning': copy.deepcopy(editing_learning)} if editing_learning is not None else {}), 'bgm': [{'path': selected_bgm['path'], 'start_us': 0, 'source_start_us': int(stories[slot].get('music_clock', {}).get('music_source_start_us', 0)), 'gain_db': BGM_GAIN_DB, 'volume': BGM_VOLUME, 'fade': {'in': '0.25s', 'out': '0.65s'}, 'selection': selected_bgm}] if selected_bgm['bgm_id'] else [], **({'bgm_omission': {'source': 'authored_visual_clock', 'bgm_id': ''}} if not selected_bgm['bgm_id'] else {}), 'sfx': [*explicit_cues['sfx'], *(editing_model_decision or {}).get('take_audio_items', [])], 'effects': explicit_cues['effects'], **({'voice_treatments': voice_treatments} if (voice_treatments := [{**item, 'node': index} for index, node in enumerate(nodes) for item in node.get('editing_voice_treatments', [])]) else {}), 'transitions': explicit_cues['transitions'], 'stickers': explicit_cues['stickers'], 'learned_material_references': explicit_cues['references'], 'material_catalog': {'catalog_id': 'aheng_editing_materials_v1', 'path': config['learned_material_catalog']}, 'native_templates': {'donor_draft': config['native_template_donor'], 'items': explicit_cues['effect_captions']}, 'REDACTED_501': explicit_cues['REDACTED_314'], 'bilingual_serif_titles': bilingual_serif_titles, **({'REDACTED_92': {'expression_timing_policy': editing_model_decision.get('expression_timing_policy', ''), 'editing_model_id': editing_model_decision['editing_model_id'], 'editing_family': editing_model_decision.get('editing_family'), 'creator_id': editing_model_decision['creator_id'], 'training_sample_ids': copy.deepcopy(editing_model_decision['training_sample_ids']), 'reference_sample_id': editing_model_decision.get('reference_sample_id'), 'editing_reference_sample_id': editing_model_decision.get('editing_reference_sample_id'), 'creative_goal': copy.deepcopy(editing_model_decision.get('creative_goal')), **{key: copy.deepcopy(editing_model_decision[key]) for key in ('same_take_sounds', 'excluded_take_sounds') if key in editing_model_decision}, 'reference_binding_method': editing_model_decision.get('reference_binding_method'), 'decisions': copy.deepcopy(editing_model_decision['decisions']), **({'expression_resource_requests': copy.deepcopy(editing_model_decision['expression_resource_requests'])} if editing_model_decision.get('expression_resource_requests') else {}), **({'REDACTED_269': copy.deepcopy(editing_model_decision['REDACTED_269'])} if editing_model_decision.get('REDACTED_269') else {}), 'bgm_id': editing_model_decision['bgm_id'], 'ordinary_captions': copy.deepcopy(editing_model_decision['ordinary_captions']), 'REDACTED_106': editing_model_decision['REDACTED_106']}} if editing_model_decision is not None else {}), 'outro': None if omit_restaurant_outro else {'path': str(WORKSPACE_ROOT / 'assets' / 'brand' / 'REDACTED_189'), 'duration_us': 1800000, 'volume': 1.0}}, 'audio_program': audio_program, 'visual_program': visual_program}
+        if operation.get('editorial_reference_policy') == 'verified_work_v1':
+            plan['project']['joint_ink_layout'] = 'measured_v1'
+            if operation.get('caption_clearance') == 'sampled_v1':
+                plan['project']['caption_clearance'] = 'sampled_v1'
+            previews = (editing_model_decision or {}).get('measured_sticker_previews', {})
+            for sticker in plan['packaging'].get('stickers', []):
+                preview = previews.get(sticker.get('material_id'))
+                if preview and (not sticker.get('visual_previews')):
+                    sticker['visual_previews'] = [copy.deepcopy(preview)]
         if (editing_model_decision or {}).get('packaging_landing_targets'):
             plan['project']['packaging_landing_targets'] = dict(editing_model_decision['packaging_landing_targets'])
         if omit_restaurant_outro:
             plan['packaging']['outro_omission'] = non_food_outro_decision(plan['package'], operation)
         if _controlled_visual_gap_copy_revision(package_root, slot, copies[slot]):
-            plan['project']['REDACTED_3215'] = copy.deepcopy(copies[slot]['REDACTED_1384'])
+            plan['project']['REDACTED_502'] = copy.deepcopy(copies[slot]['REDACTED_503'])
         if media_reuse_allowed(stories[slot], slot):
             plan['project']['media_reuse_permission'] = copy.deepcopy(stories[slot]['media_reuse_permission'])
         if template.get('authoring_request', {}).get('visual_selection_policy'):
@@ -4938,9 +4999,9 @@ def _compile_selected_visual_programs(package_root: Path, slots: list[str], temp
                 span_id = row['visual_span_id']
                 if span_id in used_span_ids:
                     index = 1
-                    while f'{span_id}REDACTED_3216{index:02d}' in used_span_ids:
+                    while f'{span_id}REDACTED_504{index:02d}' in used_span_ids:
                         index += 1
-                    row['visual_span_id'] = f'{span_id}REDACTED_3216{index:02d}'
+                    row['visual_span_id'] = f'{span_id}REDACTED_504{index:02d}'
                 used_span_ids.add(row['visual_span_id'])
             merged[slot] = {'spans': sorted([*retained, *replacements], key=lambda row: (int(row['timeline_start_us']), row.get('visual_purpose') not in {'speaker', 'speaker_anchor'}, int(row['timeline_end_us'])))}
     production_config = python_dependencies.get('production_config') or _production_config()
@@ -4949,7 +5010,7 @@ def _compile_selected_visual_programs(package_root: Path, slots: list[str], temp
     for slot in revision_slots:
         prior = python_dependencies['prior_visual_plans'][slot]
         if audio_programs[slot] != prior['audio_program']:
-            raise StageContractError(f'{slot}REDACTED_3217')
+            raise StageContractError(f'{slot}REDACTED_505')
     selected_visual_programs = {slot: compile_visual_program(package_root, slot, merged[slot], materials, audio_programs[slot], production_config['color_preset'], production_config['quality_preset'], compile_resources['visual_eligibility'].get(slot, []), visual_layout=visual_layout) for slot in slots}
     for slot in slots:
         revision = visual_options[slot].get('visual_revision')
@@ -4961,7 +5022,7 @@ def _compile_selected_visual_programs(package_root: Path, slots: list[str], temp
             original = retained.get(compiled['visual_span_id'])
             if original is not None and original.get('replaces_hidden_span_id'):
                 if compiled.get('carrier_only') is not True:
-                    raise StageContractError(f'{slot}REDACTED_3218')
+                    raise StageContractError(f'{slot}REDACTED_506')
                 continue
             if original is not None:
                 preserved = copy.deepcopy(original)
@@ -4987,6 +5048,10 @@ def _compile_selected_visual_programs(package_root: Path, slots: list[str], temp
 
 def _compile_final_model_artifacts(package_root: Path, package_name: str, slots: list[str], template: dict[str, Any], artifacts: dict[str, Any], visual_options: dict[str, dict[str, Any]], *, content_chain: tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]], audio_programs: dict[str, dict[str, Any]], nodes_by_slot: dict[str, list[dict[str, Any]]], python_dependencies: dict[str, Any], packaging_timeout_seconds: int=600) -> dict[str, Any]:
     merged, compile_resources, selected_visual_programs = _compile_selected_visual_programs(package_root, slots, template, artifacts, visual_options, content_chain=content_chain, audio_programs=audio_programs, python_dependencies=python_dependencies)
+    for slot in slots:
+        prior = python_dependencies.get('prior_visual_plans', {}).get(slot)
+        if prior and prior.get('audio_program') == audio_programs[slot] and (prior.get('packaging', {}).get('performance', {}).get('method') == 'reiyo_expression_v1') and any((str(v).startswith('REDACTED_507') for v in python_dependencies.get('reviewed_sentence_constraints', ()))):
+            compile_resources['visual_revisions'].setdefault(slot, {'full_visual_reedit': False})
     return _compile_decision_bundle(package_root, package_name, slots, template, merged, content_chain=content_chain, audio_programs=audio_programs, nodes_by_slot=nodes_by_slot, resources=compile_resources, selected_visual_programs=selected_visual_programs, packaging_timeout_seconds=packaging_timeout_seconds)
 
 def _expanded_visual_catalog(model_input: dict[str, Any], slot: str) -> dict[str, Any]:
@@ -5002,31 +5067,31 @@ def _saved_visual_source_inputs(record: dict[str, Any]) -> list[dict[str, Any]]:
     inputs: list[dict[str, Any]] = []
     manifests = {Path(row['path']).parent / 'manifest.json' for row in record.get('model_call', {}).get('attached_media_identity', []) if isinstance(row, dict) and row.get('path')}
     if not manifests:
-        raise StageContractError('REDACTED_3219')
+        raise StageContractError('REDACTED_508')
     for path in manifests:
         try:
             manifest = read_json(path)
         except (OSError, ValueError, StageContractError) as exc:
-            raise StageContractError(f'REDACTED_3220{path}REDACTED_3221') from exc
+            raise StageContractError(f'REDACTED_509{path}REDACTED_510') from exc
         manifest_inputs = manifest.get('inputs') if isinstance(manifest, dict) else None
-        if not isinstance(manifest, dict) or manifest.get('purpose') != 'REDACTED_3222' or (not isinstance(manifest_inputs, list)) or any((not isinstance(row, dict) for row in manifest_inputs)):
-            raise StageContractError(f'REDACTED_3223{path}REDACTED_3221')
+        if not isinstance(manifest, dict) or manifest.get('purpose') != 'REDACTED_511' or (not isinstance(manifest_inputs, list)) or any((not isinstance(row, dict) for row in manifest_inputs)):
+            raise StageContractError(f'REDACTED_512{path}REDACTED_510')
         inputs.extend((row for row in manifest_inputs if isinstance(row, dict)))
     if not inputs:
-        raise StageContractError('REDACTED_3224')
+        raise StageContractError('REDACTED_513')
     return inputs
 
 def _saved_legacy_visual_cuts(package_root: Path, slot: str) -> list[dict[str, Any]]:
-    path = package_root / 'REDACTED_3225' / f'{slot}REDACTED_454'
+    path = package_root / 'REDACTED_514' / f'{slot}REDACTED_85'
     if not path.is_file():
-        raise StageContractError(f'{slot}REDACTED_3226{path}REDACTED_3221')
+        raise StageContractError(f'{slot}REDACTED_515{path}REDACTED_510')
     try:
         document = read_json(path)
     except (OSError, ValueError, StageContractError) as exc:
-        raise StageContractError(f'{slot}REDACTED_3227{path}REDACTED_3221') from exc
+        raise StageContractError(f'{slot}REDACTED_516{path}REDACTED_510') from exc
     cuts = document.get('options') if isinstance(document, dict) else None
     if not isinstance(cuts, list) or not cuts or any((not isinstance(row, dict) for row in cuts)):
-        raise StageContractError(f'{slot}REDACTED_3228{path}REDACTED_3221')
+        raise StageContractError(f'{slot}REDACTED_517{path}REDACTED_510')
     return cuts
 
 def _visual_source_identities(package_root: Path, visual_options: dict[str, Any], options_by_slot: dict[str, Any]) -> dict[str, Any]:
@@ -5034,7 +5099,7 @@ def _visual_source_identities(package_root: Path, visual_options: dict[str, Any]
     return {'schema_version': 4, 'sources': {_visual_source_ref(source_id): _file_identity(package_root / source_id) for source_id in source_ids}}
 
 def _visual_source_ref(source_id: str) -> str:
-    return 'REDACTED_3229' + str(source_id).replace('\\', '/')
+    return 'REDACTED_518' + str(source_id).replace('\\', '/')
 
 def _candidate_source_identity(identities: dict[str, Any], candidate_id: str, candidate: dict[str, Any]) -> Any:
     if identities.get('schema_version') in {2, 3, 4}:
@@ -5099,12 +5164,12 @@ def _selection_gap_authoring_scope(gaps: dict[str, str], requirements: dict[str,
 
 def _is_capacity_join_gap_reason(reason: Any) -> bool:
     text = str(reason)
-    return all((marker in text for marker in ('REDACTED_3230', 'REDACTED_3231', 'REDACTED_3232', 'REDACTED_3233')))
+    return all((marker in text for marker in ('REDACTED_519', 'REDACTED_520', 'REDACTED_521', 'REDACTED_522')))
 
 def _expand_source_blocker_gap_scope(gaps: dict[str, dict[str, str]], requirements: dict[str, dict[str, dict[str, Any]]], visual_options: dict[str, dict[str, Any]]) -> None:
     anchor_owners = {str(anchor.get('anchor_id', '')): slot for slot, artifact in visual_options.items() if slot != '__joint__' and isinstance(artifact, dict) for anchor in artifact.get('semantic_time_anchors', []) if isinstance(anchor, dict) and str(anchor.get('anchor_id', ''))}
     additions: list[tuple[str, str, str]] = []
-    legacy_marker = 'REDACTED_3234'
+    legacy_marker = 'REDACTED_523'
     for slot, rows in list(gaps.items()):
         if not isinstance(rows, dict):
             continue
@@ -5114,13 +5179,13 @@ def _expand_source_blocker_gap_scope(gaps: dict[str, dict[str, str]], requiremen
             blockers = [str(value) for value in requirement.get('conflicting_fixed_anchor_ids', []) if str(value)] if isinstance(requirement, dict) else []
             if not blockers and legacy_marker in str(reason):
                 legacy_tail = str(reason).split(legacy_marker, 1)[1]
-                legacy_tail = legacy_tail.split('REDACTED_1689', 1)[0]
+                legacy_tail = legacy_tail.split('REDACTED_524', 1)[0]
                 blockers = [value.strip() for value in legacy_tail.split(',') if value.strip()]
             for blocker_id in dict.fromkeys(blockers):
                 owner = anchor_owners.get(blocker_id)
                 if owner is None:
                     continue
-                additions.append((owner, blocker_id, f'{slot}/{anchor_id}REDACTED_3235'))
+                additions.append((owner, blocker_id, f'{slot}/{anchor_id}REDACTED_525'))
     for owner, anchor_id, reason in additions:
         gaps.setdefault(owner, {}).setdefault(anchor_id, reason)
 
@@ -5131,10 +5196,10 @@ def _expand_playback_continuation_gap_scope(gaps: dict[str, dict[str, str]], pla
             reason = slot_gaps.get(follower_id)
             if not reason:
                 continue
-            gaps.setdefault(slot, {}).setdefault(owner_id, f'REDACTED_3236{follower_id}REDACTED_3237{owner_id}REDACTED_257{reason}')
+            gaps.setdefault(slot, {}).setdefault(owner_id, f'REDACTED_526{follower_id}REDACTED_527{owner_id}REDACTED_528{reason}')
 
 def _drop_program_owned_continuation_selection_gaps(gaps: dict[str, dict[str, str]], requirements: dict[str, dict[str, dict[str, Any]]], playback_continuation_owner_by_slot: dict[str, dict[str, str]]) -> None:
-    suffix = 'REDACTED_3238'
+    suffix = 'REDACTED_529'
     for slot, continuations in playback_continuation_owner_by_slot.items():
         slot_gaps = gaps.get(slot)
         if not isinstance(slot_gaps, dict):
@@ -5152,7 +5217,7 @@ def _visual_content_rejections(package_root: Path, record: dict[str, Any], slots
     operation_id = str(current_operation_for_package(package_root).get('operation_id', ''))
     reviewed = record.get('semantic_matching', {}).get('reviewed_rejections', {})
     for slot in slots:
-        plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+        plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
         if not plan_path.is_file():
             continue
         rejection = read_json(plan_path).get('workflow_rejection')
@@ -5162,7 +5227,7 @@ def _visual_content_rejections(package_root: Path, record: dict[str, Any], slots
             continue
         if int(record.get('schema_version', 0)) < 11:
             rejections.setdefault(slot, rejection)
-        elif rejection.get('REDACTED_3001', 0) > reviewed.get(slot, {}).get('REDACTED_3001', 0) and rejection.get('REDACTED_3001', 0) > rejections.get(slot, {}).get('REDACTED_3001', 0):
+        elif rejection.get('REDACTED_271', 0) > reviewed.get(slot, {}).get('REDACTED_271', 0) and rejection.get('REDACTED_271', 0) > rejections.get(slot, {}).get('REDACTED_271', 0):
             rejections[slot] = rejection
     rejections = {slot: rejection for slot, rejection in rejections.items() if isinstance(rejection, dict) and rejection.get('scope_kind') != 'packaging' and (not rejection.get('operation_id') or str(rejection.get('operation_id')) == operation_id)}
     return rejections
@@ -5182,7 +5247,7 @@ def _visual_content_exclusions(package_root, record, slots):
         saved = record.get('content_exclusions', {}).get(slot, {})
         options = copy.deepcopy(saved.get('options', {})) if saved.get('operation_id') == operation_id else {}
         rejections = [record.get('workflow_rejection', {}).get(slot, {})]
-        path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+        path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
         if path.is_file():
             rejections.append(read_json(path).get('workflow_rejection', {}))
         for rejection in rejections:
@@ -5248,7 +5313,7 @@ def _reusable_visual_decisions(package_root: Path, record: dict[str, Any], curre
                 continue
             old_anchor, new_anchor = (old_anchors[anchor_id], new_anchors[anchor_id])
             same_text = old_anchor.get('text') == new_anchor.get('text')
-            complete_phrase_restored = 'REDACTED_3239' in anchor_id and bool(old_anchor.get('text')) and (str(old_anchor['text']) in str(new_anchor.get('text', ''))) and all((old_anchor.get(key) == new_anchor.get(key) for key in ('event_id', 'timeline_start_us', 'timeline_end_us'))) and (previous.get('final_spoken_text_by_slot', {}).get(slot) == current_input.get('final_spoken_text_by_slot', {}).get(slot))
+            complete_phrase_restored = 'REDACTED_530' in anchor_id and bool(old_anchor.get('text')) and (str(old_anchor['text']) in str(new_anchor.get('text', ''))) and all((old_anchor.get(key) == new_anchor.get(key) for key in ('event_id', 'timeline_start_us', 'timeline_end_us'))) and (previous.get('final_spoken_text_by_slot', {}).get(slot) == current_input.get('final_spoken_text_by_slot', {}).get(slot))
             if not same_text and (not complete_phrase_restored):
                 continue
             decision = copy.deepcopy(original)
@@ -5256,7 +5321,7 @@ def _reusable_visual_decisions(package_root: Path, record: dict[str, Any], curre
             anchor_schema = output_contract['properties']['slot_visual_decisions']['properties'].get(slot, {}).get('properties', {}).get(anchor_id)
             if anchor_schema is None:
                 continue
-            validator = Draft202012Validator({'REDACTED_1579': output_contract['REDACTED_1579'], **anchor_schema})
+            validator = Draft202012Validator({'REDACTED_74': output_contract['REDACTED_74'], **anchor_schema})
             if any(('composition' not in shot for shot in decision.get('selected_shots', []))):
                 continue
             allowed = new.get('anchor_candidate_ids', {}).get(anchor_id, [])
@@ -5492,10 +5557,10 @@ def _arrangement_repair_scope(certificate: dict[str, Any]) -> dict[str, list[str
 def _arrangement_selection_gap(exc: Any) -> VisualSelectionGap:
     scope = _arrangement_repair_scope(exc.certificate)
     if not scope:
-        raise StageContractError('REDACTED_3240' + str(exc)) from exc
+        raise StageContractError('REDACTED_531' + str(exc)) from exc
     collisions = [row for row in exc.certificate['constraint_core'] if row.get('kind') == 'proof_source_exclusion']
     first = next(iter(scope))
-    reason = 'REDACTED_3241' + exc.certificate['next_action'] + 'REDACTED_3242' + json.dumps(scope, ensure_ascii=False)
+    reason = 'REDACTED_532' + exc.certificate['next_action'] + 'REDACTED_533' + json.dumps(scope, ensure_ascii=False)
     gap = VisualSelectionGap(first, scope[first], reason)
     gap.certificate = exc.certificate
     gap.gaps = {slot: {aid: reason for aid in ids} for slot, ids in scope.items()}
@@ -5520,7 +5585,7 @@ def _raise_visual_selection_gap(exc: VisualSelectionGap, model_result: dict[str,
     if result_record_path is not None and result_record_path.is_file():
         record = read_json(result_record_path)
         if record.get('result') != model_result:
-            raise StageContractError('REDACTED_3243')
+            raise StageContractError('REDACTED_534')
         if getattr(exc, 'certificate', {}).get('conflict_owner') == 'current_selection':
             record['selection_gaps'] = {}
             record['selection_gap_requirements'] = {}
@@ -5541,21 +5606,21 @@ def _unavailable_selection_recovery(record: dict[str, Any], path: Path, slots: l
     gaps = {slot: rows for slot, rows in gaps.items() if rows}
     if not gaps:
         return None
-    return {'kind': 'observed_visual_mismatch', 'next_action': 'inspect_local_visual_evidence', 'repair_action': 'review_observed_subjects', 'checkpoint_path': str(path), 'checkpoint_saved': True, 'repair_scope': {slot: sorted(rows) for slot, rows in gaps.items()}, 'repair_reasons': gaps, 'physical_feasibility_scope': 'selection_not_completed', 'material_set_infeasible_proven': False, 'message': 'REDACTED_3244'}
+    return {'kind': 'observed_visual_mismatch', 'next_action': 'inspect_local_visual_evidence', 'repair_action': 'review_observed_subjects', 'checkpoint_path': str(path), 'checkpoint_saved': True, 'repair_scope': {slot: sorted(rows) for slot, rows in gaps.items()}, 'repair_reasons': gaps, 'physical_feasibility_scope': 'selection_not_completed', 'material_set_infeasible_proven': False, 'message': 'REDACTED_535'}
 
 def _saved_selection_recovery(gap: VisualSelectionGap, path: Path) -> dict[str, Any]:
-    record = getattr(gap, 'REDACTED_3245', None)
-    if not getattr(gap, 'REDACTED_3246', False) or not record or read_json(path) != record:
-        raise StageContractError('REDACTED_3247') from gap
+    record = getattr(gap, 'REDACTED_536', None)
+    if not getattr(gap, 'REDACTED_537', False) or not record or read_json(path) != record:
+        raise StageContractError('REDACTED_538') from gap
     content_recovery = _unavailable_selection_recovery(record, path, list(gap.gaps))
     if content_recovery:
         return content_recovery
     unavailable = any(('unavailable_reason' in decision for rows in record.get('result', {}).get('slot_visual_decisions', {}).values() for decision in rows.values()))
-    return {'kind': 'final_visual_selection_requires_repair', 'next_action': 'continue', 'repair_action': 'repair_local_visual_selection', 'checkpoint_path': str(path), 'checkpoint_saved': True, 'selection_gap_compiler_version': record['selection_gap_compiler_version'], 'repair_scope': {s: sorted(rows) for s, rows in gap.gaps.items()}, 'repair_reasons': copy.deepcopy(gap.gaps), 'repair_requirements': copy.deepcopy(gap.requirements), **({'constraint_certificate': copy.deepcopy(gap.certificate)} if getattr(gap, 'certificate', None) else {}), 'physical_feasibility_scope': 'selection_not_completed' if unavailable else 'authored_fixed_selection', 'material_set_infeasible_proven': False, 'message': 'REDACTED_3248' + str(gap) + 'REDACTED_3249'}
+    return {'kind': 'final_visual_selection_requires_repair', 'next_action': 'continue', 'repair_action': 'repair_local_visual_selection', 'checkpoint_path': str(path), 'checkpoint_saved': True, 'selection_gap_compiler_version': record['selection_gap_compiler_version'], 'repair_scope': {s: sorted(rows) for s, rows in gap.gaps.items()}, 'repair_reasons': copy.deepcopy(gap.gaps), 'repair_requirements': copy.deepcopy(gap.requirements), **({'constraint_certificate': copy.deepcopy(gap.certificate)} if getattr(gap, 'certificate', None) else {}), 'physical_feasibility_scope': 'selection_not_completed' if unavailable else 'authored_fixed_selection', 'material_set_infeasible_proven': False, 'message': 'REDACTED_539' + str(gap) + 'REDACTED_540'}
 
 def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str, dict[str, Any]], model_result: dict[str, Any], *, result_record_path: Path | None=None, persist_gaps: bool=True, prepared_model_record: dict[str, Any] | None=None) -> tuple[dict[str, Any], dict[str, dict[str, dict[str, Any]]]]:
-    if model_result.get('REDACTED_3250'):
-        raise StageContractError('REDACTED_3251')
+    if model_result.get('REDACTED_541'):
+        raise StageContractError('REDACTED_542')
     gap_record_path = result_record_path if persist_gaps else None
     record = prepared_model_record if prepared_model_record is not None else read_json(result_record_path) if result_record_path is not None and result_record_path.is_file() else {}
     saved_input = _restore_visual_arrangement_input(result_record_path.parent.parent, slots, visual_options.get('__joint__', {}).get('input_binding', {}), record, operation_id=str(record.get('operation_id', '')), allow_slot_subset=True) if result_record_path is not None else None
@@ -5568,7 +5633,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
         record = prepared_model_record if prepared_model_record is not None else read_json(result_record_path)
         request = record.get('semantic_request')
         if not isinstance(request, dict):
-            raise StageContractError('REDACTED_3252')
+            raise StageContractError('REDACTED_543')
         playback_continuations = copy.deepcopy(request.get('playback_continuation_owner_by_slot', {}))
         fixed_decisions = copy.deepcopy(request.get('fixed_visual_decisions', {}))
         for slot in slots:
@@ -5578,7 +5643,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
             regions = {candidate['visual_candidate_id']: {region['visual_option_id'] for region in candidate.get('regions', [])} for candidate in catalog.get('candidates', [])}
             for option in options_by_slot[slot]:
                 candidate_id = option['visual_candidate_id']
-                synchronous_anchors = list(option['semantic_anchor_ids']) if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773') else None
+                synchronous_anchors = list(option['semantic_anchor_ids']) if str(option.get('source_slice_basis', '')).startswith('REDACTED_22') else None
                 if synchronous_anchors is not None:
                     option['semantic_anchor_ids'] = synchronous_anchors
                 else:
@@ -5596,7 +5661,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
                 if not isinstance(shot, dict):
                     continue
                 option = option_by_id.get(str(shot.get('visual_option_id', '')))
-                if option and str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+                if option and str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
                     shot['source_start_us'] = None
                     shot['composition'] = None
                 elif option and anchor_id in anchors_by_id:
@@ -5635,7 +5700,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
             del schema_view['slot_visual_decisions'][slot]
     errors = list(Draft202012Validator(schema).iter_errors(schema_view))
     if errors:
-        raise StageContractError('REDACTED_3253' + errors[0].message)
+        raise StageContractError('REDACTED_544' + errors[0].message)
     raw_decisions = {slot: decision_view['slot_visual_decisions'].get(slot, {}) for slot in slots}
     gaps = {f'{slot}/{aid}': row['unavailable_reason'] for slot in slots for aid, row in raw_decisions[slot].items() if 'unavailable_reason' in row}
     deterministic_quick_cut = str(visual_options.get('__joint__', {}).get('editing_profile', '')) == 'deterministic_quick_cut_v1'
@@ -5657,11 +5722,11 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
                 affected.setdefault(slot, {})[aid] = reason
                 conflicts = row.get('conflicting_fixed_anchor_ids', [])
                 if conflicts:
-                    reason = f'{reason}REDACTED_3254{conflicts}'
+                    reason = f'{reason}REDACTED_545{conflicts}'
                     for target in [aid, *conflicts]:
                         affected.setdefault(anchor_owners[target], {})[target] = reason
         owner = next(iter(affected))
-        gap = VisualSelectionGap(owner, list(affected[owner]), 'REDACTED_3255' + json.dumps(gaps, ensure_ascii=False))
+        gap = VisualSelectionGap(owner, list(affected[owner]), 'REDACTED_546' + json.dumps(gaps, ensure_ascii=False))
         gap.gaps = affected
         gap.requirements = {slot: {aid: {'invalid_visual_candidate_ids': copy.deepcopy(row['invalid_visual_candidate_ids'])} for aid, row in rows.items() if row.get('invalid_visual_candidate_ids')} for slot, rows in raw_decisions.items() if any((row.get('invalid_visual_candidate_ids') for row in rows.values()))}
         _raise_visual_selection_gap(gap, model_result, gap_record_path)
@@ -5677,18 +5742,18 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
         for index, anchor_id in enumerate(required_anchor_ids):
             playback_owner = playback_continuations.get(slot, {}).get(anchor_id)
             if playback_owner:
-                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_3256', 'transition_intent': 'continue_playback_group', 'playback_owner_anchor_id': playback_owner}
+                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_547', 'transition_intent': 'continue_playback_group', 'playback_owner_anchor_id': playback_owner}
                 continue
             anchor = ordered_anchors[index]
             event_mode = next((str(segment.get('mode', '')) for segment in visual_options[slot].get('audio_segments', []) if isinstance(segment, dict) and str(segment.get('delivery_event_id', '')) == str(anchor.get('event_id', ''))), '')
             mode = str(anchor.get('voice_mode', '')) or event_mode
             if mode == 'original' and candidate_allowlist.get(slot, {}).get(anchor_id) == []:
-                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_3257', 'transition_intent': 'opening' if index == 0 else 'advance_detail'}
+                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_548', 'transition_intent': 'opening' if index == 0 else 'advance_detail'}
                 continue
             if deterministic_quick_cut and anchor_id not in rows:
-                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_3258', 'transition_intent': 'opening' if index == 0 else 'continue_lower_carrier'}
+                decisions[slot][anchor_id] = {'selected_shots': [], 'selected_visual_candidate_ids': [], 'selection_reason': 'REDACTED_549', 'transition_intent': 'opening' if index == 0 else 'continue_lower_carrier'}
                 continue
-            decisions[slot][anchor_id] = {'selected_shots': copy.deepcopy(rows[anchor_id]['selected_shots']), 'selected_visual_candidate_ids': [option_by_id[oid]['visual_candidate_id'] for oid in _selected_option_ids(rows[anchor_id])], 'selection_reason': str(rows[anchor_id].get('selection_reason') or 'REDACTED_3259'), 'transition_intent': str(rows[anchor_id].get('transition_intent') or ('opening' if index == 0 else 'advance_detail'))}
+            decisions[slot][anchor_id] = {'selected_shots': copy.deepcopy(rows[anchor_id]['selected_shots']), 'selected_visual_candidate_ids': [option_by_id[oid]['visual_candidate_id'] for oid in _selected_option_ids(rows[anchor_id])], 'selection_reason': str(rows[anchor_id].get('selection_reason') or 'REDACTED_550'), 'transition_intent': str(rows[anchor_id].get('transition_intent') or ('opening' if index == 0 else 'advance_detail'))}
     try:
         from scripts.aheng_visible_arrangement import arrange_deterministic_quick_cut, solve_overlay_arrangement, ArrangementInfeasible
     except ImportError:
@@ -5709,7 +5774,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
         if not _arrangement_repair_scope(exc.certificate) and gap_record_path is not None and gap_record_path.is_file():
             record = read_json(gap_record_path)
             if record.get('result') != model_result:
-                raise StageContractError('REDACTED_3260') from exc
+                raise StageContractError('REDACTED_551') from exc
             record['arrangement_failure'] = copy.deepcopy(exc.certificate)
             write_json_batch({gap_record_path: record}, allowed_root=gap_record_path.parent)
         _raise_visual_selection_gap(_arrangement_selection_gap(exc), model_result, gap_record_path)
@@ -5721,7 +5786,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
     for slot in slots:
         actual[slot] = apply_visual_playback_rate_multiplier(actual[slot], visual_rate_authorizations.get(slot))
         visual_options[slot]['options'] = actual[slot]
-        selected_slots[slot] = {'visual_sequence_id': f'{slot}REDACTED_3261', 'visual_option_ids': [row['visual_option_id'] for row in actual[slot]]}
+        selected_slots[slot] = {'visual_sequence_id': f'{slot}REDACTED_552', 'visual_option_ids': [row['visual_option_id'] for row in actual[slot]]}
         for anchor_id, decision in decisions[slot].items():
             selected_ids = list(decision.get('selected_visual_candidate_ids', []))
             selected_counts = Counter(selected_ids)
@@ -5735,7 +5800,7 @@ def resolve_semantic_visual_selection(slots: list[str], visual_options: dict[str
                     selected_ids.append(cid)
             decision['selected_visual_candidate_ids'] = selected_ids
     identity = hashlib.sha256(json.dumps(selected_slots, sort_keys=True).encode()).hexdigest()[:16]
-    return ({'semantic_projection_id': 'REDACTED_3262' + identity, 'slots': selected_slots}, decisions)
+    return ({'semantic_projection_id': 'REDACTED_553' + identity, 'slots': selected_slots}, decisions)
 
 def compile_selected_visual_options(slots: list[str], visual_options: dict[str, dict[str, Any]], model_result: dict[str, Any], *, result_record_path: Path | None=None, resolved_selection: tuple[dict[str, Any], dict[str, dict[str, dict[str, Any]]]] | None=None) -> dict[str, dict[str, Any]]:
     summaries = model_result.get('slot_selection_summaries', {})
@@ -5746,27 +5811,27 @@ def compile_selected_visual_options(slots: list[str], visual_options: dict[str, 
         summary = str(summaries.get(slot, '')).strip()
         selected = selected_bundle.get('slots', {}).get(slot, {}).get('visual_option_ids')
         if not isinstance(selected, list) or not selected:
-            raise StageContractError(f'{slot}REDACTED_3263')
+            raise StageContractError(f'{slot}REDACTED_554')
         option_by_id = {str(option.get('visual_option_id', '')): option for option in catalog.get('options', []) if isinstance(option, dict)}
         spans: list[dict[str, Any]] = []
         for index, option_id in enumerate(selected):
             option = option_by_id.get(str(option_id))
             if not isinstance(option, dict):
-                raise StageContractError(f'{slot}REDACTED_3264{option_id}')
+                raise StageContractError(f'{slot}REDACTED_555{option_id}')
             if option.get('preserved_spans'):
                 for member in option['preserved_spans']:
                     left = max(int(option['timeline_start_us']), int(member['timeline_start_us']))
                     right = min(int(option['timeline_end_us']), int(member['timeline_end_us']))
                     if left < right:
                         mapping = slice_source_timeline_mapping(member, left, right)
-                        spans.append({**copy.deepcopy(member), **mapping, 'visual_span_id': f"{member['visual_span_id']}REDACTED_3265{index}", 'source_timeline_mapping': mapping, 'preserved_visual': not bool(option.get('preserved_reframe')), **({'preserved_reframe': True} if option.get('preserved_reframe') else {})})
+                        spans.append({**copy.deepcopy(member), **mapping, 'visual_span_id': f"{member['visual_span_id']}REDACTED_556{index}", 'source_timeline_mapping': mapping, 'preserved_visual': not bool(option.get('preserved_reframe')), **({'preserved_reframe': True} if option.get('preserved_reframe') else {})})
                 continue
             relations = [decisions[slot][anchor_id]['transition_intent'] for anchor_id in option.get('semantic_anchor_ids', []) if anchor_id in decisions[slot]]
             choice_reasons = [decisions[slot][anchor_id]['selection_reason'] for anchor_id in option.get('semantic_anchor_ids', []) if anchor_id in decisions[slot] and str(option.get('visual_candidate_id', '')) in decisions[slot][anchor_id]['selected_visual_candidate_ids']]
             lower_parts = option.get('canonical_lower_parts')
             span_parts = [part for part in lower_parts if isinstance(part, dict)] if isinstance(lower_parts, list) and lower_parts else [None]
             for part_index, part in enumerate(span_parts, start=1):
-                spans.append({'visual_span_id': (f'{slot}REDACTED_3266{index + 1:02d}' if catalog.get('visual_revision') else f'{slot}REDACTED_3183{index + 1:02d}') + (f'REDACTED_3199{part_index:02d}' if part is not None else ''), 'timeline_start_us': int(part['timeline_start_us'] if part is not None else option['timeline_start_us']), 'timeline_end_us': int(part['timeline_end_us'] if part is not None else option['timeline_end_us']), 'visual_purpose': str(option['visual_purpose']), 'visual_candidate_id': str(part.get('visual_candidate_id', option['visual_candidate_id']) if part is not None else option['visual_candidate_id']), 'visual_support_id': str(part.get('visual_support_id', option['visual_support_id']) if part is not None else option['visual_support_id']), 'source_start_us': int(part['source_start_us'] if part is not None else option['source_start_us']), 'source_end_us': int(part['source_end_us'] if part is not None else option['source_end_us']), 'canonical_lower_carrier': part is not None and str(part.get('carrier_kind', '')) in {'original_event_carrier', 'tts_hidden_carrier', 'voiceover_hidden_carrier', 'original_picture_gap_carrier'} or str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'), 'playback_instance_id': str(option.get('playback_instance_id', '')), 'broll_content_priority': int(option.get('broll_content_priority', 3)), 'broll_content_class': str(option.get('broll_content_class', '')), 'semantic_unit': str(option.get('semantic_text', '')), 'semantic_anchor_ids': copy.deepcopy(option.get('semantic_anchor_ids', [])), 'multi_dish_fast_cut': option.get('multi_dish_fast_cut') is True, 'REDACTED_2810': option.get('REDACTED_2810') is True, 'selection_reason': 'REDACTED_1689'.join([*choice_reasons, *relations, summary]), 'framing_mode': 'smart_portrait_reframe', 'composition': copy.deepcopy(option.get('composition')), 'clip_settings': {'scale_x': option['composition']['scale'], 'scale_y': option['composition']['scale'], 'transform_x': option['composition']['transform_x'], 'transform_y': option['composition']['transform_y']} if isinstance(option.get('composition'), dict) else {}, 'framing_reason': option['composition']['subject'] if isinstance(option.get('composition'), dict) else 'REDACTED_3267', 'boundary_review': str(part.get('carrier_kind', '')) if part is not None and str(part.get('carrier_kind', '')) in {'original_event_carrier', 'tts_hidden_carrier', 'voiceover_hidden_carrier', 'original_picture_gap_carrier'} else 'direct_semantic_candidate_projection'})
+                spans.append({'visual_span_id': (f'{slot}REDACTED_557{index + 1:02d}' if catalog.get('visual_revision') else f'{slot}REDACTED_467{index + 1:02d}') + (f'REDACTED_483{part_index:02d}' if part is not None else ''), 'timeline_start_us': int(part['timeline_start_us'] if part is not None else option['timeline_start_us']), 'timeline_end_us': int(part['timeline_end_us'] if part is not None else option['timeline_end_us']), 'visual_purpose': str(option['visual_purpose']), 'visual_candidate_id': str(part.get('visual_candidate_id', option['visual_candidate_id']) if part is not None else option['visual_candidate_id']), 'visual_support_id': str(part.get('visual_support_id', option['visual_support_id']) if part is not None else option['visual_support_id']), 'source_start_us': int(part['source_start_us'] if part is not None else option['source_start_us']), 'source_end_us': int(part['source_end_us'] if part is not None else option['source_end_us']), 'canonical_lower_carrier': part is not None and str(part.get('carrier_kind', '')) in {'original_event_carrier', 'tts_hidden_carrier', 'voiceover_hidden_carrier', 'original_picture_gap_carrier'} or str(option.get('source_slice_basis', '')).startswith('REDACTED_22'), 'playback_instance_id': str(option.get('playback_instance_id', '')), 'broll_content_priority': int(option.get('broll_content_priority', 3)), 'broll_content_class': str(option.get('broll_content_class', '')), 'semantic_unit': str(option.get('semantic_text', '')), 'semantic_anchor_ids': copy.deepcopy(option.get('semantic_anchor_ids', [])), 'multi_dish_fast_cut': option.get('multi_dish_fast_cut') is True, 'REDACTED_64': option.get('REDACTED_64') is True, 'selection_reason': 'REDACTED_524'.join([*choice_reasons, *relations, summary]), 'framing_mode': 'smart_portrait_reframe', 'composition': copy.deepcopy(option.get('composition')), 'clip_settings': {'scale_x': option['composition']['scale'], 'scale_y': option['composition']['scale'], 'transform_x': option['composition']['transform_x'], 'transform_y': option['composition']['transform_y']} if isinstance(option.get('composition'), dict) else {}, 'framing_reason': option['composition']['subject'] if isinstance(option.get('composition'), dict) else 'REDACTED_558', 'boundary_review': str(part.get('carrier_kind', '')) if part is not None and str(part.get('carrier_kind', '')) in {'original_event_carrier', 'tts_hidden_carrier', 'voiceover_hidden_carrier', 'original_picture_gap_carrier'} else 'direct_semantic_candidate_projection'})
         artifacts[slot] = {'spans': spans}
     return artifacts
 
@@ -5777,7 +5842,7 @@ def _bind_reiyo_packaging_aliases(package_root, plan, decision, source_options):
     ids = {row['visual_candidate_id'] for row in requested}
     groups = {}
     for option in source_options:
-        if str(option.get('source_slice_basis', '')).startswith('REDACTED_2773'):
+        if str(option.get('source_slice_basis', '')).startswith('REDACTED_22'):
             continue
         source_id = str(option.get('source_id', ''))
         if not source_id:
@@ -5796,7 +5861,197 @@ def _bind_reiyo_packaging_aliases(package_root, plan, decision, source_options):
                 bindings.append({'requested_candidate_id': requested_id, 'selected_candidate_id': selected, 'visual_span_id': span['visual_span_id'], 'source_path': path, 'source_start_us': span['source_start_us'], 'source_end_us': span['source_end_us'], 'timeline_start_us': span['timeline_start_us'], 'timeline_end_us': span['timeline_end_us'], 'inspected_source_range': [left, right]})
     plan.setdefault('packaging', {})['visual_alias_bindings'] = bindings
 
-def _repair_changed_visual_expression(plan, document, repair_author):
+def _keep_showcase_full(plan, document, starts):
+    perf = plan['packaging']['performance']
+    prior = copy.deepcopy(perf['decision'])
+    matched = [row for row in prior['events'] if row.get('kind') == 'food_showcase' and row.get('start_anchor') in starts]
+    if sorted((row['start_anchor'] for row in matched)) != sorted(set(starts)) or any((row.get('sound_id') != 'none' or row.get('promote_captions') or row.get('punchline') for row in matched)):
+        raise StageContractError('REDACTED_559')
+    prior['events'] = [row for row in prior['events'] if row not in matched]
+    revised = compile_reiyo_expression(copy.deepcopy(plan), document, prior, perf['sound_catalog'])
+    current = revised['packaging']['performance']
+    if current.get('final_visibility_normalizations') or any((current.get(key) != perf.get(key) for key in ('punchlines', 'voice_effects', 'caption_clock', 'promotions', 'titles'))):
+        raise StageContractError('REDACTED_560')
+    plan['packaging']['performance'] = current
+
+def _insert_spoken_lead(plan, materials, package_root, request):
+    from scripts.material_source import visual_support_source_ranges
+    fields = request.split(':')
+    if len(fields) != 6 or not all((x.isdecimal() for x in fields[4:])):
+        raise StageContractError('REDACTED_561')
+    _, target, anchor, donor, left, right = fields
+    lo, hi = (int(left), int(right))
+    prog, audio = (plan['visual_program'], plan['audio_program'])
+    spans = prog['spans']
+
+    def find_one(rows, key, value):
+        matches = [x for x in rows if x.get(key) == value]
+        if len(matches) != 1:
+            raise StageContractError('REDACTED_562' + value)
+        return matches[0]
+    dst = find_one(spans, 'visual_span_id', target)
+    src = copy.deepcopy(find_one(spans, 'visual_span_id', donor))
+    words = audio['semantic_time_anchors']
+    second = find_one(words, 'anchor_id', anchor)
+    i = words.index(second)
+    first = words[i - 1]
+    a, b, c = (dst['timeline_start_us'], second['timeline_start_us'], dst['timeline_end_us'])
+    if not (i and first['timeline_start_us'] <= a < first['timeline_end_us'] == b and (b < c <= second['timeline_end_us']) and (min(b - a, c - b) >= 800000) and (first['event_id'] == second['event_id']) and (second['voice_mode'] == 'tts') and (b == second['spoken_start_us']) and ('word_position' in second['timing_source']) and (prog.get('visual_layout') == 'single_track') and all((s['audio_policy'] == 'mute' and s['role'] == 'proof' and (s['supports_delivery_event_ids'] == [second['event_id']]) and (s['supports_audio_segment_ids'] == dst['supports_audio_segment_ids']) and (not s.get('picture_windows')) for s in (src, dst))) and (not prog.get('privacy_effects')) and (donor != target)):
+        raise StageContractError('REDACTED_563')
+    candidate = find_one(materials['visual_candidates'], 'candidate_id', src['visual_candidate_id'])
+    support = find_one(candidate['evidence_support'], 'support_id', src['visual_support_id'])
+    path = Path(src['source_path']).resolve()
+    if not (path.is_relative_to(package_root.resolve()) and path == (package_root / candidate['source_id']).resolve() and (support['level'] == 'direct') and (candidate['source_start_us'] <= lo < hi <= candidate['source_end_us']) and any((x <= lo < hi <= y for x, y in visual_support_source_ranges(support))) and (not any((Path(s['source_path']).resolve() == path and s['source_start_us'] < hi and (lo < s['source_end_us']) for s in spans)))):
+        raise StageContractError('REDACTED_564')
+
+    def fit(s, start, end, x, y, phrase):
+        rate = round((y - x) / (end - start), 9)
+        if not 0.3 <= rate <= 2:
+            raise StageContractError('REDACTED_565')
+        s.update(timeline_start_us=start, timeline_end_us=end, source_start_us=x, source_end_us=y, playback_rate=rate, semantic_unit=phrase['text'])
+        s['source_timeline_mapping'] = {k: s[k] for k in s['source_timeline_mapping']}
+    fit(src, a, b, lo, hi, first)
+    fit(dst, b, c, dst['source_start_us'], dst['source_end_us'], second)
+    src['visual_span_id'] = target + 'REDACTED_566'
+    src['selection_reason'] = 'REDACTED_567' + candidate['candidate_id']
+    spans.insert(spans.index(dst), src)
+    validate_visual_program(prog, audio)
+
+def _reviewed_sequence(plan, package_root, materials, key):
+    import hashlib
+    import json
+    from scripts.aheng_shot_allocator import independent_visual_allowed
+    from scripts.material_source import visual_support_source_ranges
+    from scripts.visual_framing import apply_static_reframing, composition_covers_source
+    if len(key) != 64 or any((c not in 'REDACTED_568' for c in key)):
+        raise StageContractError('REDACTED_569')
+    raw = (package_root / 'QA' / 'REDACTED_570' / (key + 'REDACTED_85')).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != key:
+        raise StageContractError('REDACTED_571')
+    request = json.loads(raw).get('reviewed_sequence')
+    if request is None:
+        return
+    v = plan['visual_program']
+    old = v['spans']
+    audio = plan['audio_program']
+    digest = hashlib.sha256(json.dumps(old, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if not (request['baseline'] == digest and v['visual_layout'] == 'single_track' and (not v.get('privacy_effects')) and (len(audio['segments']) == 1) and all((s['role'] == 'proof' and s['audio_policy'] == 'mute' and (not s.get('picture_windows')) and (not s.get('canonical_lower_carrier')) and (s['source_path'] == s['path']) and (s['supports_audio_segment_ids'] == old[0]['supports_audio_segment_ids']) and (s['supports_delivery_event_ids'] == old[0]['supports_delivery_event_ids']) for s in old))):
+        raise StageContractError('REDACTED_572')
+    candidates = {c['candidate_id']: c for c in materials['visual_candidates']}
+    new = []
+    recolor = []
+    start = 0
+    for row in request['takes']:
+        end = row['until_us']
+        s = copy.deepcopy(old[row['base_index']])
+        lo, hi = (row['in_us'], row['out_us'])
+        c = candidates[row['candidate']]
+        path = (package_root / c['source_id']).resolve()
+        support = next((u for u in c['evidence_support'] if u['support_id'] == row['support'] and u['level'] == 'direct' and any((a <= lo < hi <= b for a, b in visual_support_source_ranges(u)))), None)
+        if not (support and independent_visual_allowed(c) and path.is_relative_to(package_root.resolve()) and path.is_file() and (c['source_start_us'] <= lo < hi <= c['source_end_us']) and ('proof' in c['allowed_roles']) and (start < end <= v['duration_us']) and (0.3 <= (hi - lo) / (end - start) <= 1.1) and (not any((Path(t['source_path']).resolve() == path and t['source_start_us'] < hi and (t['source_end_us'] > lo) for t in new)))):
+            raise StageContractError('REDACTED_573' + row['candidate'])
+        if c['candidate_id'] != s['visual_candidate_id']:
+            subject = s['framing']['subject']
+            food = c['content_focus'] == 'food_or_preparation_action' and c['face_visibility'] == 'not_visible_in_observation' and (subject == 'food_or_preparation_action') and ('crop' in row)
+            people = c['content_focus'] == 'person_or_face' and c['face_visibility'] == 'visible' and (subject == 'question_answer_or_real_reaction') and (s['framing']['face_policy'] == 'allow') and ('crop' not in row) and (not s.get('framing_keyframes'))
+            if not ((people or food) and c['usability'] in ('primary', 'supporting') and (c['privacy_review']['contact_result'] == 'clear') and (not s['text_safety']['regions'])):
+                raise StageContractError('REDACTED_574' + row['candidate'])
+            s.update(source_path=str(path), path=str(path), visual_candidate_id=c['candidate_id'], visual_support_id=support['support_id'], shot_family_id=c['shot_family_id'], source_dimensions=copy.deepcopy(c['source_dimensions']), proof_tags=copy.deepcopy(c['proof_tags']), visible_evidence=support['visible_evidence'])
+            s.pop('identity_anchor', None)
+        elif not (Path(s['source_path']).resolve() == path and s['visual_support_id'] == support['support_id'] and (s['source_start_us'] <= lo < hi <= s['source_end_us'])):
+            raise StageContractError('REDACTED_575')
+        if 'crop' in row:
+            s.pop('framing_keyframes', None)
+            z, x, y = row['crop']
+            comp = dict(scale=z, transform_x=x, transform_y=y, subject=s['framing']['subject'], face_policy=s['framing']['face_policy'])
+            if not (1 <= z <= 1.6 and comp['subject'] == 'food_or_preparation_action' and composition_covers_source(comp, s['source_dimensions'])):
+                raise StageContractError('REDACTED_576')
+            apply_static_reframing(s, comp)
+        elif s.get('framing_keyframes') and (start != s['timeline_start_us'] or end != s['timeline_end_us']):
+            raise StageContractError('REDACTED_577')
+        s.update(visual_span_id=s['visual_span_id'] if row.get('preserved') else old[0]['visual_span_id'] + 'REDACTED_578' + str(len(new) + 1), timeline_start_us=start, timeline_end_us=end, source_start_us=lo, source_end_us=hi, playback_rate=round((hi - lo) / (end - start), 9), selection_reason=row['reason'], semantic_unit=''.join((w['text'] for w in audio['semantic_time_anchors'] if w['timeline_start_us'] < end and w['timeline_end_us'] > start)))
+        base = old[row['base_index']]
+        if any((s.get(f) != base.get(f) for f in ('visual_candidate_id', 'source_path', 'source_start_us', 'source_end_us'))):
+            recolor.append(s['visual_span_id'])
+        s['source_timeline_mapping'] = {k: s[k] for k in s['source_timeline_mapping']}
+        new.append(s)
+        start = end
+    if start != v['duration_us']:
+        raise StageContractError('REDACTED_579')
+    v['spans'] = new
+    validate_visual_program(v, audio)
+    ids = {s['visual_span_id'] for s in new}
+    for node in plan['nodes']:
+        if len(plan['nodes']) != 1:
+            raise StageContractError('REDACTED_580')
+
+        def at(t):
+            return next((x for x in new if x['timeline_start_us'] <= t < x['timeline_end_us']))
+        anchors = {w['anchor_id']: w for w in audio['semantic_time_anchors']}
+        for intent in node.get('editing_shot_intents', []):
+            w = anchors[intent['semantic_anchor_id']]
+            view = at(w['timeline_start_us'])
+            intent.update(visual_span_id=view['visual_span_id'], visible_evidence=view['visible_evidence'], expression_evidence=view['selection_reason'])
+        for binding in node.get('editing_material_bindings', []):
+            if binding['timing_basis'] in ('semantic_anchor', 'visible_span_start'):
+                binding['visual_span_id'] = at(binding['anchor_offset_us'])['visual_span_id']
+        for field in ('editing_framing_curves', 'editing_picture_fades', 'editing_color_curves'):
+            if field in node:
+                node[field] = [r for r in node[field] if r['visual_span_id'] in ids]
+        for fade in node.get('editing_picture_fades', []):
+            if fade['fade_out_us'] and fade['visual_span_id'] != new[-1]['visual_span_id']:
+                raise StageContractError('REDACTED_581')
+    review = plan['packaging']['performance']['decision'].get('punchline_review', {})
+    for choice in review.get('candidates', []):
+        links = choice['evidence_ids']
+        for i, value in enumerate(links):
+            if value.startswith('REDACTED_582') and value[8:] not in ids:
+                original = next((t for t in old if t['visual_span_id'] == value[8:]))
+                midpoint = (original['timeline_start_us'] + original['timeline_end_us']) // 2
+                replacement = at(midpoint)
+                if original['framing']['subject'] != replacement['framing']['subject']:
+                    raise StageContractError('REDACTED_583')
+                links[i] = 'REDACTED_582' + replacement['visual_span_id']
+        choice['evidence_ids'] = list(dict.fromkeys(links))
+    refresh_visual_editing_bindings(plan['nodes'], audio, v)
+    return recolor
+
+def _refresh_reviewed_color(root, slot, program, changed, materials, policy):
+    if not changed or not policy:
+        return
+    from scripts.reference_color import prepare_color_programs
+    selected = set(changed)
+    before = [s for s in program['spans'] if s['visual_span_id'] in selected]
+    goal = next((s['color_grade']['creative_goal'] for s in before if s.get('color_grade', {}).get('creative_goal')), {})
+    for span in before:
+        grade = span.get('color_grade', {})
+        span['color_grade'] = {'keyframes': grade['keyframes']} if grade.get('keyframes') else {}
+    prepare_color_programs(root, {slot: program}, materials, policy, revision_span_ids={slot: changed}, creative_goals={slot: goal})
+    if any((not span.get('color_grade', {}).get('lighting_group') for span in before)):
+        raise StageContractError('REDACTED_584')
+
+def _covered_visual_repair(plan, package_root, constraints, windows):
+    import hashlib
+    keys = [str(v).split(':', 1)[1] for v in constraints if str(v).startswith('REDACTED_507')]
+    if len(keys) != 1 or len(keys[0]) != 64 or any((c not in 'REDACTED_568' for c in keys[0])):
+        return False
+    raw = (Path(package_root) / 'QA' / 'REDACTED_570' / (keys[0] + 'REDACTED_85')).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != keys[0]:
+        raise StageContractError('REDACTED_585')
+    request = json.loads(raw)
+    clock = plan['packaging']['performance']['caption_clock']
+    start = 0
+    reviewed = []
+    for row in request['cues']:
+        end = row['stop']
+        if not start < end <= len(clock):
+            return False
+        if row.get('expression', {}).get('reviewed') and row.get('effect') and row.get('sound') and row.get('word') and (row['word'] in row['sentence']):
+            reviewed.append((clock[start]['start_us'], clock[end - 1]['end_us']))
+        start = end
+    return bool(request.get('expression_model') and windows and (start == len(clock)) and all((any((a <= lo < hi <= b for a, b in reviewed)) for lo, hi in windows)))
+
+def _repair_changed_visual_expression(plan, document, repair_author, *, reviewed=None):
     packaging = plan.get('packaging', {})
     performance = packaging.get('performance', {})
     prior = performance.get('decision') if isinstance(performance, dict) else None
@@ -5818,12 +6073,13 @@ def _repair_changed_visual_expression(plan, document, repair_author):
     windows = [interval(old_events[index]) for index in ordered_missing]
     kept = [copy.deepcopy(row) for index, row in enumerate(old_events) if index not in missing_indices]
     context = {'prior_decision': copy.deepcopy(prior), 'affected_events': copy.deepcopy(missing), 'affected_windows_us': [list(window) for window in windows]}
-    fresh = repair_author(plan, document, context)
+    covered = bool(reviewed and reviewed(windows))
+    fresh = {'events': []} if covered else repair_author(plan, document, context)
     if not isinstance(fresh, dict) or not isinstance(fresh.get('events'), list):
-        raise StageContractError('REDACTED_3268')
+        raise StageContractError('REDACTED_586')
     missing_resources = _actionable_packaging_missing_resources(fresh)
     if missing_resources:
-        raise StageContractError('REDACTED_3269' + str(missing_resources))
+        raise StageContractError('REDACTED_587' + str(missing_resources))
     replacements = {index: [] for index in ordered_missing}
     for row in fresh['events']:
         if row in kept:
@@ -5838,12 +6094,12 @@ def _repair_changed_visual_expression(plan, document, repair_author):
     compiled = compile_reiyo_expression(copy.deepcopy(plan), document, revised, catalog)
     still_missing = compiled.get('packaging', {}).get('performance', {}).get('final_visibility_normalizations', [])
     if still_missing:
-        raise StageContractError('REDACTED_3270')
-    compiled['packaging']['visual_repair'] = {'affected_events': copy.deepcopy(missing), 'replacement_event_count': sum((len(rows) for rows in replacements.values())), 'preserved_event_count': len(kept), 'actual_listening': False}
+        raise StageContractError('REDACTED_588')
+    compiled['packaging']['visual_repair'] = {'affected_events': copy.deepcopy(missing), **({'replacement_track': 'sentence_accents'} if covered else {}), 'replacement_event_count': sum((len(rows) for rows in replacements.values())), 'preserved_event_count': len(kept), 'actual_listening': False}
     return compiled
 
 def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: list[str], template: dict[str, Any], visual_options: dict[str, dict[str, Any]], model_result: dict[str, Any], *, content_chain: tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, Any]]], audio_programs: dict[str, dict[str, Any]], nodes_by_slot: dict[str, list[dict[str, Any]]], python_dependencies: dict[str, Any], resolved_selection: tuple[dict[str, Any], dict[str, dict[str, dict[str, Any]]]] | None=None, expression_author=None, expression_repair_author=None, packaging_timeout_seconds: int=600) -> dict[str, Any]:
-    model_record_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    model_record_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     model_record = {}
     if model_record_path.is_file():
         model_record = read_json(model_record_path)
@@ -5862,14 +6118,14 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
             packaging_source_options = copy.deepcopy(arrangement['binding_options'])
         else:
             packaging_source_options = visual_candidate_pool(slots, visual_options)
-    final_selection = resolved_selection or resolve_semantic_visual_selection(slots, visual_options, model_result, result_record_path=package_root / 'REDACTED_1301' / 'execution-model-result.json')
-    artifacts = compile_selected_visual_options(slots, visual_options, model_result, resolved_selection=final_selection, result_record_path=package_root / 'REDACTED_1301' / 'execution-model-result.json')
+    final_selection = resolved_selection or resolve_semantic_visual_selection(slots, visual_options, model_result, result_record_path=package_root / 'REDACTED_83' / 'execution-model-result.json')
+    artifacts = compile_selected_visual_options(slots, visual_options, model_result, resolved_selection=final_selection, result_record_path=package_root / 'REDACTED_83' / 'execution-model-result.json')
     try:
         bundle = _compile_final_model_artifacts(package_root, package_name, slots, template, artifacts, visual_options, content_chain=content_chain, audio_programs=audio_programs, nodes_by_slot=nodes_by_slot, python_dependencies=python_dependencies, packaging_timeout_seconds=packaging_timeout_seconds)
     except VisualSelectionGap as exc:
-        _raise_visual_selection_gap(exc, model_result, package_root / 'REDACTED_1301' / 'execution-model-result.json')
+        _raise_visual_selection_gap(exc, model_result, package_root / 'REDACTED_83' / 'execution-model-result.json')
     except ExecutionCompileDefect as exc:
-        raise StageContractError('REDACTED_3271' + str(exc)) from exc
+        raise StageContractError('REDACTED_589' + str(exc)) from exc
     copies = content_chain[2]
     preserved_visual_slots: set[str] = set()
     for slot in slots:
@@ -5877,7 +6133,7 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
         prior = python_dependencies.get('prior_visual_plans', {}).get(slot)
         if prior is not None:
             if plan['audio_program'] != prior['audio_program']:
-                raise StageContractError(f'{slot}REDACTED_3272')
+                raise StageContractError(f'{slot}REDACTED_590')
             current_bgm = copy.deepcopy(plan.get('packaging', {}).get('bgm', []))
             operation_id = str(current_operation_for_package(package_root).get('operation_id', ''))
             reauthor_native_packaging = bool(_native_packaging_rejection(package_root, slot, operation_id))
@@ -5903,6 +6159,14 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
             visual_changed = plan['visual_program'] != prior['visual_program']
             if visual_changed or reauthor_native_packaging:
                 plan['project'].pop('preserved_outro_source', None)
+            if visual_changed and (not reauthor_native_packaging):
+                old_pictures = {'REDACTED_582' + r['visual_span_id']: r for r in prior['visual_program']['spans']}
+                live_pictures = {'REDACTED_582' + r['visual_span_id']: r for r in plan['visual_program']['spans']}
+                review = plan['packaging'].get('performance', {}).get('decision', {}).get('punchline_review', {})
+                for candidate in review.get('candidates', []):
+                    ids = candidate.get('evidence_ids', [])
+                    if candidate.get('selected') is False and any((i.startswith('REDACTED_591') for i in ids)):
+                        candidate['evidence_ids'] = [i for i in ids if i not in old_pictures or old_pictures[i] == live_pictures.get(i)]
             _project_subtitle_display(plan, copies[slot], slot, reconcile_demonstrations=visual_changed)
             prior_performance = prior.get('packaging', {}).get('performance', {})
             if reauthor_native_packaging and prior_performance.get('method') == 'reiyo_expression_v1':
@@ -5924,7 +6188,7 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
                 continue
             packaging = expression_author(slot, plan, copies[slot]) if expression_author is not None else model_result.get('slot_packaging', {}).get(slot)
             if not isinstance(packaging, (list, dict)):
-                raise StageContractError(f'{slot}REDACTED_3273')
+                raise StageContractError(f'{slot}REDACTED_592')
             if isinstance(packaging, dict):
                 _bind_reiyo_packaging_aliases(package_root, plan, packaging, packaging_source_options.get(slot, []))
             compiled_packaging_plan = validate_execution_packaging(copies[slot], packaging, plan)
@@ -5933,6 +6197,8 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
                 plan.update(compiled_packaging_plan)
             plan_packaging = plan.setdefault('packaging', {})
             plan_packaging['readable_template_capacity'] = sum((int(node.get('voice', {}).get('duration_us', 0)) // VIP_MIN_READABLE_US for node in plan.get('nodes', []) if node.get('voice', {}).get('mode') != 'location_sound'))
+            from scripts.jianying.plan_builder import select_reference_titles
+            select_reference_titles(plan)
     _validate_plan_documents(package_root, package_name, slots, bundle['artifacts'], content_chain=content_chain, allocation=python_dependencies.get('allocation'), visual_eligibility=_visual_option_eligibility(slots, visual_options, materials=content_chain[0], audio_programs=audio_programs), recover_committed_slots=preserved_visual_slots)
     return bundle
 
@@ -5991,7 +6257,7 @@ def _final_visibility_food_action_majority_gap(slot: str, visual_program: dict[s
     if food_duration_us > other_duration_us:
         return None
     slot_options = visual_candidate_pool([slot], {slot: visual_options[slot], '__joint__': visual_options['__joint__']})[slot]
-    food_available = {str(anchor_id) for option in slot_options if not str(option.get('source_slice_basis', '')).startswith('REDACTED_2773') and str(option.get('broll_content_class', '')) in {'food_or_dish_action', 'food_table_or_presenter'} for anchor_id in option.get('semantic_anchor_ids', [])}
+    food_available = {str(anchor_id) for option in slot_options if not str(option.get('source_slice_basis', '')).startswith('REDACTED_22') and str(option.get('broll_content_class', '')) in {'food_or_dish_action', 'food_table_or_presenter'} for anchor_id in option.get('semantic_anchor_ids', [])}
     current_identity_ids = {str(option.get('visual_candidate_id', '')) for option in slot_options if option.get('store_identity_status') == 'current'}
     anchors = {str(row.get('anchor_id', '')): row for row in visual_options[slot].get('semantic_time_anchors', []) if isinstance(row, dict)}
     tts_event_ids = {str(row.get('delivery_event_id', '')) for row in audio_program.get('segments', []) if isinstance(row, dict) and str(row.get('mode', '')) == 'tts'}
@@ -6039,7 +6305,7 @@ def _final_visibility_food_action_majority_gap(slot: str, visual_program: dict[s
             break
     if not affected:
         affected = [str(row.get('anchor_id', '')) for row in visual_options[slot].get('semantic_time_anchors', []) if isinstance(row, dict) and str(row.get('anchor_id', ''))][:1]
-    gap = VisualSelectionGap(slot, affected, f'{slot}REDACTED_3274{food_duration_us / 1000000.0:.3f}REDACTED_3275{other_duration_us / 1000000.0:.3f}REDACTED_3276{len(affected)}REDACTED_3277')
+    gap = VisualSelectionGap(slot, affected, f'{slot}REDACTED_593{food_duration_us / 1000000.0:.3f}REDACTED_594{other_duration_us / 1000000.0:.3f}REDACTED_595{len(affected)}REDACTED_596')
     gap.requirements = {slot: {anchor_id: {'next_action': 'select_food_action_scene', 'required_broll_content_class': 'food_or_dish_action', 'reopen_semantics': True} for anchor_id in affected}}
     return gap
 
@@ -6047,14 +6313,14 @@ def commit_plans(package_root: Path, package_name: str, slots: list[str], bundle
     if validated_bundle is not None:
         plans = copy.deepcopy(validated_bundle.get('artifacts', {}))
         if set(plans) != set(slots):
-            raise StageContractError('REDACTED_3278')
+            raise StageContractError('REDACTED_597')
         snapshots = validated_bundle.get('workflow_inputs', {})
         for slot in slots:
             bind_stage_inputs(package_root, PHASE, plans[slot], slot, expected=snapshots.get(slot) if isinstance(snapshots, dict) else None)
     else:
         plans = _compile_plan_bundle(package_root, package_name, slots, bundle_path, content_chain=content_chain)
     paths = _plan_paths(package_root, slots)
-    write_json_batch({paths[slot]: plans[slot] for slot in slots}, allowed_root=package_root / 'REDACTED_2897')
+    write_json_batch({paths[slot]: plans[slot] for slot in slots}, allowed_root=package_root / 'REDACTED_162')
     return {'ok': True, 'phase': PHASE, 'slots': slots, 'outputs': [str(paths[s]) for s in slots]}
 
 def refresh_plan_bgm(package_root: Path, package_name: str, slots: list[str], *, before_commit=None) -> dict[str, Any]:
@@ -6066,7 +6332,7 @@ def refresh_plan_bgm(package_root: Path, package_name: str, slots: list[str], *,
         from jianying.plan_builder import _validate_bgm_mix_contract
     operation = current_operation_for_package(package_root)
     if operation.get('kind') != 'finish_delivery' or operation.get('refresh_bgm') is not True or (not set(slots) <= set(operation.get('scope_slots', []))):
-        raise StageContractError('REDACTED_3279')
+        raise StageContractError('REDACTED_598')
     assert_operation_running(package_root, str(operation.get('operation_id', '')))
     config = _production_config()
     plans, changed = ({}, [])
@@ -6075,11 +6341,11 @@ def refresh_plan_bgm(package_root: Path, package_name: str, slots: list[str], *,
         plan = copy.deepcopy(previous)
         tracks = plan.get('packaging', {}).get('bgm', [])
         if not tracks:
-            raise StageContractError(f'{slot}REDACTED_3280')
-        editing_receipt = plan.get('packaging', {}).get('REDACTED_2832', {})
+            raise StageContractError(f'{slot}REDACTED_599')
+        editing_receipt = plan.get('packaging', {}).get('REDACTED_92', {})
         creator_id = str(editing_receipt.get('creator_id', '')).strip()
         current_bgm_ids = [str(track.get('selection', {}).get('bgm_id', '')) for track in tracks if isinstance(track, dict)]
-        creator_bgm = select_creator_bgm(config, creator_id, plan.get('nodes', []), reference_sample_id=str(editing_receipt.get('reference_sample_id', '')), excluded_ids=current_bgm_ids, stable_key=f'{package_root.resolve()}REDACTED_401{slot}REDACTED_3281')
+        creator_bgm = select_creator_bgm(config, creator_id, plan.get('nodes', []), reference_sample_id=str(editing_receipt.get('reference_sample_id', '')), excluded_ids=current_bgm_ids, stable_key=f'{package_root.resolve()}REDACTED_248{slot}REDACTED_600')
         for track in tracks:
             if creator_bgm is not None:
                 track['path'] = creator_bgm['path']
@@ -6100,7 +6366,7 @@ def refresh_plan_bgm(package_root: Path, package_name: str, slots: list[str], *,
     if changed:
         if before_commit is not None:
             before_commit(changed)
-        write_json_batch({_plan_paths(package_root, [s])[s]: plans[s] for s in changed}, allowed_root=package_root / 'REDACTED_2897')
+        write_json_batch({_plan_paths(package_root, [s])[s]: plans[s] for s in changed}, allowed_root=package_root / 'REDACTED_162')
     return {'ok': True, 'changed_slots': changed, 'gain_db': BGM_GAIN_DB, 'volume': BGM_VOLUME}
 
 def compile_current_delivery_controls(previous: dict[str, Any]) -> dict[str, Any]:
@@ -6116,24 +6382,24 @@ def compile_current_delivery_controls(previous: dict[str, Any]) -> dict[str, Any
 def recompile_cloud_delivery_controls(package_root: Path, package_name: str, slots: list[str]) -> dict[str, Any]:
     operation = current_operation_for_package(package_root)
     if operation.get('kind') != 'finish_delivery' or not set(slots).issubset(set(operation.get('scope_slots', []))) or operation.get('visual_layout') != 'single_track':
-        raise StageContractError('REDACTED_3282')
+        raise StageContractError('REDACTED_601')
     assert_operation_running(package_root, str(operation.get('operation_id', '')))
     content_chain = _load_locked_cloud_content_chain(package_root, slots)
     plans = {}
     for slot in slots:
         previous = assert_current_stage(package_root, 'execution', slot)
         if previous.get('project', {}).get('visual_layout') != SINGLE_TRACK or not previous.get('project', {}).get('cloud_cut_operation_id'):
-            raise StageContractError(f'{slot}REDACTED_3283')
+            raise StageContractError(f'{slot}REDACTED_602')
         plan = compile_current_delivery_controls(previous)
         compile_copy_overlays(plan, content_chain[2][slot])
         if plan == previous:
-            raise StageContractError(f'{slot}REDACTED_3284')
+            raise StageContractError(f'{slot}REDACTED_603')
         project = plan['project']
         project['name'], project['execution_revision'] = _next_jianying_project_identity(package_name, slot, str(project['drafts_root']))
         plans[slot] = plan
     bundle = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, artifacts=plans)
     _validate_plan_documents(package_root, package_name, slots, plans, content_chain=content_chain)
-    return commit_plans(package_root, package_name, slots, package_root / 'REDACTED_1301' / 'REDACTED_3285', validated_bundle=bundle)
+    return commit_plans(package_root, package_name, slots, package_root / 'REDACTED_83' / 'REDACTED_604', validated_bundle=bundle)
 
 def refresh_plan_covers(package_root: Path, package_name: str, slots: list[str]) -> dict[str, Any]:
     prepared_covers = resolve_current_covers(package_root, slots)
@@ -6141,13 +6407,13 @@ def refresh_plan_covers(package_root: Path, package_name: str, slots: list[str])
     artifacts: dict[str, dict[str, Any]] = {}
     cover_materials = None
     for slot in slots:
-        plan_path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+        plan_path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
         plan = read_json(plan_path)
-        plan.pop('REDACTED_1349', None)
+        plan.pop('REDACTED_81', None)
         project = plan['project']
         project['name'], project['execution_revision'] = _next_jianying_project_identity(package_name, slot, str(project['drafts_root']))
         cover_info = prepared_covers[slot]
-        receipt = read_json(Path(str(cover_info['REDACTED_1761'])))
+        receipt = read_json(Path(str(cover_info['REDACTED_488'])))
         if receipt.get('tool') == 'user_selected_image':
             try:
                 from scripts.aheng_cover import selected_cover_packaging
@@ -6158,18 +6424,18 @@ def refresh_plan_covers(package_root: Path, package_name: str, slots: list[str])
             continue
         text = receipt.get('template_text')
         if not isinstance(text, dict) or (receipt.get('cover_mode') != 'observed_subject_v1' and (not str(text.get('store_label', '')).strip())) or any((text.get(key) != '' for key in ('value_kicker', 'main_headline'))):
-            raise StageContractError(f'{slot}REDACTED_3286')
+            raise StageContractError(f'{slot}REDACTED_605')
         cover = plan.get('packaging', {}).get('cover')
         if not isinstance(cover, dict):
-            raise StageContractError(f'{slot}REDACTED_3287')
+            raise StageContractError(f'{slot}REDACTED_606')
         if cover_materials is None:
-            cover_materials = read_json(package_root / 'REDACTED_1297' / 'materials.json')
+            cover_materials = read_json(package_root / 'REDACTED_160' / 'materials.json')
         plan['packaging']['cover'] = _compile_cover_packaging(package_root, slot, cover_materials, {'cover_generator': 'image_gen'}, _execution_resources(prepared_covers))
         artifacts[slot] = plan
     template['artifacts'] = artifacts
-    template['authoring_request'] = {'instruction': 'REDACTED_3288', 'scope': 'cover_refresh'}
-    draft_path = package_root / 'REDACTED_1301' / 'execution-cover-refresh.json'
-    write_json_batch({draft_path: template}, allowed_root=package_root / 'REDACTED_1301')
+    template['authoring_request'] = {'instruction': 'REDACTED_607', 'scope': 'cover_refresh'}
+    draft_path = package_root / 'REDACTED_83' / 'execution-cover-refresh.json'
+    write_json_batch({draft_path: template}, allowed_root=package_root / 'REDACTED_83')
     result = commit_plans(package_root, package_name, slots, draft_path)
     result['cover_refresh'] = {slot: str(prepared_covers[slot]['output_path']) for slot in slots}
     return result
@@ -6179,13 +6445,13 @@ def assess_cloud_cut_applicability(package_root: Path, target_slot: str, locked_
     incompatible: list[str] = []
     requested_changes: list[str] = []
     try:
-        materials = (package_root / 'REDACTED_1297' / 'materials.json').is_file()
+        materials = (package_root / 'REDACTED_160' / 'materials.json').is_file()
         if not materials:
-            missing.append('REDACTED_3289')
+            missing.append('REDACTED_608')
     except Exception as exc:
         materials = {}
-        missing.append(f'REDACTED_3290{exc}')
-    expected_copy_path = (package_root / 'REDACTED_1325' / f'{target_slot}_copy.json').resolve()
+        missing.append(f'REDACTED_609{exc}')
+    expected_copy_path = (package_root / 'REDACTED_161' / f'{target_slot}_copy.json').resolve()
     locked_copy_path = locked_copy_path.expanduser().resolve()
     if locked_copy_path != expected_copy_path:
         requested_changes.append('locked_copy_identity_must_be_target_slot_current_copy')
@@ -6193,7 +6459,7 @@ def assess_cloud_cut_applicability(package_root: Path, target_slot: str, locked_
         copy_document = assert_current_stage(package_root, 'copy', target_slot)
     except Exception as exc:
         copy_document = {}
-        missing.append(f'REDACTED_3291{exc}')
+        missing.append(f'REDACTED_610{exc}')
     if copy_document:
         beats = [row for row in copy_document.get('beats', []) if isinstance(row, dict)]
         voice_route = str(copy_document.get('voice_route', '')).strip()
@@ -6209,7 +6475,7 @@ def assess_cloud_cut_applicability(package_root: Path, target_slot: str, locked_
             if _file_identity(locked_copy_path) != _file_identity(expected_copy_path):
                 missing.append('locked_copy_identity_mismatch')
         except OSError as exc:
-            missing.append(f'REDACTED_3292{exc}')
+            missing.append(f'REDACTED_611{exc}')
     try:
         try:
             from scripts.aheng_stage_contracts import locked_script_source
@@ -6222,13 +6488,13 @@ def assess_cloud_cut_applicability(package_root: Path, target_slot: str, locked_
         else:
             assert_current_stage(package_root, 'direction', target_slot)
     except Exception as exc:
-        missing.append(f'REDACTED_3293{exc}')
+        missing.append(f'REDACTED_612{exc}')
     cover_missing = False if requested_cover_omission(package_root, target_slot) is not None else None
-    visual_gap = [value for value in missing if value.startswith('REDACTED_3290')]
+    visual_gap = [value for value in missing if value.startswith('REDACTED_609')]
     if copy_document.get('voice_route') == 'tts_only':
-        missing = [value for value in missing if not value.startswith('REDACTED_3290')]
+        missing = [value for value in missing if not value.startswith('REDACTED_609')]
     applicable = not (missing or incompatible or requested_changes)
-    return {'ok': applicable, 'code': 'REDACTED_3294' if applicable else 'REDACTED_3295', 'missing_or_invalid_artifacts': missing, 'incompatible_voice_route': incompatible, 'requested_changes_requiring_authoring': requested_changes, 'missing_cover': cover_missing, 'cover_check': 'deferred_until_audio_ready' if cover_missing is None else 'omitted_by_user', 'visual_material_gap': visual_gap or None, 'materials_identity': _file_identity(package_root / 'REDACTED_1297' / 'materials.json') if materials else None, 'locked_copy_identity': _file_identity(expected_copy_path) if expected_copy_path.is_file() else None, 'voice_route': str(copy_document.get('voice_route', '')).strip() if isinstance(copy_document, dict) else ''}
+    return {'ok': applicable, 'code': 'REDACTED_613' if applicable else 'REDACTED_614', 'missing_or_invalid_artifacts': missing, 'incompatible_voice_route': incompatible, 'requested_changes_requiring_authoring': requested_changes, 'missing_cover': cover_missing, 'cover_check': 'deferred_until_audio_ready' if cover_missing is None else 'omitted_by_user', 'visual_material_gap': visual_gap or None, 'materials_identity': _file_identity(package_root / 'REDACTED_160' / 'materials.json') if materials else None, 'locked_copy_identity': _file_identity(expected_copy_path) if expected_copy_path.is_file() else None, 'voice_route': str(copy_document.get('voice_route', '')).strip() if isinstance(copy_document, dict) else ''}
 
 def _bind_cloud_visual_revision(slot, options, result, prior_program, audio_program, candidates, rejected_spans, *, package_root=None):
     if not isinstance(prior_program, dict):
@@ -6241,9 +6507,17 @@ def _bind_cloud_visual_revision(slot, options, result, prior_program, audio_prog
     revision = project_visual_revision(slot, prior_program, {'status': 'resolved' if target_ids else 'unchanged', 'visible_ids': target_ids}, audio_program, candidate_by_id, package_root=package_root)
     artifact = options[slot]
     windows = {(row['timeline_start_us'], row['timeline_end_us']) for row in revision['editable_anchors']}
-    anchors = [row for row in artifact['semantic_time_anchors'] if (row['timeline_start_us'], row['timeline_end_us']) in windows]
-    if len(anchors) != len(windows):
-        raise StageContractError('REDACTED_3296')
+    anchors = []
+    for left, right in sorted(windows):
+        pieces = sorted((r for r in artifact['semantic_time_anchors'] if r['timeline_start_us'] < right and r['timeline_end_us'] > left), key=lambda r: r['timeline_start_us'])
+        cursor = left
+        for piece in pieces:
+            if piece['timeline_start_us'] != cursor or not cursor < piece['timeline_end_us'] <= right:
+                raise StageContractError('REDACTED_615')
+            cursor = piece['timeline_end_us']
+        if cursor != right or (anchors and anchors[-1]['timeline_end_us'] > left):
+            raise StageContractError('REDACTED_615')
+        anchors.extend(pieces)
     revision['editable_anchors'] = copy.deepcopy(anchors)
     artifact['semantic_time_anchors'] = anchors
     artifact['visual_revision'] = revision
@@ -6261,13 +6535,13 @@ def _preserve_cloud_visual_cuts(prior_program, current_program, excluded_candida
             continue
         matches = [row for row in current_program['spans'] if all((row.get(key) == prior.get(key) for key in ('visual_candidate_id', 'timeline_start_us', 'timeline_end_us')))]
         if len(matches) != 1 or any((matches[0].get(key) != prior.get(key) for key in ('source_start_us', 'source_end_us', 'visual_support_id', 'playback_rate'))):
-            raise StageContractError(f"REDACTED_3297{prior['visual_span_id']}REDACTED_3298")
+            raise StageContractError(f"REDACTED_616{prior['visual_span_id']}REDACTED_617")
         matches[0].clear()
         matches[0].update(copy.deepcopy(prior))
 
 def _color_revision_request(operation: dict[str, Any]) -> dict[str, Any]:
     instruction = str(operation.get('user_text', ''))
-    if operation.get('kind') not in ('visual', 'story') or not any((term in instruction for term in ('REDACTED_3299', 'REDACTED_3300', 'REDACTED_3301', 'REDACTED_3302', 'REDACTED_3303', 'REDACTED_3304', 'REDACTED_3305', 'REDACTED_3306'))):
+    if operation.get('kind') not in ('visual', 'story') or not any((term in instruction for term in ('REDACTED_618', 'REDACTED_619', 'REDACTED_620', 'REDACTED_621', 'REDACTED_622', 'REDACTED_623', 'REDACTED_624', 'REDACTED_625'))):
         return {}
     return {'color_revision_instruction': instruction, 'color_revision_identity': {'operation_id': operation['operation_id']}}
 
@@ -6283,17 +6557,17 @@ def _cloud_visual_revision_scope(package_root, slot, operation, plan, excluded_c
         sequence = visual_revision_sequence(program)
         visible_ids = validate_visual_edit_target(target, sequence)
         span_ids = {span_id for row in sequence if row['visible_id'] in visible_ids for span_id in row['visual_span_ids']}
-        masked_candidate_ids = {value.split(':', 2)[1] for value in operation.get('visual_constraints', []) if str(value).startswith('REDACTED_3307') and len(str(value).split(':', 2)) == 3}
+        masked_candidate_ids = {value.split(':', 2)[1] for value in operation.get('visual_constraints', []) if str(value).startswith('REDACTED_626') and len(str(value).split(':', 2)) == 3}
         rejected = [row for row in program['spans'] if row['visual_span_id'] in span_ids and str(row.get('visual_candidate_id', '')) not in masked_candidate_ids]
         prior = program
-    elif rejection.get('source') in {'REDACTED_1375', 'REDACTED_3308'} and operation.get('kind') == 'visual' and (rejection.get('operation_id') == operation.get('operation_id')) and (not revision.get('rebuild_visuals')):
+    elif rejection.get('source') in {'REDACTED_627', 'REDACTED_628'} and operation.get('kind') == 'visual' and (rejection.get('operation_id') == operation.get('operation_id')) and (not revision.get('rebuild_visuals')):
         revision_constraints = revision.get('visual_constraints', [])
-        proxy_only_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_3309', 'REDACTED_3310', 'REDACTED_3311', 'REDACTED_3307')) for value in revision_constraints))
+        proxy_only_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_629', 'REDACTED_630', 'REDACTED_631', 'REDACTED_507', 'REDACTED_632', 'REDACTED_633', 'REDACTED_634', 'REDACTED_626')) for value in revision_constraints))
         if not isinstance(prior, dict) or prior != program or (not (revision_constraints or operation.get('visual_constraints'))):
-            raise StageContractError('REDACTED_3312')
+            raise StageContractError('REDACTED_635')
         rejected = [row for row in program['spans'] if row['visual_candidate_id'] in excluded_candidate_ids]
         if not rejected and (not proxy_only_revision):
-            raise StageContractError('REDACTED_3313')
+            raise StageContractError('REDACTED_636')
     else:
         prior, rejected = (None, program['spans'])
     rejected = copy.deepcopy(rejected)
@@ -6302,7 +6576,7 @@ def _cloud_visual_revision_scope(package_root, slot, operation, plan, excluded_c
         try:
             span['source_id'] = source.relative_to(package_root.resolve()).as_posix()
         except ValueError as exc:
-            raise StageContractError('REDACTED_3314') from exc
+            raise StageContractError('REDACTED_637') from exc
     return (copy.deepcopy(prior), rejected)
 
 def _saved_cloud_selection_catalog_valid(value: dict[str, Any], slot: str) -> bool:
@@ -6337,7 +6611,7 @@ def _prepare_cloud_visual_selection(package_root: Path, operation_id: str, ident
         return _bind_cloud_visual_revision(slot, options, result, selection_options.get('prior_program'), audio_program, candidates, selection_options.get('rejected_spans'), package_root=package_root)
     source_paths = sorted({str(row.get('source_id', '')) for row in candidates if row.get('source_id')})
     choice_inputs = copy.deepcopy({'contract_version': VISUAL_RETRIEVAL_CONTRACT_VERSION, 'quick_match_reuse_policy': 'current_support_relevance_before_diversity_v3', 'operation_id': operation_id, 'slot': slot, 'candidates': candidates, 'sources': {source: _file_identity(package_root / source) if (package_root / source).is_file() else None for source in source_paths}, 'audio_program': audio_program, 'eligible_supports': allocation.get('eligible_supports', {}).get(slot, []), 'predecessor_visual_reservations': allocation.get('predecessor_visual_reservations', []), 'predecessor_visual_history': allocation.get('predecessor_visual_history', []), 'selection_options': selection_options, 'requirements': {key: value for key, value in identity.items() if key not in {'materials_identity', 'predecessor_plan_identities', 'text_overlays'}}})
-    path = package_root / 'REDACTED_1301' / 'operations' / operation_id / 'cloud-visual-selection.json'
+    path = package_root / 'REDACTED_83' / 'operations' / operation_id / 'cloud-visual-selection.json'
     saved = read_json(path) if path.is_file() else {}
     saved_catalog_valid = _saved_cloud_selection_catalog_valid(saved, slot)
 
@@ -6346,6 +6620,7 @@ def _prepare_cloud_visual_selection(package_root: Path, operation_id: str, ident
         if isinstance(value, dict):
             value.pop('contract_version', None)
             value.pop('quick_match_reuse_policy', None)
+            value.pop('take_examples_sha256', None)
             for key in ('selection_options', 'requirements'):
                 if not value.get(key, {}).get('visual_contract'):
                     value.get(key, {}).pop('visual_contract', None)
@@ -6356,14 +6631,14 @@ def _prepare_cloud_visual_selection(package_root: Path, operation_id: str, ident
         if saved.get('identity') != identity or saved['result'].get('slot_packaging', {}).get(slot) != packaging:
             saved['identity'] = copy.deepcopy(identity)
             saved['result'].setdefault('slot_packaging', {})[slot] = copy.deepcopy(packaging)
-            write_json_batch({path: saved}, allowed_root=package_root / 'REDACTED_1301')
+            write_json_batch({path: saved}, allowed_root=package_root / 'REDACTED_83')
         return bind_revision(saved['visual_options'], saved['result'])
     if saved and 'choice_inputs' not in saved and (saved.get('identity') == identity) and (not saved.get('needs_approval_repair')):
         saved['choice_inputs'] = choice_inputs
-        write_json_batch({path: saved}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({path: saved}, allowed_root=package_root / 'REDACTED_83')
         return bind_revision(saved['visual_options'], saved['result'])
     previous = None
-    reconstructed_previous = bool(saved.get('REDACTED_3315'))
+    reconstructed_previous = bool(saved.get('REDACTED_638'))
     legacy_question = actual_question(saved.get('choice_inputs'))
     current_question = actual_question(choice_inputs)
     if isinstance(legacy_question, dict):
@@ -6373,23 +6648,32 @@ def _prepare_cloud_visual_selection(package_root: Path, operation_id: str, ident
         previous = (saved['visual_options'], saved['result'])
     elif saved_catalog_valid and legacy_question == current_question and isinstance(legacy_question, dict):
         previous = (saved['visual_options'], saved['result'])
-    elif not saved and previous_receipt and (previous_receipt.get('status') == 'structured_gap') and previous_receipt.get('visual_decision_summary', '').startswith('REDACTED_3316') and (not selection_options.get('prior_program')) and (not selection_options.get('rejected_spans')) and all((previous_receipt.get(key) == identity.get(key) for key in ('operation_id', 'target_slot', 'materials_identity', 'locked_copy_identity', 'REDACTED_3317', 'predecessor_plan_identities', 'visual_constraints'))):
+    elif not saved and previous_receipt and (previous_receipt.get('status') == 'structured_gap') and previous_receipt.get('visual_decision_summary', '').startswith('REDACTED_639') and (not selection_options.get('prior_program')) and (not selection_options.get('rejected_spans')) and all((previous_receipt.get(key) == identity.get(key) for key in ('operation_id', 'target_slot', 'materials_identity', 'locked_copy_identity', 'REDACTED_640', 'predecessor_plan_identities', 'visual_constraints'))):
         previous = compile_cloud_visual_selection(slot, materials, audio_program, copy.deepcopy(allocation), packaging, _legacy_replay_for_recovery=True, **selection_options)
         reconstructed_previous = True
-        write_json_batch({path: {'identity': identity, 'visual_options': previous[0], 'result': previous[1], 'needs_approval_repair': True, 'REDACTED_3315': True}}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({path: {'identity': identity, 'visual_options': previous[0], 'result': previous[1], 'needs_approval_repair': True, 'REDACTED_638': True}}, allowed_root=package_root / 'REDACTED_83')
+    if not previous and (not selection_options.get('prior_program')) and (not saved):
+        try:
+            from scripts.aheng_food_view import source_examples
+        except ImportError:
+            from aheng_food_view import source_examples
+        examples = source_examples(package_root, audio_program, {c['candidate_id']: c for c in candidates})
+        if examples:
+            materials = {**materials, '_source_examples': examples}
+            choice_inputs['take_examples_sha256'] = examples['sha256']
     options, result = compile_cloud_visual_selection(slot, materials, audio_program, copy.deepcopy(allocation), packaging, package_root=package_root, operation_id=operation_id, previous_selection=previous, **selection_options)
     options, result = bind_revision(options, result)
-    write_json_batch({path: {'identity': identity, 'choice_inputs': choice_inputs, 'visual_options': options, 'result': result, **({'superseded_selection': {'visual_options': previous[0], 'result': previous[1]}, **({'REDACTED_3315': True} if reconstructed_previous else {})} if previous else {})}}, allowed_root=package_root / 'REDACTED_1301')
+    write_json_batch({path: {'identity': identity, 'choice_inputs': choice_inputs, 'visual_options': options, 'result': result, **({'superseded_selection': {'visual_options': previous[0], 'result': previous[1]}, **({'REDACTED_638': True} if reconstructed_previous else {})} if previous else {})}}, allowed_root=package_root / 'REDACTED_83')
     return (options, result)
 
 def _cloud_cut_receipt_path(package_root: Path, operation_id: str) -> Path:
-    return package_root / 'REDACTED_1301' / 'operations' / operation_id / 'cloud-cut.json'
+    return package_root / 'REDACTED_83' / 'operations' / operation_id / 'cloud-cut.json'
 
 def _write_cloud_cut_receipt(package_root: Path, receipt: dict[str, Any], status: str) -> Path:
     value = copy.deepcopy(receipt)
     value['status'] = status
     path = _cloud_cut_receipt_path(package_root, str(value['operation_id']))
-    write_json_batch({path: value}, allowed_root=package_root / 'REDACTED_1301')
+    write_json_batch({path: value}, allowed_root=package_root / 'REDACTED_83')
     update_cloud_cut_operation_status(package_root, str(value['operation_id']), status)
     receipt.clear()
     receipt.update(value)
@@ -6436,6 +6720,7 @@ def _apply_cloud_visual_constraints(materials: dict[str, Any], constraints: list
         from scripts.material_result_contract import candidate_face_visibility
     except ImportError:
         from material_result_contract import candidate_face_visibility
+    preferred = []
     excluded_sources: set[str] = set()
     excluded_candidates: set[str] = set()
     excluded_focus: set[str] = set()
@@ -6453,13 +6738,18 @@ def _apply_cloud_visual_constraints(materials: dict[str, Any], constraints: list
             excluded_candidates.add(payload.strip())
         elif key.strip() == 'exclude_content_focus':
             if payload.strip() != 'person_or_face':
-                raise StageContractError('REDACTED_3318')
+                raise StageContractError('REDACTED_641')
             excluded_focus.add(payload.strip())
         elif key.strip() == 'require_content_focus':
             if payload.strip() != 'food_or_preparation_action':
-                raise StageContractError('REDACTED_3319')
+                raise StageContractError('REDACTED_642')
             required_focus = payload.strip()
-    if not excluded_sources and (not excluded_candidates) and (not excluded_focus) and (not required_focus):
+        elif key.strip() == 'prefer_source_at_us':
+            when, sep, source = payload.partition(':')
+            if not sep or not when.isdecimal() or (not source.strip()):
+                raise StageContractError('REDACTED_643')
+            preferred.append((int(when), source.strip()))
+    if not preferred and (not excluded_sources) and (not excluded_candidates) and (not excluded_focus) and (not required_focus):
         return (materials, [])
     filtered = copy.deepcopy(materials)
     removed: list[str] = []
@@ -6473,14 +6763,19 @@ def _apply_cloud_visual_constraints(materials: dict[str, Any], constraints: list
             removed.append(candidate_id)
             continue
         retained.append(candidate)
+    if preferred:
+        allowed = {str(r['source_id']) for r in retained}
+        if any((name not in allowed for _, name in preferred)):
+            raise StageContractError('REDACTED_644')
+        filtered['reviewed_source_preferences'] = preferred
     filtered['visual_candidates'] = retained
     if not retained:
-        raise StageContractError('REDACTED_3320')
+        raise StageContractError('REDACTED_645')
     return (filtered, removed)
 
 def _apply_cloud_source_subtitle_masks(plan: dict[str, Any], constraints: list[str]) -> None:
     normalized = [str(value).strip() for value in constraints]
-    fixed_source_bands = 'REDACTED_3321' in normalized
+    fixed_source_bands = 'REDACTED_646' in normalized
     candidate_regions: list[tuple[str, str, float, float, float, float]] = []
     for value in normalized:
         parts = value.split(':')
@@ -6489,7 +6784,7 @@ def _apply_cloud_source_subtitle_masks(plan: dict[str, Any], constraints: list[s
         try:
             candidate_regions.append((parts[1], parts[2], *(float(item) for item in parts[3:])))
         except ValueError as exc:
-            raise StageContractError(f'REDACTED_3322{value}') from exc
+            raise StageContractError(f'REDACTED_647{value}') from exc
     if not fixed_source_bands and (not candidate_regions):
         return
     program = plan.get('visual_program', {})
@@ -6515,7 +6810,7 @@ def _apply_cloud_source_subtitle_masks(plan: dict[str, Any], constraints: list[s
 
 def _apply_cloud_source_cleanup_proxies(plan: dict[str, Any], constraints: list[str], *, package_root: Path, slot: str) -> None:
     normalized = [str(value).strip() for value in constraints]
-    if 'REDACTED_3323' not in normalized:
+    if 'REDACTED_648' not in normalized:
         return
     crops: dict[str, tuple[float, float, float, float]] = {}
     for value in normalized:
@@ -6525,10 +6820,10 @@ def _apply_cloud_source_cleanup_proxies(plan: dict[str, Any], constraints: list[
         try:
             crop = tuple((float(item) for item in parts[2:]))
         except ValueError as exc:
-            raise StageContractError(f'REDACTED_3324{value}') from exc
+            raise StageContractError(f'REDACTED_649{value}') from exc
         x, y, width, height = crop
         if min(x, y, width, height) < 0 or x + width > 1 or y + height > 1:
-            raise StageContractError(f'REDACTED_3325{value}')
+            raise StageContractError(f'REDACTED_650{value}')
         crops[parts[1]] = (x, y, width, height)
     try:
         from scripts.aheng_source_cleanup import prepare_clean_visual_proxies
@@ -6541,13 +6836,13 @@ def _apply_cloud_source_cleanup_proxies(plan: dict[str, Any], constraints: list[
 def project_visible_program_to_single_track(slot: str, existing_plan: dict[str, Any], *, target_duration_us: int | None=None) -> dict[str, Any]:
     program = existing_plan.get('visual_program')
     if not isinstance(program, dict):
-        raise StageContractError(f'{slot}REDACTED_3326')
+        raise StageContractError(f'{slot}REDACTED_651')
     existing_duration_us = int(program.get('duration_us', -1))
     projected_duration_us = existing_duration_us if target_duration_us is None else int(target_duration_us)
     if projected_duration_us <= 0:
-        raise StageContractError(f'{slot}REDACTED_3327')
+        raise StageContractError(f'{slot}REDACTED_652')
     if projected_duration_us > existing_duration_us:
-        raise StageContractError(f'{slot}REDACTED_3328')
+        raise StageContractError(f'{slot}REDACTED_653')
     spans = {str(row.get('visual_span_id', '')): row for row in program.get('spans', []) if isinstance(row, dict) and str(row.get('visual_span_id', ''))}
     intervals = sorted([row for row in visible_roll_exposure({'visual_program': program}).get('visible_intervals', []) if isinstance(row, dict)], key=lambda row: (int(row.get('timeline_start_us', -1)), int(row.get('timeline_end_us', -1))))
     visible_parts: list[tuple[dict[str, Any], int, int]] = []
@@ -6558,20 +6853,20 @@ def project_visible_program_to_single_track(slot: str, existing_plan: dict[str, 
             break
         end = min(int(interval['timeline_end_us']), projected_duration_us)
         if start != cursor or end <= start:
-            raise StageContractError(f'{slot}REDACTED_3329')
+            raise StageContractError(f'{slot}REDACTED_654')
         for source in visible_interval_members(interval, spans):
             left = max(start, int(source['timeline_start_us']))
             right = min(end, int(source['timeline_end_us']))
             if right <= left:
                 continue
             if left != cursor:
-                raise StageContractError(f'{slot}REDACTED_3330')
+                raise StageContractError(f'{slot}REDACTED_655')
             visible_parts.append((source, left, right))
             cursor = right
         if cursor != end:
-            raise StageContractError(f'{slot}REDACTED_3331')
+            raise StageContractError(f'{slot}REDACTED_656')
     if cursor != projected_duration_us:
-        raise StageContractError(f'{slot}REDACTED_3332')
+        raise StageContractError(f'{slot}REDACTED_657')
     projected_spans: list[dict[str, Any]] = []
     projected_effects: list[dict[str, Any]] = []
     effects = [row for row in program.get('privacy_effects', []) if isinstance(row, dict)]
@@ -6580,8 +6875,8 @@ def project_visible_program_to_single_track(slot: str, existing_plan: dict[str, 
         mapping = slice_source_timeline_mapping(source.get('source_timeline_mapping', source), start, end)
         projected = copy.deepcopy(source)
         old_span_id = str(source.get('visual_span_id', ''))
-        new_span_id = f'{slot}REDACTED_3333{index:02d}'
-        projected.update({'visual_span_id': new_span_id, 'timeline_start_us': start, 'timeline_end_us': end, 'source_start_us': int(mapping['source_start_us']), 'source_end_us': int(mapping['source_end_us']), 'source_timeline_mapping': copy.deepcopy(mapping), 'carrier_only': False, 'selection_reason': 'REDACTED_3334', 'boundary_review': 'original_event_carrier' if source.get('canonical_lower_carrier') is True and source.get('boundary_review') == 'original_event_carrier' else 'existing_visible_program_projection'})
+        new_span_id = f'{slot}REDACTED_658{index:02d}'
+        projected.update({'visual_span_id': new_span_id, 'timeline_start_us': start, 'timeline_end_us': end, 'source_start_us': int(mapping['source_start_us']), 'source_end_us': int(mapping['source_end_us']), 'source_timeline_mapping': copy.deepcopy(mapping), 'carrier_only': False, 'selection_reason': 'REDACTED_659', 'boundary_review': 'original_event_carrier' if source.get('canonical_lower_carrier') is True and source.get('boundary_review') == 'original_event_carrier' else 'existing_visible_program_projection'})
         if isinstance(audio_segments, list):
             overlaps = [row for row in audio_segments if int(row['timeline_start_us']) < end and int(row['timeline_end_us']) > start]
             projected['supports_audio_segment_ids'] = [row['audio_segment_id'] for row in overlaps]
@@ -6596,7 +6891,7 @@ def project_visible_program_to_single_track(slot: str, existing_plan: dict[str, 
                 continue
             effect_mapping = slice_source_timeline_mapping(mapping, effect_start, effect_end)
             projected_effect = copy.deepcopy(effect)
-            projected_effect.update({'privacy_effect_id': f'{new_span_id}REDACTED_3335{effect_index:02d}', 'visual_span_id': new_span_id, 'timeline_start_us': effect_start, 'timeline_end_us': effect_end, 'source_start_us': int(effect_mapping['source_start_us']), 'source_end_us': int(effect_mapping['source_end_us']), 'framing': copy.deepcopy(projected.get('framing', {})), 'clip_settings': copy.deepcopy(projected.get('clip_settings', {}))})
+            projected_effect.update({'privacy_effect_id': f'{new_span_id}REDACTED_660{effect_index:02d}', 'visual_span_id': new_span_id, 'timeline_start_us': effect_start, 'timeline_end_us': effect_end, 'source_start_us': int(effect_mapping['source_start_us']), 'source_end_us': int(effect_mapping['source_end_us']), 'framing': copy.deepcopy(projected.get('framing', {})), 'clip_settings': copy.deepcopy(projected.get('clip_settings', {}))})
             projected_effects.append(projected_effect)
     return {**copy.deepcopy(program), 'visual_layout': SINGLE_TRACK, 'duration_us': projected_duration_us, 'spans': projected_spans, 'privacy_effects': projected_effects}
 
@@ -6604,11 +6899,11 @@ def resolve_reserved_cloud_visual_method(operation: dict[str, Any], requested_me
     reserved = str(operation.get('visual_method', '')).strip() or ('deterministic_quick_match' if is_cloud_operation(operation) else '')
     requested = str(requested_method).strip()
     revision_constraints = operation.get('revision_context', {}).get('visual_constraints', [])
-    proxy_only_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_3309', 'REDACTED_3310', 'REDACTED_3311', 'REDACTED_3307')) for value in revision_constraints))
+    proxy_only_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_629', 'REDACTED_630', 'REDACTED_631', 'REDACTED_507', 'REDACTED_632', 'REDACTED_633', 'REDACTED_634', 'REDACTED_626')) for value in revision_constraints))
     if proxy_only_revision and requested == 'reuse_existing_visual_program':
         return requested
     if reserved != requested:
-        raise StageContractError('REDACTED_3336')
+        raise StageContractError('REDACTED_661')
     return reserved
 
 def assert_cloud_plan_write_authorized(plan_path: Path, *, operation_id: str, replace_existing_plan: bool, saved_receipt: dict[str, Any] | None=None) -> dict[str, Any] | None:
@@ -6625,7 +6920,7 @@ def assert_cloud_plan_write_authorized(plan_path: Path, *, operation_id: str, re
     if isinstance(receipt_identity, dict):
         same_operation = same_operation or receipt_identity == _file_identity(plan_path)
     if not same_operation and (not replace_existing_plan):
-        raise StageContractError('REDACTED_3337')
+        raise StageContractError('REDACTED_662')
     return raw
 
 def _visual_content_gap_cause(error: BaseException) -> BaseException | None:
@@ -6641,7 +6936,7 @@ def _commercial_offer_emphasis(locked_copy_path: Path) -> dict[str, Any] | None:
     document = read_json(locked_copy_path)
     for beat_index, beat in enumerate(document.get('beats') or []):
         text = str(beat.get('text') or '')
-        match = re.search('REDACTED_3338', text)
+        match = re.search('REDACTED_663', text)
         if match is not None and 2 <= len(match.group(0)) <= 8:
             return {'beat_index': beat_index, 'text': match.group(0)}
     return None
@@ -6653,7 +6948,7 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
     visual_method = str(visual_method).strip()
     allowed_visual_methods = {'reuse_existing_visual_program', 'deterministic_quick_match'}
     if visual_method not in allowed_visual_methods:
-        raise StageContractError('REDACTED_3339')
+        raise StageContractError('REDACTED_664')
     receipt_path = _cloud_cut_receipt_path(package_root, operation_id)
     operation = current_operation_for_package(package_root)
     try:
@@ -6671,12 +6966,12 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         for value in emphasis:
             beat, separator, phrase = value.partition(':')
             if not separator or not beat.isdecimal() or (not phrase):
-                raise StageContractError('REDACTED_3340')
+                raise StageContractError('REDACTED_665')
             packaging.append({'beat_index': int(beat), 'text': phrase})
     elif (offer_emphasis := _commercial_offer_emphasis(locked_copy_path)):
         if not any((row.get('beat_index') == offer_emphasis['beat_index'] and row.get('text') == offer_emphasis['text'] for row in packaging)):
             packaging.insert(0, offer_emphasis)
-    plan_path = package_root / 'REDACTED_2897' / f'{target_slot}REDACTED_454'
+    plan_path = package_root / 'REDACTED_162' / f'{target_slot}REDACTED_85'
     raw_existing_plan = assert_cloud_plan_write_authorized(plan_path, operation_id=operation_id, replace_existing_plan=replace_existing_plan, saved_receipt=saved)
     if replace_existing_plan and (not packaging) and (not emphasis) and isinstance(raw_existing_plan, dict):
         previous_overlays = raw_existing_plan.get('packaging', {}).get('text_overlays', [])
@@ -6702,9 +6997,9 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
     if project is not None and operation_matches and isinstance(existing_plan, dict) and (existing_plan.get('project', {}).get('cloud_cut_operation_id') == operation_id) and (legacy_layout_recovery or resolve_visual_layout(existing_plan.get('project', {}).get('visual_layout'), default=DUAL_TRACK) == visual_layout):
         final_status = _record_cloud_project_completion(package_root, saved, operation_id=operation_id, target_slot=target_slot, delivery_target=delivery_target, project=project, plan_path=plan_path)
         export_status = 'pending' if delivery_target == 'export' else 'not_requested'
-        return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_already_built', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': export_status, 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'render_status': export_status, 'operation_status': final_status, 'REDACTED_3341': str(receipt_path), 'target_slot': target_slot, 'project': project, 'model_call_count': 0, 'render_gate_call_count': 0}
+        return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_already_built', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': export_status, 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'render_status': export_status, 'operation_status': final_status, 'REDACTED_666': str(receipt_path), 'target_slot': target_slot, 'project': project, 'model_call_count': 0, 'render_gate_call_count': 0}
     if visual_layout != SINGLE_TRACK and (not legacy_layout_recovery):
-        raise StageContractError('REDACTED_3342')
+        raise StageContractError('REDACTED_667')
     reusable_plan: dict[str, Any] | None = None
     if isinstance(existing_plan, dict) and (existing_plan.get('project', {}).get('cloud_cut_operation_id') == operation_id and (legacy_layout_recovery or resolve_visual_layout(existing_plan.get('project', {}).get('visual_layout'), default=DUAL_TRACK) == visual_layout)):
         reusable_plan = existing_plan
@@ -6712,24 +7007,24 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         if len(reusable_plan.get('nodes', [])) == 1 and len(sfx) == 2 and all((int(row.get('node', -1)) == 0 and int(row.get('offset_us', -1)) == 0 for row in sfx)):
             sfx[1]['offset_us'] = 3000000
             if not isinstance(existing_plan_context, dict):
-                raise StageContractError('REDACTED_3343')
+                raise StageContractError('REDACTED_668')
             validate_plan(reusable_plan, validated_story=existing_plan_context.get('story'), validated_copy=existing_plan_context.get('copy'), validated_materials=existing_plan_context.get('materials'), copy_receipt_prevalidated=True)
             write_json_batch({plan_path: reusable_plan}, allowed_root=package_root)
             saved['plan_identity'] = _file_identity(plan_path)
             _write_cloud_cut_receipt(package_root, saved, 'plan_committed')
         visual_layout = resolve_visual_layout(existing_plan.get('project', {}).get('visual_layout'), default=DUAL_TRACK)
     if reusable_plan is None and visual_layout != SINGLE_TRACK:
-        raise StageContractError('REDACTED_3342')
+        raise StageContractError('REDACTED_667')
     if reusable_plan is not None:
         try:
             builds = build_projects(package_root, package_name, [target_slot], already_validated=True, max_parallel_builds=max_parallel_builds)
             project = _cloud_cut_registered_project(package_root, package_name, target_slot)
             if project is None:
-                raise StageContractError('REDACTED_3344')
+                raise StageContractError('REDACTED_669')
             final_status = _record_cloud_project_completion(package_root, saved, operation_id=operation_id, target_slot=target_slot, delivery_target=delivery_target, project=project, plan_path=plan_path)
-            return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_built_from_existing_plan', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': 'pending' if delivery_target == 'export' else 'not_requested', 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'REDACTED_3341': str(receipt_path), 'target_slot': target_slot, 'plan_path': str(plan_path), 'project': project, 'builds': builds, 'model_call_count': 0, 'render_gate_call_count': 0, 'operation_status': final_status}
+            return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_built_from_existing_plan', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': 'pending' if delivery_target == 'export' else 'not_requested', 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'REDACTED_666': str(receipt_path), 'target_slot': target_slot, 'plan_path': str(plan_path), 'project': project, 'builds': builds, 'model_call_count': 0, 'render_gate_call_count': 0, 'operation_status': final_status}
         except Exception as exc:
-            return {'ok': False, 'code': 'cloud_cut_external_failure', 'requested_target': delivery_target, 'completed_stage': 'plan_committed', 'project_status': 'failed', 'export_status': 'not_started', 'requested_target_completed': False, 'checkpoint': 'plan_committed', 'error': str(exc), 'REDACTED_3341': str(receipt_path), 'model_call_count': 0, 'render_gate_call_count': 0}
+            return {'ok': False, 'code': 'cloud_cut_external_failure', 'requested_target': delivery_target, 'completed_stage': 'plan_committed', 'project_status': 'failed', 'export_status': 'not_started', 'requested_target_completed': False, 'checkpoint': 'plan_committed', 'error': str(exc), 'REDACTED_666': str(receipt_path), 'model_call_count': 0, 'render_gate_call_count': 0}
     applicability = assess_cloud_cut_applicability(package_root, target_slot, locked_copy_path, cover_source_slot=cover_source_slot, requested_voice_route=requested_voice_route)
     if not applicability['ok']:
         applicability.update({'requested_target': delivery_target, 'completed_stage': 'not_started', 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False})
@@ -6752,24 +7047,24 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
     if operation.get('locked_copy_identity') != applicability['locked_copy_identity']:
         reservation_errors.append('locked_copy_identity_changed_after_reservation')
     if reservation_errors:
-        return {'ok': False, 'code': 'REDACTED_3295', 'requested_target': delivery_target, 'completed_stage': 'not_started', 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_or_invalid_artifacts': [], 'incompatible_voice_route': [], 'requested_changes_requiring_authoring': reservation_errors, 'missing_cover': False, 'visual_material_gap': None}
+        return {'ok': False, 'code': 'REDACTED_614', 'requested_target': delivery_target, 'completed_stage': 'not_started', 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_or_invalid_artifacts': [], 'incompatible_voice_route': [], 'requested_changes_requiring_authoring': reservation_errors, 'missing_cover': False, 'visual_material_gap': None}
     predecessor_plans = _load_reservation_plans(package_root, [target_slot], include_slots=predecessor_slots, include_reusable=True)
-    receipt: dict[str, Any] = {'schema_version': 1, 'operation_id': operation_id, 'operation_kind': 'cloud_cut_tts', 'package_name': package_name, 'target_slot': target_slot, 'delivery_target': delivery_target, 'visual_layout': visual_layout, 'visual_decision_mode': visual_method, 'voice_route': str(requested_voice_route or applicability.get('voice_route', '')).strip(), 'replace_existing_plan': bool(replace_existing_plan), 'script_origin': {'kind': 'current_requirement_locked', 'source': 'REDACTED_3345', 'authorization_path': 'cloud_cut_tts_forward_path'}, 'materials_identity': applicability['materials_identity'], 'locked_copy_identity': applicability['locked_copy_identity'], 'REDACTED_3317': None, 'cover_render_identity': None, 'predecessor_plan_identities': {slot: _file_identity(package_root / 'REDACTED_2897' / f'{slot}REDACTED_454') for slot in predecessor_plans}, 'visual_constraints': list(visual_constraints or []), 'visual_contract': copy.deepcopy(visual_contract), 'text_overlays': packaging, 'status': 'prepared', 'model_call_count': 0, 'render_gate_call_count': 0, 'tts_materialization_count': 0}
+    receipt: dict[str, Any] = {'schema_version': 1, 'operation_id': operation_id, 'operation_kind': 'cloud_cut_tts', 'package_name': package_name, 'target_slot': target_slot, 'delivery_target': delivery_target, 'visual_layout': visual_layout, 'visual_decision_mode': visual_method, 'voice_route': str(requested_voice_route or applicability.get('voice_route', '')).strip(), 'replace_existing_plan': bool(replace_existing_plan), 'script_origin': {'kind': 'current_requirement_locked', 'source': 'REDACTED_670', 'authorization_path': 'cloud_cut_tts_forward_path'}, 'materials_identity': applicability['materials_identity'], 'locked_copy_identity': applicability['locked_copy_identity'], 'REDACTED_640': None, 'cover_render_identity': None, 'predecessor_plan_identities': {slot: _file_identity(package_root / 'REDACTED_162' / f'{slot}REDACTED_85') for slot in predecessor_plans}, 'visual_constraints': list(visual_constraints or []), 'visual_contract': copy.deepcopy(visual_contract), 'text_overlays': packaging, 'status': 'prepared', 'model_call_count': 0, 'render_gate_call_count': 0, 'tts_materialization_count': 0}
     _write_cloud_cut_receipt(package_root, receipt, 'prepared')
     try:
         voice_route = str(applicability.get('voice_route', '')).strip()
         if voice_route == 'tts_only':
             tts_result = asyncio.run(ensure_locked_tts_materialized(package_root, target_slot))
             receipt['tts_materialization_count'] = int(tts_result.get('materialization_count', 0))
-            receipt['REDACTED_3317'] = copy.deepcopy(tts_result.get('tts_identity', []))
+            receipt['REDACTED_640'] = copy.deepcopy(tts_result.get('tts_identity', []))
         else:
             receipt['tts_materialization_count'] = 0
-            receipt['REDACTED_3317'] = []
+            receipt['REDACTED_640'] = []
         if existing_tts_paths:
             requested_tts = [_file_identity(path.expanduser().resolve()) for path in existing_tts_paths]
-            if requested_tts != receipt['REDACTED_3317']:
-                raise StageContractError('REDACTED_3346')
-        current_locked_identity = _file_identity(package_root / 'REDACTED_1325' / f'{target_slot}_copy.json')
+            if requested_tts != receipt['REDACTED_640']:
+                raise StageContractError('REDACTED_671')
+        current_locked_identity = _file_identity(package_root / 'REDACTED_161' / f'{target_slot}_copy.json')
         if current_locked_identity != receipt['locked_copy_identity']:
             receipt['locked_copy_identity_before_tts'] = copy.deepcopy(receipt['locked_copy_identity'])
             receipt['locked_copy_identity'] = current_locked_identity
@@ -6778,12 +7073,12 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         content_chain, audio_programs, nodes_by_slot, audio_reuse = _prepare_execution_audio(package_root, [target_slot], prepared_content_chain=locked_content_chain)
         raw_materials, stories, copies = content_chain
         tts_paths = [(package_root / str(beat.get('audio_path', ''))).resolve() for beat in copies[target_slot].get('beats', []) if isinstance(beat, dict) and beat.get('voice_mode') == 'tts']
-        receipt['REDACTED_3317'] = [_file_identity(path) for path in tts_paths]
+        receipt['REDACTED_640'] = [_file_identity(path) for path in tts_paths]
         receipt['voice_route'] = voice_route
         _write_cloud_cut_receipt(package_root, receipt, 'audio_ready')
         assert_operation_running(package_root, operation_id)
         if not raw_materials:
-            materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+            materials_path = package_root / 'REDACTED_160' / 'materials.json'
             try:
                 from scripts.aheng_materials import author_materials, committed_materials_available
             except ImportError:
@@ -6805,10 +7100,10 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
             except GateError:
                 raise
             except Exception as exc:
-                message = f'REDACTED_3347{exc}'
+                message = f'REDACTED_672{exc}'
                 receipt['missing_or_invalid_artifacts'] = [message]
                 _write_cloud_cut_receipt(package_root, receipt, 'structured_gap')
-                return {'ok': False, 'code': 'cloud_cut_materials_gap', 'package_root': str(package_root), 'package_name': package_name, 'slots': [target_slot], 'requested_target': delivery_target, 'completed_stage': 'audio_ready', 'resume_from': 'materials', 'REDACTED_3348': {target_slot: {'resume_from': 'materials', 'last_valid_stage': 'copy', 'ready_for_build': False}}, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'error': message, 'missing_or_invalid_artifacts': [message], 'visual_material_gap': None, 'REDACTED_3341': str(receipt_path), 'model_call_count': receipt['model_call_count'], 'render_gate_call_count': 0, 'tts_materialization_count': int(receipt['tts_materialization_count'])}
+                return {'ok': False, 'code': 'cloud_cut_materials_gap', 'package_root': str(package_root), 'package_name': package_name, 'slots': [target_slot], 'requested_target': delivery_target, 'completed_stage': 'audio_ready', 'resume_from': 'materials', 'REDACTED_673': {target_slot: {'resume_from': 'materials', 'last_valid_stage': 'copy', 'ready_for_build': False}}, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'error': message, 'missing_or_invalid_artifacts': [message], 'visual_material_gap': None, 'REDACTED_666': str(receipt_path), 'model_call_count': receipt['model_call_count'], 'render_gate_call_count': 0, 'tts_materialization_count': int(receipt['tts_materialization_count'])}
         current_visual_constraints = list(visual_constraints or [])
         try:
             from scripts.aheng_editorial_profile import apply_profile_materials
@@ -6827,7 +7122,7 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 from scripts.aheng_runtime import package_operation_lease
             except ImportError:
                 from aheng_runtime import package_operation_lease
-            with package_operation_lease(f'{package_name}REDACTED_1906', 'REDACTED_1918'):
+            with package_operation_lease(f'{package_name}REDACTED_674', 'REDACTED_675'):
                 reuse_current_cover_for_slot(package_root, package_name, str(cover_source_slot), target_slot)
         receipt['cover_render_identity'] = None
         template = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=[target_slot])
@@ -6856,13 +7151,13 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
             assert_operation_running(package_root, operation_id)
             audio_rework = operation.get('audio_cleanup_rework', {})
             revision_constraints = operation.get('revision_context', {}).get('visual_constraints', [])
-            proxy_only_visual_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_3309', 'REDACTED_3310', 'REDACTED_3311', 'REDACTED_3307')) for value in revision_constraints))
+            proxy_only_visual_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_629', 'REDACTED_630', 'REDACTED_631', 'REDACTED_507', 'REDACTED_632', 'REDACTED_633', 'REDACTED_634', 'REDACTED_626')) for value in revision_constraints))
             prior_expression = raw_existing_plan.get('packaging', {}).get('performance', {}).get('decision') if isinstance(raw_existing_plan, dict) else None
             if proxy_only_visual_revision and isinstance(prior_expression, dict):
                 previous_conditions = execution_packaging_conditions(document, raw_existing_plan)['expression']
                 current_conditions = execution_packaging_conditions(document, plan)['expression']
                 decision = _retime_saved_expression(copy.deepcopy(prior_expression), previous_conditions, current_conditions)
-                metrics = {'model_call_count': 0, 'REDACTED_2849': None, 'REDACTED_2850': None, 'method': decision.get('method'), 'actual_listening': False, 'reused_for_visual_proxy_revision': True}
+                metrics = {'model_call_count': 0, 'REDACTED_111': None, 'REDACTED_112': None, 'method': decision.get('method'), 'actual_listening': False, 'reused_for_visual_proxy_revision': True}
                 receipt['expression_authoring'] = metrics
                 _write_cloud_cut_receipt(package_root, receipt, 'expression_reused_visual_proxy_revision')
                 return decision
@@ -6870,7 +7165,7 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 previous_conditions = execution_packaging_conditions(document, raw_existing_plan)['expression']
                 current_conditions = execution_packaging_conditions(document, plan)['expression']
                 decision = _retime_saved_expression(copy.deepcopy(prior_expression), previous_conditions, current_conditions)
-                metrics = {'model_call_count': 0, 'REDACTED_2849': None, 'REDACTED_2850': None, 'method': decision.get('method'), 'actual_listening': False, 'reused_for_audio_only': True}
+                metrics = {'model_call_count': 0, 'REDACTED_111': None, 'REDACTED_112': None, 'method': decision.get('method'), 'actual_listening': False, 'reused_for_audio_only': True}
                 receipt['expression_authoring'] = metrics
                 _write_cloud_cut_receipt(package_root, receipt, 'expression_reused_audio_only')
                 return decision
@@ -6886,16 +7181,26 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         if visual_method == 'reuse_existing_visual_program':
             reuse_source_plan = existing_plan if isinstance(existing_plan, dict) else raw_existing_plan
             if not isinstance(reuse_source_plan, dict):
-                raise StageContractError('REDACTED_3349')
-            selection_constraints = [value for value in visual_constraints if not str(value).startswith(('REDACTED_3311', 'REDACTED_3307', 'REDACTED_3309', 'REDACTED_3310'))]
+                raise StageContractError('REDACTED_676')
+            selection_constraints = [value for value in visual_constraints if not str(value).startswith(('REDACTED_634', 'REDACTED_626', 'REDACTED_629', 'REDACTED_630', 'REDACTED_631', 'REDACTED_507', 'REDACTED_632', 'REDACTED_633'))]
             if selection_constraints:
-                raise StageContractError('REDACTED_3350')
+                raise StageContractError('REDACTED_677')
             projected_program = project_visible_program_to_single_track(target_slot, reuse_source_plan, target_duration_us=int(audio_programs[target_slot]['duration_us']))
             reused_decisions = {target_slot: {'spans': projected_program['spans']}}
-            bundle = _compile_decision_bundle(package_root, package_name, [target_slot], template, reused_decisions, content_chain=content_chain, audio_programs=audio_programs, nodes_by_slot=nodes_by_slot, resources={'production_config': python_dependencies['production_config'], 'execution_resources': python_dependencies['execution_resources'], 'visual_eligibility': {}}, selected_visual_programs={target_slot: projected_program}, packaging_timeout_seconds=timeout_seconds)
+            scoped_accents_only = bool(current_visual_constraints) and all((str(v).startswith(('REDACTED_507', 'REDACTED_631', 'REDACTED_630', 'REDACTED_629')) for v in current_visual_constraints))
+            if scoped_accents_only and reuse_source_plan['visual_program'].get('visual_layout') == 'single_track':
+                projected_program = copy.deepcopy(reuse_source_plan['visual_program'])
+                validate_visual_program(projected_program, audio_programs[target_slot])
+                reused_decisions[target_slot]['spans'] = projected_program['spans']
+            if scoped_accents_only and reuse_source_plan['audio_program'] != audio_programs[target_slot]:
+                raise StageContractError('REDACTED_678')
+            bundle = _compile_decision_bundle(package_root, package_name, [target_slot], template, reused_decisions, content_chain=content_chain, audio_programs=audio_programs, nodes_by_slot=nodes_by_slot, resources={'production_config': python_dependencies['production_config'], 'execution_resources': python_dependencies['execution_resources'], 'visual_eligibility': {}, 'visual_revisions': {target_slot: {'full_visual_reedit': False}} if scoped_accents_only else {}}, selected_visual_programs={target_slot: projected_program}, packaging_timeout_seconds=timeout_seconds)
             expression_plan = bundle['artifacts'][target_slot]
+            if scoped_accents_only:
+                for field in ('rhythm', 'captions', 'nodes', 'mix'):
+                    expression_plan[field] = copy.deepcopy(reuse_source_plan[field])
             revision_constraints = operation.get('revision_context', {}).get('visual_constraints', [])
-            proxy_only_visual_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_3309', 'REDACTED_3310', 'REDACTED_3311', 'REDACTED_3307')) for value in revision_constraints))
+            proxy_only_visual_revision = bool(revision_constraints) and all((str(value).startswith(('REDACTED_629', 'REDACTED_630', 'REDACTED_631', 'REDACTED_507', 'REDACTED_632', 'REDACTED_633', 'REDACTED_634', 'REDACTED_626')) for value in revision_constraints))
             if proxy_only_visual_revision and isinstance(raw_existing_plan, dict) and isinstance(raw_existing_plan.get('packaging'), dict):
                 expression_plan['packaging'] = copy.deepcopy(raw_existing_plan['packaging'])
                 receipt['expression_authoring'] = {'model_call_count': 0, 'method': 'reuse_complete_packaging_for_visual_proxy_revision', 'actual_listening': False, 'reused_for_visual_proxy_revision': True}
@@ -6903,15 +7208,16 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 expression = author_expression(target_slot, expression_plan, copies[target_slot])
                 compile_reiyo_expression(expression_plan, copies[target_slot], expression, python_dependencies['production_config'].get('expression_sounds', {}))
             validate_visual_program(projected_program, bundle['artifacts'][target_slot]['audio_program'])
-            receipt['visual_decision_summary'] = 'REDACTED_3351'
+            receipt['visual_decision_summary'] = 'REDACTED_679'
         else:
             if isinstance(prior_program, dict):
                 python_dependencies['prior_visual_plans'] = {target_slot: existing_plan or raw_existing_plan}
-            selection_identity = {key: copy.deepcopy(receipt.get(key)) for key in ('operation_id', 'target_slot', 'materials_identity', 'locked_copy_identity', 'REDACTED_3317', 'predecessor_plan_identities', 'visual_constraints', 'visual_contract', 'text_overlays')}
+                python_dependencies['reviewed_sentence_constraints'] = current_visual_constraints
+            selection_identity = {key: copy.deepcopy(receipt.get(key)) for key in ('operation_id', 'target_slot', 'materials_identity', 'locked_copy_identity', 'REDACTED_640', 'predecessor_plan_identities', 'visual_constraints', 'visual_contract', 'text_overlays')}
             selection_identity.update(prior_visual_program=prior_program, rejected_spans=rejected_spans)
-            visual_options, model_result = _prepare_cloud_visual_selection(package_root, operation_id, selection_identity, target_slot, constrained_materials, audio_programs[target_slot], snapshot['allocation'], packaging, previous_receipt=saved, prior_program=prior_program, rejected_spans=rejected_spans, visual_contract=visual_contract, forbid_person_visuals=any((str(value).strip() == 'REDACTED_3352' for value in visual_constraints or [])))
+            visual_options, model_result = _prepare_cloud_visual_selection(package_root, operation_id, selection_identity, target_slot, constrained_materials, audio_programs[target_slot], snapshot['allocation'], packaging, previous_receipt=saved, prior_program=prior_program, rejected_spans=rejected_spans, visual_contract=visual_contract, forbid_person_visuals=any((str(value).strip() == 'REDACTED_680' for value in visual_constraints or [])))
             receipt['visual_decision_summary'] = model_result['slot_selection_summaries'][target_slot]
-            receipt['visual_selection_identity'] = _file_identity(package_root / 'REDACTED_1301' / 'operations' / operation_id / 'cloud-visual-selection.json')
+            receipt['visual_selection_identity'] = _file_identity(package_root / 'REDACTED_83' / 'operations' / operation_id / 'cloud-visual-selection.json')
             _write_cloud_cut_receipt(package_root, receipt, 'visual_selection_ready')
             selected_bundle, selected_decisions = resolve_semantic_visual_selection([target_slot], visual_options, model_result)
             selected_projection_id = str(selected_bundle['semantic_projection_id'])
@@ -6928,21 +7234,53 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 validate_visual_program(bundle['artifacts'][target_slot]['visual_program'], audio_programs[target_slot])
                 current_plan = bundle['artifacts'][target_slot]
                 if current_plan['visual_program'] != prior_program:
-                    bundle['artifacts'][target_slot] = _repair_changed_visual_expression(current_plan, copies[target_slot], lambda repair_plan, document, context: repair_cloud_expression(target_slot, repair_plan, document, context))
+                    bundle['artifacts'][target_slot] = _repair_changed_visual_expression(current_plan, copies[target_slot], lambda repair_plan, document, context: repair_cloud_expression(target_slot, repair_plan, document, context), reviewed=lambda windows: _covered_visual_repair(current_plan, package_root, current_visual_constraints, windows))
         final_plan = bundle['artifacts'][target_slot]
+        leads = [str(x) for x in current_visual_constraints if str(x).startswith('REDACTED_631')]
+        if leads:
+            if len(leads) != 1 or visual_method != 'reuse_existing_visual_program' or (not scoped_accents_only) or (final_plan['visual_program'] != reuse_source_plan['visual_program']):
+                raise StageContractError('REDACTED_681')
+            _insert_spoken_lead(final_plan, constrained_materials, package_root, leads[0])
+            receipt['visual_decision_summary'] = 'REDACTED_682'
+        showcases = [str(x).partition(':')[2] for x in current_visual_constraints if str(x).startswith('REDACTED_630')]
+        if showcases:
+            if visual_method != 'reuse_existing_visual_program' or not scoped_accents_only or leads:
+                raise StageContractError('REDACTED_683')
+            _keep_showcase_full(final_plan, copies[target_slot], showcases)
+            receipt['visual_decision_summary'] = 'REDACTED_684'
+        trims = [str(x) for x in current_visual_constraints if str(x).startswith('REDACTED_629')]
+        if trims:
+            if visual_method != 'reuse_existing_visual_program' or not scoped_accents_only or len(current_visual_constraints) != 1:
+                raise StageContractError('REDACTED_685')
+            from scripts.jianying.plan_builder import _reviewed_tts_edit
+            _reviewed_tts_edit(final_plan, trims[0])
+            final_plan['packaging']['trim_tts_pickup'] = trims[0]
+            receipt['voice_revision'] = 'REDACTED_686'
         _apply_cloud_source_subtitle_masks(final_plan, current_visual_constraints)
         _apply_cloud_source_cleanup_proxies(final_plan, current_visual_constraints, package_root=package_root, slot=target_slot)
         refresh_reiyo_caption_display(final_plan, copies[target_slot])
+        for value in current_visual_constraints:
+            if str(value).startswith('REDACTED_507'):
+                from scripts.jianying.plan_builder import bind_sentence_accents
+                changed_grades = _reviewed_sequence(final_plan, package_root, constrained_materials, str(value).split(':', 1)[1])
+                _refresh_reviewed_color(package_root, target_slot, final_plan['visual_program'], changed_grades, constrained_materials, operation.get('color_policy'))
+                if final_plan['visual_program'] != reuse_source_plan['visual_program']:
+                    receipt['visual_decision_summary'] = 'REDACTED_687'
+                bind_sentence_accents(final_plan, package_root, str(value).split(':', 1)[1])
+                refresh_reiyo_caption_display(final_plan, copies[target_slot])
+        if visual_method != 'reuse_existing_visual_program' or any((str(v).startswith('REDACTED_507') for v in current_visual_constraints)):
+            from scripts.jianying.plan_builder import select_reference_titles
+            select_reference_titles(final_plan)
         if packaging:
             items = final_plan.get('packaging', {}).get('native_templates', {}).get('items', [])
             for requested in packaging:
                 if not any((requested['text'] in str(item.get('text', '')) for item in items)):
-                    raise StageContractError('REDACTED_3353' + requested['text'])
+                    raise StageContractError('REDACTED_688' + requested['text'])
         validate_cloud_required_visuals(target_slot, constrained_materials, bundle['artifacts'][target_slot]['visual_program'], visual_contract)
-        draft_path = package_root / 'REDACTED_1301' / 'operations' / operation_id / 'execution-draft.json'
-        write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+        draft_path = package_root / 'REDACTED_83' / 'operations' / operation_id / 'execution-draft.json'
+        write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
         commit = commit_plans(package_root, package_name, [target_slot], draft_path, content_chain=content_chain, validated_bundle=bundle)
-        receipt['plan_identity'] = _file_identity(package_root / 'REDACTED_2897' / f'{target_slot}REDACTED_454')
+        receipt['plan_identity'] = _file_identity(package_root / 'REDACTED_162' / f'{target_slot}REDACTED_85')
         if selected_projection_id:
             receipt['selected_semantic_projection_id'] = selected_projection_id
         _write_cloud_cut_receipt(package_root, receipt, 'plan_committed')
@@ -6950,31 +7288,31 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         builds = build_projects(package_root, package_name, [target_slot], already_validated=True, max_parallel_builds=max_parallel_builds)
         project = _cloud_cut_registered_project(package_root, package_name, target_slot)
         if project is None:
-            raise StageContractError('REDACTED_3344')
+            raise StageContractError('REDACTED_669')
         receipt['project'] = copy.deepcopy(project)
         receipt['audio_reuse'] = audio_reuse
         receipt['builds'] = builds
-        final_status = _record_cloud_project_completion(package_root, receipt, operation_id=operation_id, target_slot=target_slot, delivery_target=delivery_target, project=project, plan_path=package_root / 'REDACTED_2897' / f'{target_slot}REDACTED_454')
-        return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_built', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': 'pending' if delivery_target == 'export' else 'not_requested', 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'render_status': 'pending' if delivery_target == 'export' else 'not_requested', 'operation_status': final_status, 'REDACTED_3341': str(receipt_path), 'target_slot': target_slot, 'plan_path': str(package_root / 'REDACTED_2897' / f'{target_slot}REDACTED_454'), 'project': project, 'reused_artifacts': {'materials': not bool(receipt.get('material_preparation', {}).get('execution_counts', {}).get('material_commits')), 'locked_copy': True, 'tts': not bool(audio_reuse.get('generated_slots')), 'cover': True}, 'model_call_count': receipt['model_call_count'], 'tts_materialization_count': int(receipt['tts_materialization_count']), 'render_gate_call_count': 0}
+        final_status = _record_cloud_project_completion(package_root, receipt, operation_id=operation_id, target_slot=target_slot, delivery_target=delivery_target, project=project, plan_path=package_root / 'REDACTED_162' / f'{target_slot}REDACTED_85')
+        return {'ok': delivery_target == 'project', 'code': 'cloud_cut_project_built', 'requested_target': delivery_target, 'completed_stage': 'project_built', 'project_status': 'built', 'export_status': 'pending' if delivery_target == 'export' else 'not_requested', 'requested_target_completed': delivery_target == 'project', 'checkpoint': 'project_built', 'render_status': 'pending' if delivery_target == 'export' else 'not_requested', 'operation_status': final_status, 'REDACTED_666': str(receipt_path), 'target_slot': target_slot, 'plan_path': str(package_root / 'REDACTED_162' / f'{target_slot}REDACTED_85'), 'project': project, 'reused_artifacts': {'materials': not bool(receipt.get('material_preparation', {}).get('execution_counts', {}).get('material_commits')), 'locked_copy': True, 'tts': not bool(audio_reuse.get('generated_slots')), 'cover': True}, 'model_call_count': receipt['model_call_count'], 'tts_materialization_count': int(receipt['tts_materialization_count']), 'render_gate_call_count': 0}
     except (StageContractError, ShotAllocationError, CoverError, ForwardProductionError) as exc:
         message = str(exc)
         if receipt.get('status') == 'plan_committed':
             receipt['external_failure'] = message
             _write_cloud_cut_receipt(package_root, receipt, 'external_failure')
-            return {'ok': False, 'code': 'cloud_cut_external_failure', 'requested_target': delivery_target, 'completed_stage': 'plan_committed', 'project_status': 'failed', 'export_status': 'not_started', 'requested_target_completed': False, 'checkpoint': 'plan_committed', 'error': message, 'REDACTED_3341': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
+            return {'ok': False, 'code': 'cloud_cut_external_failure', 'requested_target': delivery_target, 'completed_stage': 'plan_committed', 'project_status': 'failed', 'export_status': 'not_started', 'requested_target_completed': False, 'checkpoint': 'plan_committed', 'error': message, 'REDACTED_666': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
         if receipt.get('status') == 'prepared':
             receipt['missing_or_invalid_artifacts'] = [message]
             _write_cloud_cut_receipt(package_root, receipt, 'structured_gap')
-            return {'ok': False, 'code': 'REDACTED_3295', 'requested_target': delivery_target, 'completed_stage': 'prepared', 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_or_invalid_artifacts': [message], 'incompatible_voice_route': [], 'requested_changes_requiring_authoring': [], 'missing_cover': isinstance(exc, CoverError), 'visual_material_gap': None, 'REDACTED_3341': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
+            return {'ok': False, 'code': 'REDACTED_614', 'requested_target': delivery_target, 'completed_stage': 'prepared', 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_or_invalid_artifacts': [message], 'incompatible_voice_route': [], 'requested_changes_requiring_authoring': [], 'missing_cover': isinstance(exc, CoverError), 'visual_material_gap': None, 'REDACTED_666': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
         completed_stage = str(receipt.get('status', 'audio_ready'))
         if isinstance(exc, CoverError):
             receipt['missing_or_invalid_artifacts'] = [message]
             _write_cloud_cut_receipt(package_root, receipt, 'structured_gap')
-            return {'ok': False, 'code': 'cloud_cut_cover_gap', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_cover': True, 'missing_or_invalid_artifacts': [message], 'visual_material_gap': None, 'REDACTED_3341': str(receipt_path)}
+            return {'ok': False, 'code': 'cloud_cut_cover_gap', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'missing_cover': True, 'missing_or_invalid_artifacts': [message], 'visual_material_gap': None, 'REDACTED_666': str(receipt_path)}
         if _visual_content_gap_cause(exc) is None:
             receipt['external_failure'] = message
             _write_cloud_cut_receipt(package_root, receipt, completed_stage)
-            return {'ok': False, 'code': 'cloud_cut_execution_failure', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'resume_from': 'execution', 'error': message, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'REDACTED_3341': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
+            return {'ok': False, 'code': 'cloud_cut_execution_failure', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'resume_from': 'execution', 'error': message, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, 'REDACTED_666': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
         receipt['visual_gap'] = {'beat_or_event_id': None, 'required_visual_evidence': message, 'exhausted_candidate_ids': [], 'conflicting_predecessor_slots': []}
         failure = exc
         while failure is not None:
@@ -6985,7 +7323,7 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 break
             failure = failure.__cause__
         _write_cloud_cut_receipt(package_root, receipt, 'structured_gap')
-        return {'ok': False, 'code': 'cloud_cut_visual_gap', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'resume_from': 'execution', 'error': message, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, **receipt['visual_gap'], 'REDACTED_3341': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
+        return {'ok': False, 'code': 'cloud_cut_visual_gap', 'requested_target': delivery_target, 'completed_stage': completed_stage, 'resume_from': 'execution', 'error': message, 'project_status': 'not_started', 'export_status': 'not_started', 'requested_target_completed': False, **receipt['visual_gap'], 'REDACTED_666': str(receipt_path), 'model_call_count': receipt.get('model_call_count', 0), 'render_gate_call_count': 0}
 
 def execution_current_text(slots, stories, copies):
     current_text = {slot: {'story_context': {key: copy.deepcopy(stories[slot].get(key)) for key in ('story_id', 'conversion_mode', 'reference_sample_id')}, 'voice_route': copies[slot].get('voice_route'), 'conversion_mode': copies[slot].get('conversion_mode'), 'overlays': copy.deepcopy(copies[slot].get('overlays', [])), 'beats': [{key: copy.deepcopy(beat.get(key)) for key in ('beat_index', 'event_id', 'voice_mode', 'text', 'caption_units', 'subtitle_units') if key in beat} for beat in copies[slot].get('beats', []) if isinstance(beat, dict)]} for slot in slots}
@@ -7005,31 +7343,31 @@ def _recovery_visual_revision_scope(package_root, slots, operation, instruction,
     captured = operation.get('revision_context', {}).get('prior_visual_programs', {})
     rebuilding = operation.get('revision_context', {}).get('rebuild_visuals') is True
     for slot in slots:
-        path = package_root / 'REDACTED_2897' / f'{slot}REDACTED_454'
+        path = package_root / 'REDACTED_162' / f'{slot}REDACTED_85'
         plan = read_json(path) if path.is_file() else {}
         target = plan.get('workflow_rejection', {}).get('visual_target')
         if target or (not rebuilding and operation.get('kind') == 'visual'):
             expected_slots.append(slot)
             if not plan or _file_identity(path) not in binding['formal_files']:
-                raise StageContractError(f'{slot}REDACTED_3354')
+                raise StageContractError(f'{slot}REDACTED_689')
             if not rebuilding and slot in captured and (captured[slot] != plan.get('visual_program')) and (not _native_packaging_rejection(package_root, slot, str(operation.get('operation_id', '')))) and (not _rework_owns_current_visual(package_root, slot, operation, plan)):
-                raise StageContractError(f'{slot}REDACTED_3355')
+                raise StageContractError(f'{slot}REDACTED_690')
             plans[slot] = plan
             if target:
                 validate_visual_edit_target(target, visual_revision_sequence(plan['visual_program']))
                 targets[slot] = target
     if set(revision_slots) != set(expected_slots):
-        raise StageContractError('REDACTED_3356')
+        raise StageContractError('REDACTED_691')
     missing = {s: p for s, p in plans.items() if s not in targets}
     if missing:
-        text = execution_current_text(missing, {s: read_json(package_root / 'REDACTED_1297' / f'{s}_story.json') for s in missing}, {s: read_json(package_root / 'REDACTED_1325' / f'{s}_copy.json') for s in missing})
+        text = execution_current_text(missing, {s: read_json(package_root / 'REDACTED_160' / f'{s}_story.json') for s in missing}, {s: read_json(package_root / 'REDACTED_161' / f'{s}_copy.json') for s in missing})
         resolved, _ = resolve_visual_edit_target(package_root, instruction, missing, text, model=None, timeout_seconds=0, read_only=True)
         targets.update(resolved)
     for slot, plan in plans.items():
         projected = project_visual_revision(slot, plan['visual_program'], targets[slot], plan['audio_program'], pending['visual_options']['__joint__']['candidate_catalog'], package_root=package_root)
         scope = {k: projected[k] for k in ('target', 'editable_anchors', 'preserved_intervals')}
         if scope != binding.get('visual_revision_scope', {}).get(slot):
-            raise StageContractError(f'{slot}REDACTED_3357')
+            raise StageContractError(f'{slot}REDACTED_692')
     return visual_revision_requirement(plans, targets)
 
 def resolve_visual_edit_target(package_root: Path, instruction: str, plans: dict[str, dict[str, Any]], current_text: dict[str, Any], *, model: str | None, timeout_seconds: int, read_only: bool=False) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
@@ -7042,19 +7380,19 @@ def resolve_visual_edit_target(package_root: Path, instruction: str, plans: dict
         request, schema = visual_edit_target_request(instruction, missing, {slot: current_text[slot] for slot in missing})
         if read_only:
             returned = None
-            for path in sorted((package_root / 'REDACTED_1301').glob('REDACTED_3358')):
+            for path in sorted((package_root / 'REDACTED_83').glob('REDACTED_693')):
                 record = read_json(path)
                 work = record.get('work_identity', {})
                 original = work.get('input', {})
                 if work.get('kind') == 'visual_edit_target' and {k: v for k, v in original.items() if k != 'current_canvas_pictures'} == request and isinstance(record.get('response_text'), str):
                     answer = model_authoring._parse_response_object(record['response_text'])
                     if list(Draft202012Validator(schema).iter_errors(answer)):
-                        raise StageContractError('REDACTED_3359')
+                        raise StageContractError('REDACTED_694')
                     if returned is not None and returned != answer:
-                        raise StageContractError('REDACTED_3360')
+                        raise StageContractError('REDACTED_695')
                     returned = answer
             if returned is None:
-                raise StageContractError('REDACTED_3361')
+                raise StageContractError('REDACTED_696')
             targets.update(returned)
             for slot, target in targets.items():
                 validate_visual_edit_target(target, sequence[slot])
@@ -7066,13 +7404,13 @@ def resolve_visual_edit_target(package_root: Path, instruction: str, plans: dict
         pictures, images = composition_review_input({slot: plans[slot] for slot in missing}, package_root)
         request['current_canvas_pictures'] = pictures
         work_identity = {'kind': 'visual_edit_target', 'input': request, 'implementation_version': 1}
-        response_path = package_root / 'REDACTED_1301' / 'visual-model-response.json'
+        response_path = package_root / 'REDACTED_83' / 'visual-model-response.json'
         cached = model_authoring.saved_response_record_for_work(response_path, work_identity)
         runner = model_authoring.CodexRunner(model=model, timeout_seconds=timeout_seconds)
-        returned = runner('REDACTED_3362' + json.dumps(request, ensure_ascii=False), schema, images=images, response_record_path=response_path, work_identity=work_identity)
+        returned = runner('REDACTED_697' + json.dumps(request, ensure_ascii=False), schema, images=images, response_record_path=response_path, work_identity=work_identity)
         errors = list(Draft202012Validator(schema).iter_errors(returned))
         if errors:
-            raise StageContractError('REDACTED_3363' + errors[0].message)
+            raise StageContractError('REDACTED_698' + errors[0].message)
         targets.update(returned)
         call_count = int(cached is None)
     for slot, target in targets.items():
@@ -7082,7 +7420,7 @@ def resolve_visual_edit_target(package_root: Path, instruction: str, plans: dict
 def _recompile_redundant_titles(package_root, package_name, slots, operation, *, build_after_commit, max_parallel_builds):
     operation_id = str(operation.get('operation_id', ''))
     rejections = {slot: _native_packaging_rejection(package_root, slot, operation_id) for slot in slots}
-    if not all((row.get('material_kinds') == ['text'] and re.search('REDACTED_3364', str(row.get('reason', ''))) for row in rejections.values())):
+    if not all((row.get('material_kinds') == ['text'] and re.search('REDACTED_699', str(row.get('reason', ''))) for row in rejections.values())):
         return None
     stories, copies = load_formal_copy_chain_for_mechanical_update(package_root, slots)
     plans = {}
@@ -7101,17 +7439,17 @@ def _recompile_redundant_titles(package_root, package_name, slots, operation, *,
         project.pop('preserved_outro_source', None)
         project['name'], project['execution_revision'] = _next_jianying_project_identity(package_name, slot, str(project['drafts_root']))
         row = rejections[slot]
-        after.setdefault('REDACTED_2832', {})['REDACTED_2518'] = {'operation_id': operation_id, 'REDACTED_3000': row['REDACTED_3001'], 'review_feedback': row['reason']}
+        after.setdefault('REDACTED_92', {})['REDACTED_269'] = {'operation_id': operation_id, 'REDACTED_270': row['REDACTED_271'], 'review_feedback': row['reason']}
         plans[slot] = plan
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     validate_material_source(package_root, materials_path)
     bundle = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, artifacts=plans)
     _validate_plan_documents(package_root, package_name, slots, plans, content_chain=(read_json(materials_path), stories, copies))
-    draft_path = package_root / 'REDACTED_1301' / 'REDACTED_3365'
-    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+    draft_path = package_root / 'REDACTED_83' / 'REDACTED_700'
+    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
     commit = commit_plans(package_root, package_name, slots, draft_path, validated_bundle=bundle)
-    clear_committed_native_packaging_rejections(package_root, slots, operation_id, package_root / 'REDACTED_1301' / 'execution-model-result.json')
-    result = {'ok': True, 'phase': PHASE, 'slots': slots, 'commit': commit, 'path': 'REDACTED_3366'}
+    clear_committed_native_packaging_rejections(package_root, slots, operation_id, package_root / 'REDACTED_83' / 'execution-model-result.json')
+    result = {'ok': True, 'phase': PHASE, 'slots': slots, 'commit': commit, 'path': 'REDACTED_701'}
     if build_after_commit:
         result['project_builds'] = build_projects(package_root, package_name, slots, already_validated=True, max_parallel_builds=max_parallel_builds)
     return result
@@ -7132,7 +7470,7 @@ def _recompile_registered_outro(package_root: Path, package_name: str, slots: li
     requested_slots = set(slots)
     operation_slots = set(operation.get('scope_slots', []))
     if not requested_slots or not requested_slots <= operation_slots:
-        raise StageContractError('REDACTED_3367')
+        raise StageContractError('REDACTED_702')
     plan_paths = _plan_paths(package_root, slots)
     if not all((path.is_file() for path in plan_paths.values())):
         return None
@@ -7141,7 +7479,7 @@ def _recompile_registered_outro(package_root: Path, package_name: str, slots: li
         if requested_slots == operation_slots and all((plan['packaging']['outro_omission']['operation_id'] == operation['operation_id'] for plan in previous.values())):
             clear_preserved_execution_visual_gaps(package_root, slots)
         return None
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     validate_material_source(package_root, materials_path)
     stories, copies = load_formal_copy_chain_for_mechanical_update(package_root, slots)
     materials = read_json(materials_path)
@@ -7157,11 +7495,11 @@ def _recompile_registered_outro(package_root: Path, package_name: str, slots: li
         plans[slot] = plan
     bundle = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, artifacts=plans)
     _validate_plan_documents(package_root, package_name, slots, plans, content_chain=(materials, stories, copies))
-    draft_path = package_root / 'REDACTED_1301' / 'REDACTED_3365'
-    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+    draft_path = package_root / 'REDACTED_83' / 'REDACTED_700'
+    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
     commit = commit_plans(package_root, package_name, slots, draft_path, validated_bundle=bundle)
     cleared = clear_preserved_execution_visual_gaps(package_root, slots)
-    result = {'ok': True, 'phase': PHASE, 'path': 'REDACTED_3368', 'slots': slots, 'commit': commit, 'cleared_visual_gaps': cleared, 'metrics': {'model_call_count': 0, 'final_status': 'plan_committed'}}
+    result = {'ok': True, 'phase': PHASE, 'path': 'REDACTED_703', 'slots': slots, 'commit': commit, 'cleared_visual_gaps': cleared, 'metrics': {'model_call_count': 0, 'final_status': 'plan_committed'}}
     if build_after_commit:
         result['project_builds'] = build_projects(package_root, package_name, slots, already_validated=True, max_parallel_builds=max_parallel_builds)
         result['metrics']['final_status'] = 'project_built'
@@ -7172,7 +7510,7 @@ def _controlled_visual_gap_copy_revision(package_root: Path, slot: str, document
         from scripts.jianying.plan_builder import _validated_controlled_short_duration
     except ImportError:
         from jianying.plan_builder import _validated_controlled_short_duration
-    return _validated_controlled_short_duration({'package': {'root': str(package_root), 'slot': slot}, 'project': {'REDACTED_3215': document.get('REDACTED_1384', {})}})
+    return _validated_controlled_short_duration({'package': {'root': str(package_root), 'slot': slot}, 'project': {'REDACTED_502': document.get('REDACTED_503', {})}})
 
 def _validate_measured_voice_duration(package_root: Path, slot: str, story: dict[str, Any], audio_program: dict[str, Any], copy_document: dict[str, Any]) -> None:
     duration = int(audio_program['duration_us']) / 1000000
@@ -7188,10 +7526,10 @@ def _validate_measured_voice_duration(package_root: Path, slot: str, story: dict
     if duration < minimum and (not explicit_duration) and _controlled_visual_gap_copy_revision(package_root, slot, copy_document):
         return
     task_id = str(story.get('direction_task_id', ''))
-    message = f'{slot}REDACTED_3369{duration:.3f}REDACTED_3370{mode}REDACTED_3371'
-    if not re.fullmatch('REDACTED_3372', task_id):
-        raise StageContractError(message + 'REDACTED_3373')
-    raise StageContractError(json.dumps({'error': {'code': 'creative_duration_out_of_range', 'stage': 'direction', 'repairable': False, 'function': '_validate_measured_voice_duration', 'result_path': str(package_root / 'REDACTED_1301' / f'REDACTED_2249{task_id}REDACTED_454'), 'message': message, 'measurement_kind': 'measured', 'issues': [{'slot': slot, 'total_seconds': duration, 'minimum': minimum, 'maximum': maximum, 'maximum_inclusive': inclusive}], 'REDACTED_1266': 'REDACTED_3374'}}, ensure_ascii=False))
+    message = f'{slot}REDACTED_704{duration:.3f}REDACTED_705{mode}REDACTED_706'
+    if not re.fullmatch('REDACTED_707', task_id):
+        raise StageContractError(message + 'REDACTED_708')
+    raise StageContractError(json.dumps({'error': {'code': 'creative_duration_out_of_range', 'stage': 'direction', 'repairable': False, 'function': '_validate_measured_voice_duration', 'result_path': str(package_root / 'REDACTED_83' / f'REDACTED_709{task_id}REDACTED_85'), 'message': message, 'measurement_kind': 'measured', 'issues': [{'slot': slot, 'total_seconds': duration, 'minimum': minimum, 'maximum': maximum, 'maximum_inclusive': inclusive}], 'REDACTED_4': 'REDACTED_710'}}, ensure_ascii=False))
 
 def _complete_original_natural_duration_allowed(package_root: Path, story: dict[str, Any], copy_document: dict[str, Any], duration_requirement: dict[str, Any] | None) -> bool:
     if story.get('conversion_mode') != 'real_voice_short_conversion' or story.get('minimum_non_cta_original_events') != 1 or (duration_requirement or {}).get('kind') not in (None, '', 'none') or (story.get('delivery_story', {}).get('voice_route') != 'original_only') or (copy_document.get('voice_route') != 'original_only'):
@@ -7204,7 +7542,7 @@ def _complete_original_natural_duration_allowed(package_root: Path, story: dict[
     if not isinstance(decisions, list) or not decisions:
         return False
     try:
-        materials = read_json(package_root / 'REDACTED_1297' / 'materials.json')
+        materials = read_json(package_root / 'REDACTED_160' / 'materials.json')
         try:
             from scripts.aheng_creative_authoring import compile_dialogue_registry
         except ImportError:
@@ -7235,7 +7573,7 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
         return packaging_result
     visual_layout = resolve_visual_layout(operation.get('visual_layout') or current_requirement_for_package(package_root).get('visual_layout'), default=DUAL_TRACK)
     if visual_layout == SINGLE_TRACK and is_cloud_operation(operation):
-        raise StageContractError('REDACTED_3375')
+        raise StageContractError('REDACTED_711')
     try:
         recovered_plans = validate_plans(package_root, package_name, slots)
     except (StageContractError, ProjectControlError):
@@ -7245,12 +7583,12 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
         recovered_plans = {}
     recovered_project_failed = any((_project_has_failed_native_finish(str(recovered_plans[slot].get('project', {}).get('name', ''))) for slot in slots if slot in recovered_plans))
     if set(recovered_plans) == set(slots) and (not (build_after_commit and recovered_project_failed)):
-        recovered: dict[str, Any] = {'ok': True, 'phase': PHASE, 'path': 'REDACTED_3376', 'slots': slots, 'commit': {'ok': True, 'phase': PHASE, 'slots': slots, 'outputs': [str(path) for path in _plan_paths(package_root, slots).values()]}, 'metrics': {'run_wall_seconds': 0.0, 'stage_wall_seconds': {'input_preparation': 0.0}, 'allocation_compute_count': 0, 'model_call_count': 0, 'requested_frame_count': 0, 'frame_cache_hit_count': 0, 'decoder_process_count': 0, 'REDACTED_3377': 'plan_committed', 'final_status': 'plan_committed'}}
+        recovered: dict[str, Any] = {'ok': True, 'phase': PHASE, 'path': 'REDACTED_712', 'slots': slots, 'commit': {'ok': True, 'phase': PHASE, 'slots': slots, 'outputs': [str(path) for path in _plan_paths(package_root, slots).values()]}, 'metrics': {'run_wall_seconds': 0.0, 'stage_wall_seconds': {'input_preparation': 0.0}, 'allocation_compute_count': 0, 'model_call_count': 0, 'requested_frame_count': 0, 'frame_cache_hit_count': 0, 'decoder_process_count': 0, 'REDACTED_713': 'plan_committed', 'final_status': 'plan_committed'}}
         if build_after_commit:
             build_started = time.perf_counter()
             recovered['project_builds'] = build_projects(package_root, package_name, slots, already_validated=True, max_parallel_builds=max_parallel_builds)
             recovered['metrics']['stage_wall_seconds']['project_build'] = round(time.perf_counter() - build_started, 6)
-            recovered['metrics']['REDACTED_3377'] = 'project_built'
+            recovered['metrics']['REDACTED_713'] = 'project_built'
             recovered['metrics']['final_status'] = 'project_built'
         recovered['metrics']['run_wall_seconds'] = round(time.perf_counter() - started, 6)
         return recovered
@@ -7260,7 +7598,7 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
     prior_plans = {} if rebuild_visuals else visual_baselines
     if visual_baselines and len(visual_baselines) != len(slots):
         missing = sorted(set(slots) - set(visual_baselines))
-        raise StageContractError('REDACTED_3378' + ', '.join(missing))
+        raise StageContractError('REDACTED_714' + ', '.join(missing))
     qa_targets = {}
     for slot, path in _plan_paths(package_root, slots).items():
         if path.is_file():
@@ -7275,11 +7613,11 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
             elif prior.get('workflow_rejection', {}).get('scope_kind') == 'packaging' and prior['workflow_rejection'].get('operation_id') == operation.get('operation_id'):
                 assert_current_stage(package_root, 'execution', slot, allow_packaging_rejection=True)
                 prior_plans[slot] = prior
-                qa_targets[slot] = {'status': 'unchanged', 'visible_ids': [], 'reason': 'REDACTED_3379'}
+                qa_targets[slot] = {'status': 'unchanged', 'visible_ids': [], 'reason': 'REDACTED_715'}
     captured = operation.get('revision_context', {}).get('prior_visual_programs', {})
     for slot, plan in prior_plans.items():
         if not rebuild_visuals and slot in captured and (captured[slot] != plan.get('visual_program')) and (not _native_packaging_rejection(package_root, slot, str(operation.get('operation_id', '')))) and (not _rework_owns_current_visual(package_root, slot, operation, plan)):
-            raise StageContractError(f'{slot}REDACTED_3380')
+            raise StageContractError(f'{slot}REDACTED_716')
     template = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots)
     prepared_covers = {}
     template['authoring_request'] = {'instruction': instruction.strip(), 'scope': 'canonical_visual_choice', **_color_revision_request(operation), 'visual_selection_policy': current_operation_for_package(package_root).get('visual_selection_policy'), 'editing_profile': current_operation_for_package(package_root).get('editing_profile'), 'color_policy': copy.deepcopy(current_operation_for_package(package_root).get('color_policy')), 'visual_layout': visual_layout}
@@ -7326,7 +7664,7 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
     option_started = time.perf_counter()
     if template['authoring_request'].get('visual_selection_policy'):
         visual_options_binding['visual_selection_policy'] = template['authoring_request']['visual_selection_policy']
-    model_result_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    model_result_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     saved_model_record = read_json(model_result_path) if model_result_path.is_file() else {}
     current_operation_id = str(model_input['current_operation'].get('operation_id', ''))
     content_exclusions = _visual_content_exclusions(package_root, saved_model_record, slots)
@@ -7336,7 +7674,7 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
     content_recovery = _unavailable_selection_recovery(saved_model_record, model_result_path, slots, current_subject_contract=VISUAL_SUBJECT_AVAILABILITY)
     deterministic_quick_cut = str(template['authoring_request'].get('editing_profile', '')) == 'deterministic_quick_cut_v1'
     if content_recovery and (not deterministic_quick_cut) and _restore_visual_arrangement_input(package_root, slots, visual_options_binding, {key: value for key, value in saved_model_record.items() if key != 'pending_arrangement_input'}, operation_id=current_operation_id, review_boundary_only=True):
-        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_3381': content_recovery, 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': 0, 'allocation_compute_count': 0}}
+        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_717': content_recovery, 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': 0, 'allocation_compute_count': 0}}
     visual_options: dict[str, dict[str, Any]] | None = saved_arrangement['visual_options'] if saved_arrangement else None
     if visual_options is None and all((option_paths[key].is_file() for key in [*slots, '__joint__'])):
         cached_joint = read_json(option_paths['__joint__'])
@@ -7357,7 +7695,7 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
         if visual_options_binding.get('visual_selection_policy'):
             visual_options[slot]['visual_selection_policy'] = visual_options_binding['visual_selection_policy']
     option_seconds = time.perf_counter() - option_started
-    model_result_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    model_result_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     bundle = None
     selection = None
     model_calls_this_run = 0
@@ -7382,13 +7720,13 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
         checkpoint = getattr(exc, 'checkpoint', None)
         if not checkpoint or read_json(model_result_path) != checkpoint:
             raise
-        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_3381': exc.recovery(model_result_path, {}), 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': model_calls_this_run + getattr(exc, 'model_call_count', 0)}}
+        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_717': exc.recovery(model_result_path, {}), 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': model_calls_this_run + getattr(exc, 'model_call_count', 0)}}
     except StageContractError as exc:
         if not isinstance(exc.__cause__, VisualSelectionGap):
             raise
-        if selection is None and (not getattr(exc.__cause__, 'REDACTED_3246', False)):
+        if selection is None and (not getattr(exc.__cause__, 'REDACTED_537', False)):
             raise
-        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_3381': _saved_selection_recovery(exc.__cause__, model_result_path), 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': model_calls_this_run}}
+        return {'ok': False, 'phase': PHASE, 'slots': list(slots), 'resume_from': PHASE, 'requested_target_completed': False, 'REDACTED_717': _saved_selection_recovery(exc.__cause__, model_result_path), 'metrics': {'run_wall_seconds': round(time.perf_counter() - started, 6), 'model_call_count': model_calls_this_run}}
     finally:
         if compile_started is not None:
             compile_seconds += time.perf_counter() - compile_started
@@ -7406,13 +7744,13 @@ def author_single_success_path(package_root: Path, package_name: str, slots: lis
         if current != persisted_visual_options[key]:
             visual_option_writes[path] = persisted_visual_options[key]
     if visual_option_writes:
-        write_json_batch(visual_option_writes, allowed_root=package_root / 'REDACTED_3225')
-    draft_path = package_root / 'REDACTED_1301' / 'execution-draft.json'
-    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch(visual_option_writes, allowed_root=package_root / 'REDACTED_514')
+    draft_path = package_root / 'REDACTED_83' / 'execution-draft.json'
+    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
     commit = commit_plans(package_root, package_name, slots, draft_path, content_chain=content_chain, validated_bundle=bundle)
     cleared_native_packaging = clear_committed_native_packaging_rejections(package_root, slots, current_operation_id, model_result_path)
     assembly_seconds = time.perf_counter() - compile_started
-    result: dict[str, Any] = {'ok': True, 'phase': PHASE, 'path': 'canonical_forward_only', 'slots': slots, 'visual_options': {key: str(option_paths[key]) for key in [*slots, '__joint__']}, 'model_result': str(model_result_path), 'draft': str(draft_path), 'commit': commit, 'audio_reuse': audio_reuse, 'metrics': {'run_wall_seconds': 0.0, 'stage_wall_seconds': {'input_preparation': round(input_seconds, 6), 'visual_option_compile': round(option_seconds, 6), 'image_preparation': round(image_seconds, 6), 'visual_choice': round(model_seconds, 6), 'visual_edit_scope': scope_metrics['elapsed_seconds'], 'plan_compile': round(compile_seconds, 6), 'final_assembly_and_commit': round(assembly_seconds, 6), 'composition_preflight': 0.0}, 'allocation_compute_count': 1, 'selected_candidate_count': len(persisted_visual_options['__joint__']['selected_candidate_ids']), 'preselection_placement_count': 0, 'selected_cut_count': sum((len(visual_options[slot].get('options', [])) for slot in slots)), 'model_call_count': model_call_count, 'model_elapsed_seconds': round(model_seconds, 6), 'cache_hits': len(audio_reuse.get('reused_slots', [])), 'manual_intervention_seconds': 0, 'final_status': 'plan_committed', 'requested_frame_count': int(image_input.get('requested_frame_count', 0)), 'frame_cache_hit_count': int(image_input.get('frame_cache_hit_count', 0)), 'decoder_process_count': int(image_input.get('decoder_process_count', 0)), 'visual_retrieval_contract_version': shortlist.get('contract_version'), 'bound_anchor_shot_relations': int(shortlist.get('bound_anchor_shot_relations', 0)), 'normal_minimum_shots_per_anchor': int(shortlist.get('normal_minimum_shots_per_anchor', 0)), 'REDACTED_3377': 'none'}, 'exact_frame_page_count': int(image_input['image_page_count'])}
+    result: dict[str, Any] = {'ok': True, 'phase': PHASE, 'path': 'canonical_forward_only', 'slots': slots, 'visual_options': {key: str(option_paths[key]) for key in [*slots, '__joint__']}, 'model_result': str(model_result_path), 'draft': str(draft_path), 'commit': commit, 'audio_reuse': audio_reuse, 'metrics': {'run_wall_seconds': 0.0, 'stage_wall_seconds': {'input_preparation': round(input_seconds, 6), 'visual_option_compile': round(option_seconds, 6), 'image_preparation': round(image_seconds, 6), 'visual_choice': round(model_seconds, 6), 'visual_edit_scope': scope_metrics['elapsed_seconds'], 'plan_compile': round(compile_seconds, 6), 'final_assembly_and_commit': round(assembly_seconds, 6), 'composition_preflight': 0.0}, 'allocation_compute_count': 1, 'selected_candidate_count': len(persisted_visual_options['__joint__']['selected_candidate_ids']), 'preselection_placement_count': 0, 'selected_cut_count': sum((len(visual_options[slot].get('options', [])) for slot in slots)), 'model_call_count': model_call_count, 'model_elapsed_seconds': round(model_seconds, 6), 'cache_hits': len(audio_reuse.get('reused_slots', [])), 'manual_intervention_seconds': 0, 'final_status': 'plan_committed', 'requested_frame_count': int(image_input.get('requested_frame_count', 0)), 'frame_cache_hit_count': int(image_input.get('frame_cache_hit_count', 0)), 'decoder_process_count': int(image_input.get('decoder_process_count', 0)), 'visual_retrieval_contract_version': shortlist.get('contract_version'), 'bound_anchor_shot_relations': int(shortlist.get('bound_anchor_shot_relations', 0)), 'normal_minimum_shots_per_anchor': int(shortlist.get('normal_minimum_shots_per_anchor', 0)), 'REDACTED_713': 'none'}, 'exact_frame_page_count': int(image_input['image_page_count'])}
     if build_after_commit:
         build_started = time.perf_counter()
         result['project_builds'] = build_projects(package_root, package_name, slots, already_validated=True, max_parallel_builds=max_parallel_builds)
@@ -7428,7 +7766,7 @@ def assert_subtitle_plan_preserved(previous: dict[str, Any], current: dict[str, 
     if prior_expression.get('method') == 'reiyo_expression_v1':
         if current_expression.get('promotions') == []:
             if prior_expression.get('decision') != current_expression.get('decision'):
-                raise StageContractError('REDACTED_3382')
+                raise StageContractError('REDACTED_718')
         else:
             try:
                 from scripts.jianying.plan_builder import reiyo_project_promotions
@@ -7436,11 +7774,11 @@ def assert_subtitle_plan_preserved(previous: dict[str, Any], current: dict[str, 
                 from jianying.plan_builder import reiyo_project_promotions
             projected = reiyo_project_promotions(prior_expression['promotions'], current_expression['caption_clock'])
             if projected != current_expression['promotions']:
-                raise StageContractError('REDACTED_3383')
+                raise StageContractError('REDACTED_719')
 
     def protected(plan: dict[str, Any]) -> dict[str, Any]:
         value = copy.deepcopy(plan)
-        for key in ('REDACTED_1349', 'workflow_rejection', 'program_structure_audit'):
+        for key in ('REDACTED_81', 'workflow_rejection', 'program_structure_audit'):
             value.pop(key, None)
         for key in ('name', 'execution_revision'):
             value.get('project', {}).pop(key, None)
@@ -7459,43 +7797,43 @@ def assert_subtitle_plan_preserved(previous: dict[str, Any], current: dict[str, 
                     anchor.pop('text', None)
         return value
     if protected(previous) != protected(current):
-        raise StageContractError('REDACTED_3384')
+        raise StageContractError('REDACTED_720')
 
 def _assert_subtitle_copy_projection(previous: dict[str, Any], current_inputs: list[dict[str, Any]]) -> None:
 
     def spoken_copy(inputs: list[dict[str, Any]]) -> dict[str, Any]:
         matches = [row.get('projection') for row in inputs if row.get('consumes') == 'copy']
         if len(matches) != 1 or not isinstance(matches[0], dict):
-            raise StageContractError('REDACTED_3385')
+            raise StageContractError('REDACTED_721')
         value = copy.deepcopy(matches[0])
         for beat in value.get('beats', []):
             beat.pop('subtitle_units', None)
         return value
-    if spoken_copy(previous.get('REDACTED_1349', {}).get('inputs', [])) != spoken_copy(current_inputs):
-        raise StageContractError('REDACTED_3386')
+    if spoken_copy(previous.get('REDACTED_81', {}).get('inputs', [])) != spoken_copy(current_inputs):
+        raise StageContractError('REDACTED_722')
 
 def _project_subtitle_display(plan: dict[str, Any], document: dict[str, Any], slot: str, *, reconcile_demonstrations=False) -> None:
     beats = document.get('beats', [])
     segments = plan.get('audio_program', {}).get('segments', [])
     nodes = plan.get('nodes', [])
     if not (isinstance(beats, list) and isinstance(segments, list) and isinstance(nodes, list) and (len(segments) == len(nodes))):
-        raise StageContractError(f'{slot}REDACTED_3387')
+        raise StageContractError(f'{slot}REDACTED_723')
     pairs = list(zip(segments, nodes, strict=True))
     if any((not isinstance(segment, dict) or not isinstance(node, dict) for segment, node in pairs)):
-        raise StageContractError(f'{slot}REDACTED_3388')
+        raise StageContractError(f'{slot}REDACTED_724')
     speech = [(segment, node) for segment, node in pairs if segment.get('mode') != 'location_sound']
     if len(beats) != len(speech):
-        raise StageContractError(f'{slot}REDACTED_3387')
+        raise StageContractError(f'{slot}REDACTED_723')
     updates = []
     for index, (beat, (segment, node)) in enumerate(zip(beats, speech, strict=True), start=1):
         if not isinstance(beat, dict):
-            raise StageContractError(f'{slot}REDACTED_3389{index}REDACTED_3390')
+            raise StageContractError(f'{slot}REDACTED_725{index}REDACTED_726')
         if beat.get('event_id') != segment.get('delivery_event_id') or beat.get('voice_mode') != segment.get('mode') or beat.get('text') != segment.get('text') or (beat.get('text') != node.get('text')):
-            raise StageContractError(f'{slot}REDACTED_3391')
-        spoken = 'REDACTED_401'.join(spoken_caption_units_for_beat(beat))
+            raise StageContractError(f'{slot}REDACTED_727')
+        spoken = 'REDACTED_248'.join(spoken_caption_units_for_beat(beat))
         if spoken != node.get('spoken_caption_text', node.get('caption_text', node.get('text', ''))):
-            raise StageContractError(f'{slot}REDACTED_3392')
-        updates.append((node, spoken, 'REDACTED_401'.join(subtitle_units_for_beat(beat))))
+            raise StageContractError(f'{slot}REDACTED_728')
+        updates.append((node, spoken, 'REDACTED_248'.join(subtitle_units_for_beat(beat))))
     for node, spoken, displayed in updates:
         node['spoken_caption_text'] = spoken
         node['caption_text'] = displayed
@@ -7516,7 +7854,7 @@ def compile_member_free_export_plan(previous: dict[str, Any], package_name: str,
     existing_fallback = native_templates.get('member_free_export_fallback') if isinstance(native_templates, dict) else None
     already_member_free = items == [] and isinstance(existing_fallback, dict) and (existing_fallback.get('reason') == 'verified_export_dialog_requires_membership') and isinstance(existing_fallback.get('omitted_paid_emphasis'), list)
     if not isinstance(items, list) or (not items and (not already_member_free)):
-        raise StageContractError(f'{slot}REDACTED_3393')
+        raise StageContractError(f'{slot}REDACTED_729')
     if not already_member_free:
         omitted = [{'text': str(item.get('text', '')), 'node': int(item.get('node', 0)), 'offset_us': int(item.get('offset_us', 0)), 'duration_us': int(item.get('duration_us', 0))} for item in items if isinstance(item, dict)]
         native_templates['items'] = []
@@ -7530,11 +7868,11 @@ def compile_member_free_export_plan(previous: dict[str, Any], package_name: str,
     expected_native['items'] = []
     expected_native['member_free_export_fallback'] = copy.deepcopy(native_templates['member_free_export_fallback'])
     if plan != expected:
-        raise StageContractError(f'{slot}REDACTED_3394')
+        raise StageContractError(f'{slot}REDACTED_730')
     return plan
 
 def recompile_member_free_export(package_root: Path, package_name: str, slots: list[str]) -> dict[str, Any]:
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     validate_material_source(package_root, materials_path)
     stories, copies = load_formal_copy_chain_for_mechanical_update(package_root, slots)
     plans: dict[str, dict[str, Any]] = {}
@@ -7543,31 +7881,31 @@ def recompile_member_free_export(package_root: Path, package_name: str, slots: l
         plans[slot] = compile_member_free_export_plan(previous, package_name, slot)
     bundle = stage_bundle_template(phase=PHASE, package_root=package_root, package_name=package_name, slots=slots, artifacts=plans)
     _validate_plan_documents(package_root, package_name, slots, plans, content_chain=(read_json(materials_path), stories, copies))
-    draft_path = package_root / 'REDACTED_1301' / 'REDACTED_3395'
-    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+    draft_path = package_root / 'REDACTED_83' / 'REDACTED_731'
+    write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
     commit = commit_plans(package_root, package_name, slots, draft_path, validated_bundle=bundle)
-    return {'ok': True, 'phase': PHASE, 'operation': 'REDACTED_3396', 'slots': slots, 'commit': commit}
+    return {'ok': True, 'phase': PHASE, 'operation': 'REDACTED_732', 'slots': slots, 'commit': commit}
 
 def recompile_subtitles(package_root: Path, package_name: str, slots: list[str]) -> dict[str, Any]:
-    materials_path = package_root / 'REDACTED_1297' / 'materials.json'
+    materials_path = package_root / 'REDACTED_160' / 'materials.json'
     validate_material_source(package_root, materials_path)
     stories, copies = load_formal_copy_chain_for_mechanical_update(package_root, slots)
     operation = current_operation_for_package(package_root)
     if operation.get('kind') != 'subtitle' or set(operation.get('scope_slots', [])) != set(slots):
-        raise StageContractError('REDACTED_3397')
+        raise StageContractError('REDACTED_733')
     plans: dict[str, dict[str, Any]] = {}
     baselines: dict[str, dict[str, Any]] = {}
     cloud_receipts: dict[Path, dict[str, Any]] = {}
     for slot in slots:
-        baseline_path = package_root / 'REDACTED_1301' / 'REDACTED_3398' / f'{slot}REDACTED_454'
+        baseline_path = package_root / 'REDACTED_83' / 'REDACTED_734' / f'{slot}REDACTED_85'
         if not baseline_path.is_file():
-            raise StageContractError(f'{slot}REDACTED_3399')
+            raise StageContractError(f'{slot}REDACTED_735')
         baseline = read_json(baseline_path)
         old_plan = baseline.get('plan')
         if not isinstance(old_plan, dict):
-            raise StageContractError(f'{slot}REDACTED_3400')
+            raise StageContractError(f'{slot}REDACTED_736')
         if baseline.get('reason') != operation.get('user_text'):
-            raise StageContractError(f'{slot}REDACTED_3401')
+            raise StageContractError(f'{slot}REDACTED_737')
         plan = compile_subtitle_plan(old_plan, copies[slot], package_name, slot)
         baselines[slot] = old_plan
         plans[slot] = plan
@@ -7579,29 +7917,29 @@ def recompile_subtitles(package_root: Path, package_name: str, slots: list[str])
             receipt_path = _cloud_cut_receipt_path(package_root, cloud_id)
             receipt = read_json(receipt_path)
             if receipt.get('operation_id') != cloud_id or receipt.get('operation_kind') != 'cloud_cut_tts' or receipt.get('target_slot') != slot:
-                raise StageContractError(f'{slot}REDACTED_3402')
-            receipt['locked_copy_identity'] = _file_identity(package_root / 'REDACTED_1325' / f'{slot}_copy.json')
+                raise StageContractError(f'{slot}REDACTED_738')
+            receipt['locked_copy_identity'] = _file_identity(package_root / 'REDACTED_161' / f'{slot}_copy.json')
             receipt['subtitle_operation_id'] = operation['operation_id']
             cloud_receipts[receipt_path] = receipt
-    draft_path = package_root / 'REDACTED_1301' / 'REDACTED_3403'
+    draft_path = package_root / 'REDACTED_83' / 'REDACTED_739'
     commit: dict[str, Any] = {}
 
     def validate_and_commit() -> None:
         _validate_plan_documents(package_root, package_name, slots, plans, content_chain=(read_json(materials_path), stories, copies))
         for slot in slots:
             assert_subtitle_plan_preserved(baselines[slot], plans[slot])
-        write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({draft_path: bundle}, allowed_root=package_root / 'REDACTED_83')
         commit.update(commit_plans(package_root, package_name, slots, draft_path, validated_bundle=bundle))
     changed_receipts = {path: value for path, value in cloud_receipts.items() if read_json(path) != value}
     if changed_receipts:
-        write_json_batch(changed_receipts, allowed_root=package_root / 'REDACTED_1301', after_write=validate_and_commit)
+        write_json_batch(changed_receipts, allowed_root=package_root / 'REDACTED_83', after_write=validate_and_commit)
     else:
         validate_and_commit()
     cleared_visual_gaps = clear_preserved_execution_visual_gaps(package_root, slots)
-    return {'ok': True, 'phase': PHASE, 'operation': 'REDACTED_3404', 'slots': slots, 'commit': commit, 'cleared_visual_gaps': cleared_visual_gaps}
+    return {'ok': True, 'phase': PHASE, 'operation': 'REDACTED_740', 'slots': slots, 'commit': commit, 'cleared_visual_gaps': cleared_visual_gaps}
 
 def clear_preserved_execution_visual_gaps(package_root: Path, slots: list[str]) -> list[str]:
-    result_path = package_root / 'REDACTED_1301' / 'execution-model-result.json'
+    result_path = package_root / 'REDACTED_83' / 'execution-model-result.json'
     if not result_path.is_file():
         return []
     record = read_json(result_path)
@@ -7618,7 +7956,7 @@ def clear_preserved_execution_visual_gaps(package_root: Path, slots: list[str]) 
         if not rows:
             record.pop(key, None)
     if changed:
-        write_json_batch({result_path: record}, allowed_root=package_root / 'REDACTED_1301')
+        write_json_batch({result_path: record}, allowed_root=package_root / 'REDACTED_83')
     return changed
 
 def project_revision_for_rebuild(plan: dict[str, Any], package_name: str, slot: str, registered_package: dict[str, Any]) -> dict[str, Any] | None:
@@ -7631,6 +7969,21 @@ def project_revision_for_rebuild(plan: dict[str, Any], package_name: str, slot: 
     needs_revision = _project_has_failed_native_finish(name)
     registered = registered_package.get('evidence', {}).get('jianying_projects', {}).get(slot, {})
     draft_path = (Path(str(project.get('drafts_root', ''))) / name).resolve()
+    if not needs_revision and (not registered) and draft_path.is_dir() and name and (draft_path.name == name) and (registered_package.get('stage') == 'editing') and (not registered_package.get('evidence', {}).get('native_finishes', {}).get(slot)) and (not registered_package.get('evidence', {}).get('exports', {}).get(slot)):
+        from scripts.jianying.project_control import _jianying_draft_is_open
+        manifests = sorted((WORKSPACE_ROOT / 'REDACTED_163' / name).glob('REDACTED_164'))
+        plan_path = Path(registered_package['root']) / 'REDACTED_162' / f'{slot}REDACTED_85'
+        if manifests and plan_path.is_file() and (manifests[-1].parent / 'build_result.json').is_file():
+            manifest = read_json(manifests[-1])
+            build = read_json(manifests[-1].parent / 'build_result.json')
+            info = draft_path / 'draft_info.json'
+            meta = draft_path / 'draft_meta_info.json'
+            mirror = draft_path / 'draft_content.json'
+            after = manifest.get('after_tree', {})
+            if manifest.get('status') == 'committed' and manifest.get('draft_existed') is False and (manifest.get('label') == 'REDACTED_741' + name) and (Path(manifest['draft_dir']).resolve() == draft_path) and (build.get('plan') == {'path': str(plan_path.resolve()), 'bytes': plan_path.stat().st_size, 'modified_ns': plan_path.stat().st_mtime_ns}) and (read_json(plan_path) == plan) and info.is_file() and meta.is_file() and mirror.is_file() and (_jianying_draft_is_open(draft_path) is False) and (set(_tree_sizes(draft_path)) == set(after) | {'draft_content.json'}) and all(((draft_path / k).stat().st_size == v['size'] and (draft_path / k).stat().st_mtime_ns == v['modified_ns'] for k, v in after.items() if k != 'draft_meta_info.json')) and (info.read_bytes() == mirror.read_bytes()):
+                timeline = read_json(info)
+                catalog = read_json(meta)
+                needs_revision = bool(catalog.get('draft_name') == name and Path(catalog.get('draft_fold_path', '')).resolve() == draft_path and (catalog.get('tm_duration') == timeline.get('duration')) and (timeline.get('id') == build.get('draft_index', {}).get('draft_id')) and catalog.get('draft_id') and timeline.get('id') and (catalog['draft_id'] != timeline['id']))
     if not needs_revision and registered.get('name') == name and (Path(str(registered.get('path', ''))).resolve() == draft_path) and draft_path.is_dir():
         try:
             materialization = _pending_native_materialization(registered_package, slot)
@@ -7657,14 +8010,14 @@ def project_revision_for_rebuild(plan: dict[str, Any], package_name: str, slot: 
 
 def build_projects(package_root: Path, package_name: str, slots: list[str], *, already_validated: bool=False, max_parallel_builds: int=0) -> list[dict[str, Any]]:
     if max_parallel_builds < 0:
-        raise StageContractError('REDACTED_3405')
+        raise StageContractError('REDACTED_742')
     if already_validated:
         plans = {slot: read_json(path) for slot, path in _plan_paths(package_root, slots).items()}
     else:
         artifact_resolution = resolve_current_artifacts(package_root, slots)
         execution_gaps = [row for row in artifact_resolution.get('unfinished', []) if isinstance(row, dict) and row.get('stage') == 'execution']
         if execution_gaps:
-            raise StageContractError('REDACTED_3406' + json.dumps(execution_gaps, ensure_ascii=False))
+            raise StageContractError('REDACTED_743' + json.dumps(execution_gaps, ensure_ascii=False))
         plans = validate_plans(package_root, package_name, slots)
     revised_plan_paths: dict[Path, dict[str, Any]] = {}
     revised_slots: set[str] = set()
@@ -7681,26 +8034,26 @@ def build_projects(package_root: Path, package_name: str, slots: list[str], *, a
         revised_plan_paths[_plan_paths(package_root, [slot])[slot]] = revised
         revised_slots.add(slot)
     if revised_plan_paths:
-        write_json_batch(revised_plan_paths, allowed_root=package_root / 'REDACTED_2897')
-    forbidden_project_label = 'REDACTED_3407'
+        write_json_batch(revised_plan_paths, allowed_root=package_root / 'REDACTED_162')
+    forbidden_project_label = 'REDACTED_744'
     for slot, plan in plans.items():
         project_name = str(plan.get('project', {}).get('name', '')).strip()
         if forbidden_project_label in project_name:
-            raise StageContractError(f'{slot}REDACTED_3408{forbidden_project_label}REDACTED_3409{project_name}')
+            raise StageContractError(f'{slot}REDACTED_745{forbidden_project_label}REDACTED_746{project_name}')
     try:
         from scripts.edit_plan_preflight import CompositionPreflightError, preflight_plan_composition
     except ImportError:
         from edit_plan_preflight import CompositionPreflightError, preflight_plan_composition
-    history_root = WORKSPACE_ROOT / 'REDACTED_2898'
+    history_root = WORKSPACE_ROOT / 'REDACTED_163'
 
     def parent_build_audit(slot: str, plan_path: Path) -> dict[str, Any]:
-        input_paths = [package_root / 'REDACTED_1297' / 'materials.json', package_root / 'REDACTED_1325' / f'{slot}_copy.json']
-        story_path = package_root / 'REDACTED_1297' / f'{slot}_story.json'
+        input_paths = [package_root / 'REDACTED_160' / 'materials.json', package_root / 'REDACTED_161' / f'{slot}_copy.json']
+        story_path = package_root / 'REDACTED_160' / f'{slot}_story.json'
         if story_path.is_file():
             input_paths.append(story_path)
         missing = [str(path) for path in input_paths if not path.is_file()]
         if missing:
-            raise StageContractError(f'{slot}REDACTED_3410{missing}')
+            raise StageContractError(f'{slot}REDACTED_747{missing}')
         return {'schema_version': 1, 'package': {'root': str(package_root), 'name': package_name, 'slot': slot}, 'plan': _file_identity(plan_path), 'content_inputs': [_file_identity(path) for path in input_paths]}
 
     def reusable_build(slot: str, plan_path: Path, plan: dict[str, Any]) -> dict[str, Any] | None:
@@ -7710,7 +8063,7 @@ def build_projects(package_root: Path, package_name: str, slots: list[str], *, a
             return None
         plan_stat = plan_path.stat()
         expected_identity = {'path': str(plan_path.resolve()), 'bytes': plan_stat.st_size, 'modified_ns': plan_stat.st_mtime_ns}
-        candidates = sorted(project_history.glob('REDACTED_3411'), key=lambda path: path.stat().st_mtime_ns, reverse=True)
+        candidates = sorted(project_history.glob('REDACTED_748'), key=lambda path: path.stat().st_mtime_ns, reverse=True)
         for result_path in candidates:
             try:
                 result = read_json(result_path)
@@ -7733,26 +8086,26 @@ def build_projects(package_root: Path, package_name: str, slots: list[str], *, a
         try:
             preflight = preflight_plan_composition(plans[slot], package_root)
         except CompositionPreflightError as exc:
-            raise StageContractError(f'{slot}REDACTED_3412{exc}') from exc
+            raise StageContractError(f'{slot}REDACTED_749{exc}') from exc
         preflight_seconds = time.perf_counter() - preflight_started
-        command = [sys.executable, str(WORKSPACE_ROOT / 'scripts' / 'jianying_project.py'), 'build', 'REDACTED_3413', str(plan_path), 'REDACTED_3414', str(history_root)]
+        command = [sys.executable, str(WORKSPACE_ROOT / 'scripts' / 'jianying_project.py'), 'build', 'REDACTED_750', str(plan_path), 'REDACTED_751', str(history_root)]
         build_audit: dict[str, Any] | None = None
         if inherited_package_operation(package_name) and slot not in revised_slots:
             build_audit = parent_build_audit(slot, plan_path)
-            command.extend(('REDACTED_3415', package_name))
-            command.append('REDACTED_3416')
-        print(f'REDACTED_3417{slot}REDACTED_3418', file=sys.stderr, flush=True)
+            command.extend(('REDACTED_752', package_name))
+            command.append('REDACTED_753')
+        print(f'REDACTED_754{slot}REDACTED_755', file=sys.stderr, flush=True)
         project_started = time.perf_counter()
         completed = subprocess.run(command, cwd=WORKSPACE_ROOT, capture_output=True, input=json.dumps(build_audit, ensure_ascii=False, separators=(',', ':')) if build_audit is not None else None, text=True, encoding='utf-8', errors='replace', check=False, timeout=3600)
         result = {'slot': slot, 'composition_preflight': preflight, 'returncode': completed.returncode, 'stdout': completed.stdout.strip(), 'stderr': completed.stderr.strip(), 'skipped': False, 'composition_preflight_seconds': round(preflight_seconds, 6), 'project_build_seconds': round(time.perf_counter() - project_started, 6)}
         if completed.returncode != 0:
-            raise StageContractError(f'{slot}REDACTED_3419{completed.stderr.strip() or completed.stdout.strip()}')
+            raise StageContractError(f'{slot}REDACTED_756{completed.stderr.strip() or completed.stdout.strip()}')
         return result
     paths = _plan_paths(package_root, slots)
     result_by_slot: dict[str, dict[str, Any]] = {}
     worker_count = adaptive_worker_count('project_build', len(slots), max_parallel_builds)
-    print(f'REDACTED_3420{len(slots)}REDACTED_3421{worker_count}', file=sys.stderr, flush=True)
-    with ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix='REDACTED_3422') as executor:
+    print(f'REDACTED_757{len(slots)}REDACTED_758{worker_count}', file=sys.stderr, flush=True)
+    with ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix='REDACTED_759') as executor:
         futures = {executor.submit(build_one, slot, paths[slot]): slot for slot in slots}
         try:
             for future in as_completed(futures):
@@ -7765,44 +8118,44 @@ def build_projects(package_root: Path, package_name: str, slots: list[str], *, a
     return [result_by_slot[slot] for slot in slots]
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description='REDACTED_3423')
-    parser.add_argument('command', choices=('context', 'author', 'validate', 'commit', 'build', 'REDACTED_3424', 'REDACTED_3425', 'REDACTED_3426', 'REDACTED_3427'))
-    parser.add_argument('REDACTED_1549', required=True)
-    parser.add_argument('REDACTED_1550')
-    parser.add_argument('REDACTED_1551', action='append', default=[])
-    parser.add_argument('REDACTED_1552', help='REDACTED_3428')
-    parser.add_argument('REDACTED_1554')
-    parser.add_argument('REDACTED_1555', type=int, default=1200)
-    parser.add_argument('REDACTED_2350', default='')
-    parser.add_argument('REDACTED_3429', action='store_true')
-    parser.add_argument('REDACTED_3430', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('REDACTED_3431', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('REDACTED_3432', type=int, default=0, help='REDACTED_3433')
+    parser = argparse.ArgumentParser(description='REDACTED_760')
+    parser.add_argument('command', choices=('context', 'author', 'validate', 'commit', 'build', 'REDACTED_761', 'REDACTED_762', 'REDACTED_763', 'REDACTED_764'))
+    parser.add_argument('REDACTED_765', required=True)
+    parser.add_argument('REDACTED_766')
+    parser.add_argument('REDACTED_767', action='append', default=[])
+    parser.add_argument('REDACTED_768', help='REDACTED_769')
+    parser.add_argument('REDACTED_770')
+    parser.add_argument('REDACTED_771', type=int, default=1200)
+    parser.add_argument('REDACTED_772', default='')
+    parser.add_argument('REDACTED_773', action='store_true')
+    parser.add_argument('REDACTED_774', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('REDACTED_775', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('REDACTED_776', type=int, default=0, help='REDACTED_777')
     return parser
 
 def _read_parent_prepared_covers(package_root: Path, package_name: str, slots: list[str]) -> dict[str, dict[str, Any]]:
     if not inherited_package_operation(package_name):
-        raise StageContractError('REDACTED_3434')
+        raise StageContractError('REDACTED_778')
     try:
         payload = json.loads(sys.stdin.read())
     except (json.JSONDecodeError, OSError) as exc:
-        raise StageContractError('REDACTED_3435') from exc
+        raise StageContractError('REDACTED_779') from exc
     if not isinstance(payload, dict) or payload.get('schema_version') != 1 or Path(str(payload.get('package_root', ''))).resolve() != package_root.resolve() or (str(payload.get('package_name', '')) != package_name) or (payload.get('slots') != slots):
-        raise StageContractError('REDACTED_3436')
+        raise StageContractError('REDACTED_780')
     covers = payload.get('covers')
     if not isinstance(covers, dict):
-        raise StageContractError('REDACTED_3437')
+        raise StageContractError('REDACTED_781')
     expected = {slot for slot in slots if requested_cover_omission(package_root, slot) is None}
     if not set(covers).issubset(expected):
-        raise StageContractError('REDACTED_3438')
+        raise StageContractError('REDACTED_782')
     prepared: dict[str, dict[str, Any]] = {}
     for slot in slots:
         if slot not in covers:
             continue
         item = covers.get(slot)
-        if not isinstance(item, dict) or not all((str(item.get(key, '')).strip() for key in ('output_path', 'REDACTED_1761'))):
-            raise StageContractError(f'{slot}REDACTED_3439')
-        prepared[slot] = {'output_path': str(Path(str(item['output_path'])).resolve()), 'REDACTED_1761': str(Path(str(item['REDACTED_1761'])).resolve()), 'cover_render_identity': copy.deepcopy(item.get('cover_render_identity'))}
+        if not isinstance(item, dict) or not all((str(item.get(key, '')).strip() for key in ('output_path', 'REDACTED_488'))):
+            raise StageContractError(f'{slot}REDACTED_783')
+        prepared[slot] = {'output_path': str(Path(str(item['output_path'])).resolve()), 'REDACTED_488': str(Path(str(item['REDACTED_488'])).resolve()), 'cover_render_identity': copy.deepcopy(item.get('cover_render_identity'))}
     return prepared
 
 def main(argv: list[str] | None=None) -> int:
@@ -7810,27 +8163,27 @@ def main(argv: list[str] | None=None) -> int:
     package_root, package_name = resolve_package(args.package_root, args.package_name)
     slots = resolve_dynamic_slots(package_root, args.slot)
     if args.resolved_by_parent_workflow and (args.command != 'build' or not inherited_package_operation(package_name)):
-        raise StageContractError('REDACTED_3440')
+        raise StageContractError('REDACTED_784')
     if args.prepared_covers_from_stdin and args.command != 'author':
-        raise StageContractError('REDACTED_3441')
+        raise StageContractError('REDACTED_785')
     prepared_covers = _read_parent_prepared_covers(package_root, package_name, slots) if args.prepared_covers_from_stdin else None
     if args.command == 'context':
         result: dict[str, Any] = public_execution_context(build_execution_context(package_root, package_name, slots))
     elif args.command == 'author':
         result = author_single_success_path(package_root, package_name, slots, model=args.model, timeout_seconds=args.timeout_seconds, instruction=args.instruction, build_after_commit=args.build_projects, max_parallel_builds=args.max_parallel_builds, prepared_covers=prepared_covers)
-    elif args.command == 'REDACTED_3424':
+    elif args.command == 'REDACTED_761':
         result = {'ok': True, 'phase': PHASE, 'audits': audit_plan_programs(package_root, slots)}
-    elif args.command == 'REDACTED_3425':
+    elif args.command == 'REDACTED_762':
         result = recompile_subtitles(package_root, package_name, slots)
-    elif args.command == 'REDACTED_3426':
+    elif args.command == 'REDACTED_763':
         result = recompile_member_free_export(package_root, package_name, slots)
-    elif args.command == 'REDACTED_3427':
+    elif args.command == 'REDACTED_764':
         result = refresh_plan_covers(package_root, package_name, slots)
     elif args.command == 'validate':
         result = {'ok': True, 'phase': PHASE, 'slots': list(validate_plans(package_root, package_name, slots))}
     elif args.command == 'commit':
         if not args.input:
-            raise StageContractError('REDACTED_1557')
+            raise StageContractError('REDACTED_786')
         result = commit_plans(package_root, package_name, slots, Path(args.input))
     else:
         result = {'ok': True, 'phase': PHASE, 'slots': slots}

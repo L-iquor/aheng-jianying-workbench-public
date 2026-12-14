@@ -19,23 +19,23 @@ def grouped_caption_units(units: list[str], groups: list[list[int]] | None, *, s
     if groups is None:
         return list(units)
     if not groups or any((not group for group in groups)) or [i for group in groups for i in group] != list(range(len(units))):
-        raise ValueError('REDACTED_4391')
+        raise ValueError('REDACTED_1')
     return [separator.join((units[i] for i in group)) for group in groups]
 
 def required_speech_rate(mode: str, backend: str='') -> float:
-    return DEFAULT_TTS_PLAYBACK_RATE if mode == 'tts' and backend == 'REDACTED_1361' else DEFAULT_SPEECH_PLAYBACK_RATE
+    return DEFAULT_TTS_PLAYBACK_RATE if mode == 'tts' and backend == 'REDACTED_2' else DEFAULT_SPEECH_PLAYBACK_RATE
 
 def original_speech_rate_authorization(operation: dict[str, Any], slot: str) -> dict[str, Any] | None:
     value = operation.get('original_speech_rates', {}).get(slot)
     if value is None:
         return None
     if not isinstance(value, dict) or value.get('operation_id') != operation.get('operation_id') or value.get('slot') != slot or (slot not in operation.get('scope_slots', [])) or (not str(value.get('user_quote', '')).strip()):
-        raise ProgramModelError('REDACTED_4392')
+        raise ProgramModelError('REDACTED_3')
     import math
     rate = value.get('rate')
     if isinstance(rate, bool) or not isinstance(rate, (int, float)) or (not math.isfinite(rate)):
-        raise ProgramModelError('REDACTED_4393')
-    _playback_rate(rate, 'REDACTED_4394')
+        raise ProgramModelError('REDACTED_4')
+    _playback_rate(rate, 'REDACTED_5')
     return copy.deepcopy(value)
 
 def visual_playback_rate_authorization(operation: dict[str, Any], slot: str) -> dict[str, Any] | None:
@@ -43,10 +43,10 @@ def visual_playback_rate_authorization(operation: dict[str, Any], slot: str) -> 
     if value is None:
         return None
     if not isinstance(value, dict) or value.get('operation_id') != operation.get('operation_id') or value.get('slot') != slot or (slot not in operation.get('scope_slots', [])) or (not str(value.get('user_quote', '')).strip()):
-        raise ProgramModelError('REDACTED_4395')
+        raise ProgramModelError('REDACTED_6')
     multiplier = value.get('multiplier')
     if isinstance(multiplier, bool) or not isinstance(multiplier, (int, float)) or (not math.isfinite(float(multiplier))) or (not 0.5 <= float(multiplier) <= 2.0):
-        raise ProgramModelError('REDACTED_4396')
+        raise ProgramModelError('REDACTED_7')
     return copy.deepcopy(value)
 
 def apply_visual_playback_rate_multiplier(rows: list[dict[str, Any]], authorization: dict[str, Any] | None) -> list[dict[str, Any]]:
@@ -56,22 +56,22 @@ def apply_visual_playback_rate_multiplier(rows: list[dict[str, Any]], authorizat
     result = copy.deepcopy(rows)
     for row in result:
         if not isinstance(row, dict):
-            raise ProgramModelError('REDACTED_4397')
+            raise ProgramModelError('REDACTED_8')
         preserved_spans = row.get('preserved_spans')
         if isinstance(preserved_spans, list) and preserved_spans:
             timeline_start = int(row.get('timeline_start_us', -1))
             timeline_end = int(row.get('timeline_end_us', -1))
             if timeline_start < 0 or timeline_end <= timeline_start:
-                raise ProgramModelError('REDACTED_4398')
+                raise ProgramModelError('REDACTED_9')
             for preserved in preserved_spans:
                 if not isinstance(preserved, dict):
-                    raise ProgramModelError('REDACTED_4399')
+                    raise ProgramModelError('REDACTED_10')
                 preserved_timeline_start = int(preserved.get('timeline_start_us', -1))
                 preserved_timeline_end = int(preserved.get('timeline_end_us', -1))
                 preserved_source_start = int(preserved.get('source_start_us', -1))
                 preserved_source_end = int(preserved.get('source_end_us', -1))
                 if preserved_timeline_start < timeline_start or preserved_timeline_end > timeline_end or preserved_timeline_end <= preserved_timeline_start or (preserved_source_start < 0) or (preserved_source_end <= preserved_source_start):
-                    raise ProgramModelError('REDACTED_4400')
+                    raise ProgramModelError('REDACTED_11')
                 _visual_playback_rate(preserved)
             continue
         lower_parts = row.get('canonical_lower_parts', [])
@@ -79,13 +79,13 @@ def apply_visual_playback_rate_multiplier(rows: list[dict[str, Any]], authorizat
         if synchronous_original:
             continue
         if row.get('speed_curve') is not None or row.get('freeze_frame') is not None:
-            raise ProgramModelError('REDACTED_4401')
+            raise ProgramModelError('REDACTED_12')
         timeline_start = int(row.get('timeline_start_us', -1))
         timeline_end = int(row.get('timeline_end_us', -1))
         source_start = int(row.get('source_start_us', -1))
         source_end = int(row.get('source_end_us', -1))
         if timeline_start < 0 or timeline_end <= timeline_start or source_start < 0 or (source_end <= source_start):
-            raise ProgramModelError('REDACTED_4402')
+            raise ProgramModelError('REDACTED_13')
         previous_adjustment = row.get('playback_rate_adjustment')
         if isinstance(previous_adjustment, dict):
             if previous_adjustment.get('operation_id') == authorization.get('operation_id') and previous_adjustment.get('slot') == authorization.get('slot') and (abs(float(previous_adjustment.get('multiplier', 0)) - multiplier) <= 1e-09):
@@ -110,7 +110,7 @@ def apply_visual_playback_rate_multiplier(rows: list[dict[str, Any]], authorizat
             part_timeline_start = int(part.get('timeline_start_us', -1))
             part_timeline_end = int(part.get('timeline_end_us', -1))
             if part_start < 0 or part_end <= part_start or part_timeline_end <= part_timeline_start:
-                raise ProgramModelError('REDACTED_4403')
+                raise ProgramModelError('REDACTED_14')
             part_duration = max(1, round((part_end - part_start) * multiplier))
             if multiplier <= 1.0:
                 part_duration = min(part_end - part_start, part_duration)
@@ -130,7 +130,7 @@ BROLL_QUICK_RECOVERY_RATE_MIN = BROLL_PLAYBACK_RATE_MIN
 def picture_display_capacity_us(source_duration_us: int, *, minimum_rate: float=BROLL_PLAYBACK_RATE_MIN) -> int:
     rate = Fraction(str(minimum_rate))
     if not 0 < rate <= Fraction(str(BROLL_PLAYBACK_RATE_MAX)):
-        raise ProgramModelError('REDACTED_4404')
+        raise ProgramModelError('REDACTED_15')
     source = max(0, int(source_duration_us))
     return source * rate.denominator // rate.numerator + MEDIA_BOUNDARY_TOLERANCE_US if source else 0
 
@@ -138,7 +138,7 @@ def picture_source_duration_bounds_us(display_duration_us: int, *, minimum_rate:
     duration = max(0, int(display_duration_us))
     low, high = (Fraction(str(minimum_rate)), Fraction(str(BROLL_PLAYBACK_RATE_MAX)))
     if not 0 < low <= high:
-        raise ProgramModelError('REDACTED_4404')
+        raise ProgramModelError('REDACTED_15')
     minimum = (max(0, duration - MEDIA_BOUNDARY_TOLERANCE_US) * low.numerator + low.denominator - 1) // low.denominator
     return (max(1, minimum) if duration else 0, duration * high.numerator // high.denominator)
 
@@ -147,16 +147,16 @@ def fit_picture_durations(target_us, minimums, capacities, preferred=None):
     capacities = [int(value) for value in capacities]
     target_us = int(target_us)
     if len(minimums) != len(capacities) or any((a < 0 or b < a for a, b in zip(minimums, capacities))):
-        raise ValueError('REDACTED_4405')
+        raise ValueError('REDACTED_16')
     if not sum(minimums) <= target_us <= sum(capacities):
-        raise ValueError(f'REDACTED_4406{sum(minimums)},{sum(capacities)}REDACTED_4407{target_us}us')
+        raise ValueError(f'REDACTED_17{sum(minimums)},{sum(capacities)}REDACTED_18{target_us}us')
     if not minimums:
         return []
     if preferred is None:
         base, extra = divmod(target_us, len(minimums))
         preferred = [base + int(i < extra) for i in range(len(minimums))]
     if len(preferred) != len(minimums):
-        raise ValueError('REDACTED_4408')
+        raise ValueError('REDACTED_19')
     durations = [min(hi, max(lo, int(value))) for lo, hi, value in zip(minimums, capacities, preferred)]
     difference = target_us - sum(durations)
     if difference:
@@ -223,7 +223,7 @@ def fit_picture_sources(shots, durations, occupied=None):
             if left <= start and start + needed <= right:
                 choices.append((left, right, start))
         if not choices:
-            raise ValueError(f"REDACTED_4409{index}REDACTED_4410{shot['source_id']}REDACTED_4411{needed}REDACTED_4412")
+            raise ValueError(f"REDACTED_20{index}REDACTED_21{shot['source_id']}REDACTED_22{needed}REDACTED_23")
         left, right, start = min(choices, key=lambda row: (row[0], row[1]))
         fitted[index] = (start, start + needed)
         occupied.setdefault(shot['source_id'], []).append(fitted[index])
@@ -232,7 +232,7 @@ def fit_picture_sources(shots, durations, occupied=None):
         occupied[shot['source_id']].remove(old)
         region = next((pair for pair in free_ranges(shot) if pair[0] <= old[0] and old[1] <= pair[1]), None)
         if region is None:
-            raise ValueError('REDACTED_4413')
+            raise ValueError('REDACTED_24')
         left, right = region
         minimum, maximum = picture_source_duration_bounds_us(durations[index], minimum_rate=shot.get('minimum_playback_rate', BROLL_PLAYBACK_RATE_MIN))
         start = old[0]
@@ -251,7 +251,7 @@ class ProgramModelError(ValueError):
 
 def _round_nonnegative_ratio(numerator: int, denominator: int) -> int:
     if numerator < 0 or denominator <= 0:
-        raise ProgramModelError('REDACTED_4414')
+        raise ProgramModelError('REDACTED_25')
     return (numerator + denominator // 2) // denominator
 
 def build_source_timeline_mapping(value: dict[str, Any]) -> dict[str, Any]:
@@ -260,12 +260,12 @@ def build_source_timeline_mapping(value: dict[str, Any]) -> dict[str, Any]:
     source_start = _time(value.get('source_start_us'), 'source_timeline_mapping.source_start_us')
     source_end = _time(value.get('source_end_us'), 'source_timeline_mapping.source_end_us')
     if timeline_end <= timeline_start or source_end <= source_start:
-        raise ProgramModelError('REDACTED_4415')
+        raise ProgramModelError('REDACTED_26')
     result = {'timeline_start_us': timeline_start, 'timeline_end_us': timeline_end, 'source_start_us': source_start, 'source_end_us': source_end, 'playback_rate': round((source_end - source_start) / (timeline_end - timeline_start), 9)}
     if value.get('speed_curve') is not None:
         from scripts.aheng_action_retime import curve_average
         if abs(curve_average(value['speed_curve']) - result['playback_rate']) > PLAYBACK_RATE_TOLERANCE:
-            raise ProgramModelError('REDACTED_4416')
+            raise ProgramModelError('REDACTED_27')
         result['speed_curve'] = copy.deepcopy(value['speed_curve'])
     return result
 
@@ -274,7 +274,7 @@ def slice_source_timeline_mapping(mapping: dict[str, Any], timeline_start: int, 
     parent_timeline_start = parent['timeline_start_us']
     parent_timeline_end = parent['timeline_end_us']
     if timeline_start < parent_timeline_start or timeline_end > parent_timeline_end or timeline_end <= timeline_start:
-        raise ProgramModelError('REDACTED_4417')
+        raise ProgramModelError('REDACTED_28')
     timeline_duration = parent_timeline_end - parent_timeline_start
     source_duration = parent['source_end_us'] - parent['source_start_us']
 
@@ -297,22 +297,22 @@ def slice_source_timeline_mapping(mapping: dict[str, Any], timeline_start: int, 
 def _text(value: Any, label: str) -> str:
     result = str(value or '').strip()
     if not result:
-        raise ProgramModelError(f'{label}REDACTED_4418')
+        raise ProgramModelError(f'{label}REDACTED_29')
     return result
 
 def _time(value: Any, label: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ProgramModelError(f'{label}REDACTED_4419')
+        raise ProgramModelError(f'{label}REDACTED_30')
     return value
 
 def _playback_rate(value: Any, label: str, *, default: float=1.0) -> float:
     if value is None:
         return default
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ProgramModelError(f'{label}REDACTED_4420')
+        raise ProgramModelError(f'{label}REDACTED_31')
     rate = float(value)
     if rate < 0.5 - 1e-06 or rate > 2.0 + 1e-06:
-        raise ProgramModelError(f'{label}REDACTED_4421')
+        raise ProgramModelError(f'{label}REDACTED_32')
     return min(2.0, max(0.5, rate))
 
 def _visual_playback_rate(span: dict[str, Any]) -> float:
@@ -323,10 +323,10 @@ def _visual_playback_rate(span: dict[str, Any]) -> float:
             visible = int(span.get('timeline_end_us', 0)) - int(span.get('timeline_start_us', 0))
             if source > 0 and 0 < visible <= picture_display_capacity_us(source):
                 return float(rate)
-        return _playback_rate(rate, 'REDACTED_4422')
+        return _playback_rate(rate, 'REDACTED_33')
     rate = span.get('playback_rate')
     if isinstance(rate, bool) or not isinstance(rate, (int, float)) or (not math.isfinite(rate)) or (rate <= 0):
-        raise ProgramModelError('REDACTED_4423')
+        raise ProgramModelError('REDACTED_34')
     return float(rate)
 
 def _source_range_duration(segment: dict[str, Any], *, source_start: int, source_end: int, label: str) -> int:
@@ -334,36 +334,36 @@ def _source_range_duration(segment: dict[str, Any], *, source_start: int, source
     if rows is None:
         return source_end - source_start
     if not isinstance(rows, list) or not rows:
-        raise ProgramModelError(f'{label}REDACTED_4424')
+        raise ProgramModelError(f'{label}REDACTED_35')
     cursor = source_start
     duration = 0
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
-            raise ProgramModelError(f'{label}REDACTED_4425{index}REDACTED_4426')
-        start = _time(row.get('source_start_us'), f'{label}REDACTED_4425{index}REDACTED_4427')
-        end = _time(row.get('source_end_us'), f'{label}REDACTED_4425{index}REDACTED_4428')
+            raise ProgramModelError(f'{label}REDACTED_36{index}REDACTED_37')
+        start = _time(row.get('source_start_us'), f'{label}REDACTED_36{index}REDACTED_38')
+        end = _time(row.get('source_end_us'), f'{label}REDACTED_36{index}REDACTED_39')
         if start < cursor or end <= start or end > source_end:
-            raise ProgramModelError(f'{label}REDACTED_4425{index}REDACTED_4429')
+            raise ProgramModelError(f'{label}REDACTED_36{index}REDACTED_40')
         duration += end - start
         cursor = end
     if rows[0]['source_start_us'] != source_start or cursor != source_end:
-        raise ProgramModelError(f'{label}REDACTED_4430')
+        raise ProgramModelError(f'{label}REDACTED_41')
     if not isinstance(segment.get('pause_cleanup'), dict):
-        raise ProgramModelError(f'{label}REDACTED_4431')
+        raise ProgramModelError(f'{label}REDACTED_42')
     return duration
 
 def _ordered_contiguous_ranges(rows: list[dict[str, Any]], *, duration_us: int, label: str) -> None:
     cursor = 0
     for index, row in enumerate(rows):
-        start = _time(row.get('timeline_start_us'), f'{label}[{index}REDACTED_4432')
-        end = _time(row.get('timeline_end_us'), f'{label}[{index}REDACTED_4433')
+        start = _time(row.get('timeline_start_us'), f'{label}[{index}REDACTED_43')
+        end = _time(row.get('timeline_end_us'), f'{label}[{index}REDACTED_44')
         if end <= start:
-            raise ProgramModelError(f'{label}[{index}REDACTED_4434')
+            raise ProgramModelError(f'{label}[{index}REDACTED_45')
         if start != cursor:
-            raise ProgramModelError(f'{label}REDACTED_4435')
+            raise ProgramModelError(f'{label}REDACTED_46')
         cursor = end
     if cursor != duration_us:
-        raise ProgramModelError(f'{label}REDACTED_4436{duration_us}')
+        raise ProgramModelError(f'{label}REDACTED_47{duration_us}')
 
 def validate_audio_program(audio_program: dict[str, Any], delivery_story: dict[str, Any]) -> dict[str, Any]:
     validate_audio_program_structure(audio_program)
@@ -376,14 +376,14 @@ def validate_audio_program(audio_program: dict[str, Any], delivery_story: dict[s
         delivery_event_id = str(segment['delivery_event_id'])
         beat = delivery_beats.get(delivery_event_id)
         if beat is None:
-            raise ProgramModelError(f'REDACTED_4437{segment_id}REDACTED_4438')
+            raise ProgramModelError(f'REDACTED_48{segment_id}REDACTED_49')
         if segment.get('mode') == 'silent':
             if audio_program.get('editing_route') != 'music_led' or beat.get('origin') != 'visual':
-                raise ProgramModelError(f'REDACTED_4439{segment_id}REDACTED_4440')
+                raise ProgramModelError(f'REDACTED_50{segment_id}REDACTED_51')
             continue
         expected_mode = 'original' if beat.get('origin') == 'original' else 'tts'
         if segment['mode'] != expected_mode:
-            raise ProgramModelError(f'REDACTED_4437{segment_id}REDACTED_4441')
+            raise ProgramModelError(f'REDACTED_48{segment_id}REDACTED_52')
         if beat.get('origin') == 'original':
             voice_resolution = segment.get('voice_resolution')
             decision = str(voice_resolution.get('decision', '')) if isinstance(voice_resolution, dict) else ''
@@ -392,97 +392,97 @@ def validate_audio_program(audio_program: dict[str, Any], delivery_story: dict[s
                 text_mapping = voice_resolution.get('text_to_source_mapping')
                 source_ranges = voice_resolution.get('source_ranges')
                 if segment.get('text') != resolved_text or not isinstance(text_mapping, list) or (not text_mapping) or (not isinstance(source_ranges, list)) or (not source_ranges):
-                    raise ProgramModelError(f'REDACTED_4437{segment_id}REDACTED_4442')
+                    raise ProgramModelError(f'REDACTED_48{segment_id}REDACTED_53')
             elif segment.get('text') != beat.get('statement'):
-                raise ProgramModelError(f'REDACTED_4437{segment_id}REDACTED_4443')
+                raise ProgramModelError(f'REDACTED_48{segment_id}REDACTED_54')
     return audio_program
 
 def validate_location_sound_segment(segment: dict[str, Any], authorization: Any) -> None:
     if not isinstance(authorization, dict) or authorization.get('allowed') is not True:
-        raise ProgramModelError('REDACTED_4444')
+        raise ProgramModelError('REDACTED_55')
     for field in ('operation_id', 'slot', 'user_quote'):
-        _text(authorization.get(field), f'REDACTED_4445{field}')
+        _text(authorization.get(field), f'REDACTED_56{field}')
     if segment.get('delivery_event_id') not in (None, '') or segment.get('text') not in (None, ''):
-        raise ProgramModelError('REDACTED_4446')
+        raise ProgramModelError('REDACTED_57')
     source_id = _text(segment.get('source_id'), 'location_sound.source_id')
     start = _time(segment.get('source_start_us'), 'location_sound.source_start_us')
     end = _time(segment.get('source_end_us'), 'location_sound.source_end_us')
     timeline_start = _time(segment.get('timeline_start_us'), 'location_sound.timeline_start_us')
     timeline_end = _time(segment.get('timeline_end_us'), 'location_sound.timeline_end_us')
     if end <= start or timeline_end <= timeline_start:
-        raise ProgramModelError('REDACTED_4447')
+        raise ProgramModelError('REDACTED_58')
     if segment.get('playback_rate') != 1.0:
-        raise ProgramModelError('REDACTED_4448')
+        raise ProgramModelError('REDACTED_59')
     if abs(end - start - (timeline_end - timeline_start)) > MEDIA_BOUNDARY_TOLERANCE_US:
-        raise ProgramModelError('REDACTED_4449')
+        raise ProgramModelError('REDACTED_60')
     if segment.get('source_ranges') or segment.get('voice_resolution'):
-        raise ProgramModelError('REDACTED_4450')
+        raise ProgramModelError('REDACTED_61')
     evidence = segment.get('location_sound_evidence')
     if not isinstance(evidence, dict) or evidence.get('source_id') != source_id:
-        raise ProgramModelError('REDACTED_4451')
+        raise ProgramModelError('REDACTED_62')
     for field in ('visual_candidate_id', 'visual_support_id'):
-        _text(evidence.get(field), f'REDACTED_4452{field}')
+        _text(evidence.get(field), f'REDACTED_63{field}')
     evidence_start = _time(evidence.get('source_start_us'), 'location_sound_evidence.source_start_us')
     evidence_end = _time(evidence.get('source_end_us'), 'location_sound_evidence.source_end_us')
     if not evidence_start <= start < end <= evidence_end:
-        raise ProgramModelError('REDACTED_4453')
+        raise ProgramModelError('REDACTED_64')
     if evidence.get('has_audio') is not True or evidence.get('speech_status') != 'no_speech':
-        raise ProgramModelError('REDACTED_4454')
+        raise ProgramModelError('REDACTED_65')
 
 def validate_audio_program_structure(audio_program: dict[str, Any]) -> dict[str, Any]:
     if audio_program.get('schema_version') != PROGRAM_SCHEMA_VERSION:
-        raise ProgramModelError('REDACTED_4455')
+        raise ProgramModelError('REDACTED_66')
     if audio_program.get('program_type') != 'audio_program':
-        raise ProgramModelError('REDACTED_4456')
+        raise ProgramModelError('REDACTED_67')
     duration_us = _time(audio_program.get('duration_us'), 'audio_program.duration_us')
     if duration_us <= 0:
-        raise ProgramModelError('REDACTED_4457')
+        raise ProgramModelError('REDACTED_68')
     segments = audio_program.get('segments')
     if not isinstance(segments, list) or not segments:
-        raise ProgramModelError('REDACTED_4458')
+        raise ProgramModelError('REDACTED_69')
     _ordered_contiguous_ranges(segments, duration_us=duration_us, label='audio_program.segments')
     segment_ids: list[str] = []
     for index, segment in enumerate(segments):
-        segment_id = _text(segment.get('audio_segment_id'), f'REDACTED_4459{index}REDACTED_4460')
+        segment_id = _text(segment.get('audio_segment_id'), f'REDACTED_70{index}REDACTED_71')
         segment_ids.append(segment_id)
         if audio_program.get('editing_route') == 'music_led' and segment.get('mode') != 'silent':
-            raise ProgramModelError(f'REDACTED_4461{segment_id}REDACTED_4462')
+            raise ProgramModelError(f'REDACTED_72{segment_id}REDACTED_73')
         if segment.get('mode') == LOCATION_SOUND_MODE:
             validate_location_sound_segment(segment, audio_program.get('location_sound_authorization'))
             continue
-        delivery_event_id = _text(segment.get('delivery_event_id'), f'REDACTED_4459{index}REDACTED_4463')
+        delivery_event_id = _text(segment.get('delivery_event_id'), f'REDACTED_70{index}REDACTED_74')
         mode = str(segment.get('mode', '')).strip()
         if mode == 'silent':
             if audio_program.get('editing_route') != 'music_led':
-                raise ProgramModelError(f'REDACTED_4439{segment_id}REDACTED_4464')
+                raise ProgramModelError(f'REDACTED_50{segment_id}REDACTED_75')
             if segment.get('text') not in (None, '') or any((field in segment for field in ('source_id', 'source_start_us', 'source_end_us', 'voice_resolution'))):
-                raise ProgramModelError(f'REDACTED_4439{segment_id}REDACTED_4465')
-            if _playback_rate(segment.get('playback_rate'), f'REDACTED_4437{segment_id}REDACTED_4466') != 1.0:
-                raise ProgramModelError(f'REDACTED_4439{segment_id}REDACTED_4467')
+                raise ProgramModelError(f'REDACTED_50{segment_id}REDACTED_76')
+            if _playback_rate(segment.get('playback_rate'), f'REDACTED_48{segment_id}REDACTED_77') != 1.0:
+                raise ProgramModelError(f'REDACTED_50{segment_id}REDACTED_78')
             continue
         if mode not in AUDIO_MODES:
-            raise ProgramModelError(f'REDACTED_4437{segment_id}REDACTED_4468')
-        _text(segment.get('text'), f'REDACTED_4437{segment_id}REDACTED_4469')
-        rate = _playback_rate(segment.get('playback_rate'), f'REDACTED_4437{segment_id}REDACTED_4466')
+            raise ProgramModelError(f'REDACTED_48{segment_id}REDACTED_79')
+        _text(segment.get('text'), f'REDACTED_48{segment_id}REDACTED_80')
+        rate = _playback_rate(segment.get('playback_rate'), f'REDACTED_48{segment_id}REDACTED_77')
         if mode == 'original':
             for field in ('source_id', 'source_start_us', 'source_end_us'):
                 if field not in segment:
-                    raise ProgramModelError(f'REDACTED_4470{segment_id}REDACTED_4471{field}')
-            _text(segment.get('source_id'), f'REDACTED_4470{segment_id}REDACTED_4472')
-            source_start = _time(segment.get('source_start_us'), f'REDACTED_4470{segment_id}REDACTED_4473')
-            source_end = _time(segment.get('source_end_us'), f'REDACTED_4470{segment_id}REDACTED_4474')
+                    raise ProgramModelError(f'REDACTED_81{segment_id}REDACTED_82{field}')
+            _text(segment.get('source_id'), f'REDACTED_81{segment_id}REDACTED_83')
+            source_start = _time(segment.get('source_start_us'), f'REDACTED_81{segment_id}REDACTED_84')
+            source_end = _time(segment.get('source_end_us'), f'REDACTED_81{segment_id}REDACTED_85')
             if source_end <= source_start:
-                raise ProgramModelError(f'REDACTED_4470{segment_id}REDACTED_4475')
+                raise ProgramModelError(f'REDACTED_81{segment_id}REDACTED_86')
             timeline_duration = int(segment['timeline_end_us']) - int(segment['timeline_start_us'])
-            retained_source_duration = _source_range_duration(segment, source_start=source_start, source_end=source_end, label=f'REDACTED_4470{segment_id}')
+            retained_source_duration = _source_range_duration(segment, source_start=source_start, source_end=source_end, label=f'REDACTED_81{segment_id}')
             expected_source_duration = round(timeline_duration * rate)
             if abs(retained_source_duration - expected_source_duration) > MEDIA_BOUNDARY_TOLERANCE_US:
-                raise ProgramModelError(f'REDACTED_4470{segment_id}REDACTED_4476')
+                raise ProgramModelError(f'REDACTED_81{segment_id}REDACTED_87')
         elif any((field in segment for field in ('source_id', 'source_start_us', 'source_end_us'))):
-            raise ProgramModelError(f'REDACTED_4477{segment_id}REDACTED_4478')
+            raise ProgramModelError(f'REDACTED_88{segment_id}REDACTED_89')
     duplicates = [item for item, count in Counter(segment_ids).items() if count > 1]
     if duplicates:
-        raise ProgramModelError('REDACTED_4479' + ', '.join(sorted(duplicates)))
+        raise ProgramModelError('REDACTED_90' + ', '.join(sorted(duplicates)))
     return audio_program
 
 def insert_location_sound_interludes(audio_program: dict[str, Any], interludes: list[dict[str, Any]], authorization: dict[str, Any]) -> dict[str, Any]:
@@ -491,13 +491,13 @@ def insert_location_sound_interludes(audio_program: dict[str, Any], interludes: 
     if not interludes:
         return result
     if any((row.get('mode') == LOCATION_SOUND_MODE for row in result['segments'])):
-        raise ProgramModelError('REDACTED_4480')
+        raise ProgramModelError('REDACTED_91')
     by_boundary: dict[str, list[dict[str, Any]]] = {}
     known_ids = {row['audio_segment_id'] for row in result['segments']}
     for item in interludes:
         boundary = item.get('before_audio_segment_id')
         if boundary not in known_ids:
-            raise ProgramModelError('REDACTED_4481')
+            raise ProgramModelError('REDACTED_92')
         by_boundary.setdefault(boundary, []).append(copy.deepcopy(item['segment']))
     result['location_sound_authorization'] = copy.deepcopy(authorization)
     assembled: list[dict[str, Any]] = []
@@ -507,7 +507,7 @@ def insert_location_sound_interludes(audio_program: dict[str, Any], interludes: 
         identity = speech['audio_segment_id']
         for segment in by_boundary.get(identity, []):
             if segment.get('mode') != LOCATION_SOUND_MODE:
-                raise ProgramModelError('REDACTED_4482')
+                raise ProgramModelError('REDACTED_93')
             duration = _time(segment.get('source_end_us'), 'source_end_us') - _time(segment.get('source_start_us'), 'source_start_us')
             segment['timeline_start_us'] = cursor
             segment['timeline_end_us'] = cursor + duration
@@ -525,7 +525,7 @@ def insert_location_sound_interludes(audio_program: dict[str, Any], interludes: 
     for anchor in result.get('semantic_time_anchors', []):
         identity = anchor.get('anchor_id')
         if identity not in shifts:
-            raise ProgramModelError('REDACTED_4483')
+            raise ProgramModelError('REDACTED_94')
         for field in ('timeline_start_us', 'timeline_end_us', 'spoken_start_us', 'spoken_end_us'):
             if field in anchor:
                 anchor[field] = int(anchor[field]) + shifts[identity]
@@ -558,44 +558,44 @@ def _legacy_visual_identity(visual: dict[str, Any], field: str, *, index: int) -
         return value
     candidate_id = str(visual.get('visual_candidate_id', '')).strip()
     if field == 'shot_family_id' and candidate_id:
-        return f'REDACTED_4484{candidate_id}'
-    raise ProgramModelError(f'REDACTED_4485{index}REDACTED_4486{field}')
+        return f'REDACTED_95{candidate_id}'
+    raise ProgramModelError(f'REDACTED_96{index}REDACTED_97{field}')
 
 def compile_legacy_plan_programs(plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     nodes = plan.get('nodes')
     if not isinstance(nodes, list) or not nodes:
-        raise ProgramModelError('REDACTED_4487')
+        raise ProgramModelError('REDACTED_98')
     audio_segments: list[dict[str, Any]] = []
     visual_spans: list[dict[str, Any]] = []
     timeline_cursor = 0
     for node_index, node in enumerate(nodes):
         if not isinstance(node, dict):
-            raise ProgramModelError(f'REDACTED_4488{node_index}REDACTED_2117')
+            raise ProgramModelError(f'REDACTED_99{node_index}REDACTED_100')
         voice = node.get('voice')
         if not isinstance(voice, dict):
-            raise ProgramModelError(f'REDACTED_4488{node_index}REDACTED_4489')
-        duration_us = _time(voice.get('duration_us'), f'REDACTED_4490{node_index}REDACTED_4491')
+            raise ProgramModelError(f'REDACTED_99{node_index}REDACTED_101')
+        duration_us = _time(voice.get('duration_us'), f'REDACTED_102{node_index}REDACTED_103')
         if duration_us <= 0:
-            raise ProgramModelError(f'REDACTED_4490{node_index}REDACTED_4492')
+            raise ProgramModelError(f'REDACTED_102{node_index}REDACTED_104')
         mode = str(voice.get('mode', '')).strip()
         if mode not in AUDIO_MODES:
-            raise ProgramModelError(f'REDACTED_4490{node_index}REDACTED_4493')
-        segment_id = f'REDACTED_4494{node_index + 1}'
-        segment: dict[str, Any] = {'audio_segment_id': segment_id, 'delivery_event_id': f'REDACTED_4495{node_index + 1}', 'mode': mode, 'text': str(node.get('text') or node.get('caption_text') or '').strip(), 'timeline_start_us': timeline_cursor, 'timeline_end_us': timeline_cursor + duration_us}
+            raise ProgramModelError(f'REDACTED_102{node_index}REDACTED_105')
+        segment_id = f'REDACTED_106{node_index + 1}'
+        segment: dict[str, Any] = {'audio_segment_id': segment_id, 'delivery_event_id': f'REDACTED_107{node_index + 1}', 'mode': mode, 'text': str(node.get('text') or node.get('caption_text') or '').strip(), 'timeline_start_us': timeline_cursor, 'timeline_end_us': timeline_cursor + duration_us}
         if mode == 'original':
-            segment.update({'source_id': str(voice.get('candidate_id') or voice.get('path') or '').strip(), 'source_start_us': _time(voice.get('source_start_us', 0), f'REDACTED_4490{node_index}REDACTED_4496'), 'source_end_us': _time(voice.get('source_start_us', 0), f'REDACTED_4490{node_index}REDACTED_4496') + duration_us, 'playback_rate': 1.0})
+            segment.update({'source_id': str(voice.get('candidate_id') or voice.get('path') or '').strip(), 'source_start_us': _time(voice.get('source_start_us', 0), f'REDACTED_102{node_index}REDACTED_108'), 'source_end_us': _time(voice.get('source_start_us', 0), f'REDACTED_102{node_index}REDACTED_108') + duration_us, 'playback_rate': 1.0})
         visuals = node.get('visuals')
         if not isinstance(visuals, list) or not visuals:
-            raise ProgramModelError(f'REDACTED_4490{node_index}REDACTED_4497')
+            raise ProgramModelError(f'REDACTED_102{node_index}REDACTED_109')
         layers: list[dict[str, Any]] = []
         for visual_index, visual in enumerate(visuals):
             if not isinstance(visual, dict):
-                raise ProgramModelError(f'REDACTED_4490{node_index}REDACTED_2952{visual_index}REDACTED_2117')
-            start = _time(visual.get('offset_us', 0), f'REDACTED_4485{visual_index}REDACTED_4498')
-            visual_duration = _time(visual.get('duration_us'), f'REDACTED_4485{visual_index}REDACTED_4499')
+                raise ProgramModelError(f'REDACTED_102{node_index}REDACTED_110{visual_index}REDACTED_100')
+            start = _time(visual.get('offset_us', 0), f'REDACTED_96{visual_index}REDACTED_111')
+            visual_duration = _time(visual.get('duration_us'), f'REDACTED_96{visual_index}REDACTED_112')
             end = min(start + visual_duration, duration_us)
             if start >= duration_us or end <= start:
-                raise ProgramModelError(f'REDACTED_4490{node_index}REDACTED_2952{visual_index}REDACTED_4500')
+                raise ProgramModelError(f'REDACTED_102{node_index}REDACTED_110{visual_index}REDACTED_113')
             layer = {'visual': visual, 'index': visual_index, 'start': start, 'end': end}
             layers.append(layer)
         segment['requires_visual_proof'] = any((str(layer['visual'].get('role', '')).strip() in {'proof', 'broll'} for layer in layers))
@@ -607,9 +607,9 @@ def compile_legacy_plan_programs(plan: dict[str, Any]) -> tuple[dict[str, Any], 
             legacy_role = str(visual.get('role', '')).strip()
             role = LEGACY_VISUAL_ROLE_MAP.get(legacy_role)
             if role is None:
-                raise ProgramModelError(f'REDACTED_4501{legacy_role}')
-            source_start = _time(visual.get('display_source_start_us', visual.get('source_start_us', 0)), f"REDACTED_4485{layer['index']}REDACTED_4427")
-            span = {'visual_span_id': f'REDACTED_4502{node_index + 1}-{layer_index + 1}', 'timeline_start_us': timeline_cursor + start, 'timeline_end_us': timeline_cursor + end, 'role': role, 'visual_candidate_id': _legacy_visual_identity(visual, 'visual_candidate_id', index=int(layer['index'])), 'visual_support_id': _legacy_visual_identity(visual, 'visual_support_id', index=int(layer['index'])), 'shot_family_id': _legacy_visual_identity(visual, 'shot_family_id', index=int(layer['index'])), 'source_path': str(visual.get('source_path') or visual.get('path') or '').strip(), 'source_start_us': source_start, 'source_end_us': source_start + (end - start), 'supports_audio_segment_ids': [segment_id], 'playback_rate': 1.0}
+                raise ProgramModelError(f'REDACTED_114{legacy_role}')
+            source_start = _time(visual.get('display_source_start_us', visual.get('source_start_us', 0)), f"REDACTED_96{layer['index']}REDACTED_38")
+            span = {'visual_span_id': f'REDACTED_115{node_index + 1}-{layer_index + 1}', 'timeline_start_us': timeline_cursor + start, 'timeline_end_us': timeline_cursor + end, 'role': role, 'visual_candidate_id': _legacy_visual_identity(visual, 'visual_candidate_id', index=int(layer['index'])), 'visual_support_id': _legacy_visual_identity(visual, 'visual_support_id', index=int(layer['index'])), 'shot_family_id': _legacy_visual_identity(visual, 'shot_family_id', index=int(layer['index'])), 'source_path': str(visual.get('source_path') or visual.get('path') or '').strip(), 'source_start_us': source_start, 'source_end_us': source_start + (end - start), 'supports_audio_segment_ids': [segment_id], 'playback_rate': 1.0}
             visual_spans.append(span)
         timeline_cursor += duration_us
     audio_program = {'schema_version': PROGRAM_SCHEMA_VERSION, 'program_type': 'audio_program', 'duration_us': timeline_cursor, 'segments': audio_segments, 'migration_source': 'legacy_plan_nodes'}
@@ -629,106 +629,106 @@ def audit_legacy_plan_structure(plan: dict[str, Any]) -> dict[str, Any]:
 
 def validate_visual_program(visual_program: dict[str, Any], audio_program: dict[str, Any]) -> dict[str, Any]:
     if visual_program.get('schema_version') != PROGRAM_SCHEMA_VERSION:
-        raise ProgramModelError('REDACTED_4503')
+        raise ProgramModelError('REDACTED_116')
     if visual_program.get('program_type') != 'visual_program':
-        raise ProgramModelError('REDACTED_4504')
+        raise ProgramModelError('REDACTED_117')
     duration_us = _time(visual_program.get('duration_us'), 'visual_program.duration_us')
     if duration_us != audio_program.get('duration_us'):
-        raise ProgramModelError('REDACTED_4505')
+        raise ProgramModelError('REDACTED_118')
     spans = visual_program.get('spans')
     if not isinstance(spans, list) or not spans:
-        raise ProgramModelError('REDACTED_4506')
+        raise ProgramModelError('REDACTED_119')
     audio_segments = {str(item.get('audio_segment_id', '')): item for item in audio_program.get('segments', []) if isinstance(item, dict)}
     span_ids: list[str] = []
     speaker_spans: list[dict[str, Any]] = []
     broll_spans: list[dict[str, Any]] = []
     for index, span in enumerate(spans):
-        span_id = _text(span.get('visual_span_id'), f'REDACTED_4507{index}REDACTED_4508')
+        span_id = _text(span.get('visual_span_id'), f'REDACTED_120{index}REDACTED_121')
         span_ids.append(span_id)
-        timeline_start = _time(span.get('timeline_start_us'), f'REDACTED_4509{span_id}REDACTED_4510')
-        timeline_end = _time(span.get('timeline_end_us'), f'REDACTED_4509{span_id}REDACTED_4511')
+        timeline_start = _time(span.get('timeline_start_us'), f'REDACTED_122{span_id}REDACTED_123')
+        timeline_end = _time(span.get('timeline_end_us'), f'REDACTED_122{span_id}REDACTED_124')
         if timeline_end <= timeline_start or timeline_end > duration_us:
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4512')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_125')
         role = str(span.get('role', '')).strip()
         if role not in VISUAL_ROLES:
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4513')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_126')
         if 'carrier_only' in span and (not isinstance(span['carrier_only'], bool)):
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4514')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_127')
         if span.get('carrier_only') is True and role != 'speaker_anchor':
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4515')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_128')
         for forbidden in ('voice_mode', 'audio_path', 'audio_segment_id', 'spoken_text'):
             if forbidden in span:
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4516{forbidden}REDACTED_4517')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_129{forbidden}REDACTED_130')
         span_rate = _visual_playback_rate(span)
         adjustment = span.get('playback_rate_adjustment')
         if adjustment is not None:
             if not isinstance(adjustment, dict) or adjustment.get('kind') != 'user_authorized_picture_multiplier' or (not str(adjustment.get('operation_id', '')).strip()) or (not str(adjustment.get('slot', '')).strip()) or (not str(adjustment.get('user_quote', '')).strip()):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4518')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_131')
             multiplier = adjustment.get('multiplier')
             base_rate = adjustment.get('base_playback_rate')
             if isinstance(multiplier, bool) or not isinstance(multiplier, (int, float)) or (not 0.5 <= float(multiplier) <= 2.0) or isinstance(base_rate, bool) or (not isinstance(base_rate, (int, float))) or (float(base_rate) <= 0) or (abs(float(base_rate) * float(multiplier) - span_rate) > max(PLAYBACK_RATE_TOLERANCE, 1e-06)):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4519')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_132')
         action_curve = span.get('speed_curve')
         freeze = span.get('freeze_frame')
         if freeze is not None:
             if role == 'speaker_anchor' or action_curve is not None or freeze.get('source_time_us') != span.get('source_start_us') or (freeze.get('source_end_us') != span.get('source_end_us')):
-                raise ProgramModelError('REDACTED_4520')
+                raise ProgramModelError('REDACTED_133')
         if action_curve is not None:
             if role == 'speaker_anchor':
-                raise ProgramModelError('REDACTED_4521')
+                raise ProgramModelError('REDACTED_134')
             from scripts.aheng_action_retime import curve_average
             if abs(curve_average(action_curve) - span_rate) > PLAYBACK_RATE_TOLERANCE:
-                raise ProgramModelError('REDACTED_4522')
-        candidate_id = _text(span.get('visual_candidate_id'), f'REDACTED_4509{span_id}REDACTED_4523')
-        support_id = _text(span.get('visual_support_id'), f'REDACTED_4509{span_id}REDACTED_4524')
-        family_id = _text(span.get('shot_family_id'), f'REDACTED_4509{span_id}REDACTED_4525')
+                raise ProgramModelError('REDACTED_135')
+        candidate_id = _text(span.get('visual_candidate_id'), f'REDACTED_122{span_id}REDACTED_136')
+        support_id = _text(span.get('visual_support_id'), f'REDACTED_122{span_id}REDACTED_137')
+        family_id = _text(span.get('shot_family_id'), f'REDACTED_122{span_id}REDACTED_138')
         supported = span.get('supports_audio_segment_ids')
         if not isinstance(supported, list) or not supported:
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4526')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_139')
         for audio_segment_id in supported:
             audio_segment = audio_segments.get(str(audio_segment_id))
             if audio_segment is None:
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4527')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_140')
             if not _overlaps(span, audio_segment):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4528{audio_segment_id}REDACTED_4529')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_141{audio_segment_id}REDACTED_142')
         actual_overlaps = {audio_segment_id for audio_segment_id, audio_segment in audio_segments.items() if _overlaps(span, audio_segment)}
         if {str(item) for item in supported} != actual_overlaps:
-            raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4530')
+            raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_143')
         if role == 'speaker_anchor':
             speaker_spans.append(span)
-            original_rates = {_playback_rate(audio_segments[str(item)].get('playback_rate'), 'REDACTED_4531') for item in supported if audio_segments[str(item)].get('mode') == 'original' and audio_segments[str(item)].get('visual_binding') != 'independent_voiceover'}
+            original_rates = {_playback_rate(audio_segments[str(item)].get('playback_rate'), 'REDACTED_144') for item in supported if audio_segments[str(item)].get('mode') == 'original' and audio_segments[str(item)].get('visual_binding') != 'independent_voiceover'}
             if original_rates and any((abs(span_rate - rate) > PLAYBACK_RATE_TOLERANCE for rate in original_rates)):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4532')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_145')
         else:
-            quick_recovery_slow_motion = span.get('REDACTED_2810') is True
+            quick_recovery_slow_motion = span.get('REDACTED_146') is True
             minimum_rate = BROLL_QUICK_RECOVERY_RATE_MIN if quick_recovery_slow_motion else BROLL_PLAYBACK_RATE_MIN
             if quick_recovery_slow_motion and (span.get('multi_dish_fast_cut') is not True or int(span['timeline_end_us']) - int(span['timeline_start_us']) > 1000000):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4533')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_147')
             if not (0 < span_rate <= BROLL_PLAYBACK_RATE_MAX + PLAYBACK_RATE_TOLERANCE and timeline_end - timeline_start <= picture_display_capacity_us(int(span['source_end_us']) - int(span['source_start_us']), minimum_rate=minimum_rate)) and action_curve is None and (freeze is None):
-                raise ProgramModelError(f'REDACTED_4509{span_id}REDACTED_4534{minimum_rate:.1f}REDACTED_2134{BROLL_PLAYBACK_RATE_MAX:.1f}REDACTED_4535')
+                raise ProgramModelError(f'REDACTED_122{span_id}REDACTED_148{minimum_rate:.1f}REDACTED_149{BROLL_PLAYBACK_RATE_MAX:.1f}REDACTED_150')
             broll_spans.append(span)
     duplicates = [item for item, count in Counter(span_ids).items() if count > 1]
     if duplicates:
-        raise ProgramModelError('REDACTED_4536' + ', '.join(sorted(duplicates)))
+        raise ProgramModelError('REDACTED_151' + ', '.join(sorted(duplicates)))
     if visual_program.get('visual_layout') == 'single_track':
         ordered = sorted(spans, key=lambda item: int(item['timeline_start_us']))
-        _ordered_contiguous_ranges(ordered, duration_us=duration_us, label='REDACTED_4537')
+        _ordered_contiguous_ranges(ordered, duration_us=duration_us, label='REDACTED_152')
         if any((span.get('carrier_only') is True for span in ordered)):
-            raise ProgramModelError('REDACTED_4538')
+            raise ProgramModelError('REDACTED_153')
         return visual_program
     ordered_speaker_spans = sorted(speaker_spans, key=lambda item: (int(item['timeline_start_us']), int(item['timeline_end_us'])))
     if not ordered_speaker_spans:
-        raise ProgramModelError('REDACTED_4539')
-    _ordered_contiguous_ranges(ordered_speaker_spans, duration_us=duration_us, label='REDACTED_4540')
+        raise ProgramModelError('REDACTED_154')
+    _ordered_contiguous_ranges(ordered_speaker_spans, duration_us=duration_us, label='REDACTED_155')
     upper_spans = sorted([span for span in spans if span.get('role') != 'speaker_anchor'], key=lambda item: (int(item['timeline_start_us']), int(item['timeline_end_us'])))
     upper_cursor = 0
     for span in upper_spans:
         start = int(span['timeline_start_us'])
         end = int(span['timeline_end_us'])
         if start < upper_cursor:
-            raise ProgramModelError('REDACTED_4541')
+            raise ProgramModelError('REDACTED_156')
         if end > duration_us:
-            raise ProgramModelError('REDACTED_4542')
+            raise ProgramModelError('REDACTED_157')
         upper_cursor = end
     upper_ranges = [(int(span['timeline_start_us']), int(span['timeline_end_us'])) for span in upper_spans]
     for speaker in speaker_spans:
@@ -737,7 +737,7 @@ def validate_visual_program(visual_program: dict[str, Any], audio_program: dict[
         start = int(speaker['timeline_start_us'])
         end = int(speaker['timeline_end_us'])
         if _covered_duration_us(start, end, upper_ranges) != end - start:
-            raise ProgramModelError(f"REDACTED_4543{speaker.get('visual_span_id')} {start}-{end}")
+            raise ProgramModelError(f"REDACTED_158{speaker.get('visual_span_id')} {start}-{end}")
     for audio_segment_id, audio_segment in audio_segments.items():
         if audio_segment.get('mode') != 'original':
             continue
@@ -745,67 +745,67 @@ def validate_visual_program(visual_program: dict[str, Any], audio_program: dict[
         roles = {str(span.get('role', '')) for span in overlapping}
         proof_required = audio_segment.get('requires_visual_proof') is True
         if proof_required and 'proof' not in roles:
-            raise ProgramModelError(f'REDACTED_4470{audio_segment_id}REDACTED_4544')
+            raise ProgramModelError(f'REDACTED_81{audio_segment_id}REDACTED_159')
         if proof_required and len(overlapping) < 2:
-            raise ProgramModelError(f'REDACTED_4470{audio_segment_id}REDACTED_4545')
+            raise ProgramModelError(f'REDACTED_81{audio_segment_id}REDACTED_160')
     return visual_program
 
 def validate_plan_program_projection(plan: dict[str, Any], *, programs_prevalidated: bool=False) -> dict[str, Any]:
     audio_program = plan.get('audio_program')
     visual_program = plan.get('visual_program')
     if not isinstance(audio_program, dict) or not isinstance(visual_program, dict):
-        raise ProgramModelError('REDACTED_4546')
+        raise ProgramModelError('REDACTED_161')
     if not programs_prevalidated:
         validate_audio_program_structure(audio_program)
         validate_visual_program(visual_program, audio_program)
     nodes = plan.get('nodes')
     segments = audio_program['segments']
     if not isinstance(nodes, list) or len(nodes) != len(segments):
-        raise ProgramModelError('REDACTED_4547')
+        raise ProgramModelError('REDACTED_162')
     for index, (node, segment) in enumerate(zip(nodes, segments, strict=True)):
         if int(node.get('information_hold_us', 0)) != 0:
-            raise ProgramModelError('REDACTED_4548')
+            raise ProgramModelError('REDACTED_163')
         voice = node.get('voice')
         if not isinstance(voice, dict):
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4489')
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_101')
         if node.get('visuals') not in (None, []):
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4550')
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_165')
         duration = int(segment['timeline_end_us']) - int(segment['timeline_start_us'])
         if voice.get('duration_us') != duration:
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4551')
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_166')
         if node.get('text') != segment.get('text'):
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4552')
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_167')
         if voice.get('mode') != segment.get('mode'):
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4553')
-        segment_rate = _playback_rate(segment.get('playback_rate'), 'REDACTED_4531')
-        if abs(_playback_rate(voice.get('playback_rate'), 'REDACTED_4554') - segment_rate) > PLAYBACK_RATE_TOLERANCE:
-            raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4555')
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_168')
+        segment_rate = _playback_rate(segment.get('playback_rate'), 'REDACTED_144')
+        if abs(_playback_rate(voice.get('playback_rate'), 'REDACTED_169') - segment_rate) > PLAYBACK_RATE_TOLERANCE:
+            raise ProgramModelError(f'REDACTED_164{index}REDACTED_170')
         if segment.get('mode') in {'original', LOCATION_SOUND_MODE}:
             if voice.get('source_start_us') != segment.get('source_start_us'):
-                raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4556')
+                raise ProgramModelError(f'REDACTED_164{index}REDACTED_171')
             if voice.get('source_ranges') != segment.get('source_ranges'):
-                raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4557')
+                raise ProgramModelError(f'REDACTED_164{index}REDACTED_172')
             if voice.get('pause_cleanup') != segment.get('pause_cleanup'):
-                raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4558')
+                raise ProgramModelError(f'REDACTED_164{index}REDACTED_173')
             source_id = str(segment.get('source_id', '')).replace('\\', '/').casefold()
             voice_path = str(voice.get('path', '')).replace('\\', '/').casefold()
             if not voice_path or not voice_path.endswith(source_id):
-                raise ProgramModelError(f'REDACTED_4549{index}REDACTED_4559')
+                raise ProgramModelError(f'REDACTED_164{index}REDACTED_174')
     for index, span in enumerate(visual_program['spans']):
         for field in ('path', 'framing', 'color_grade', 'audio_policy'):
             if field not in span:
-                raise ProgramModelError(f'REDACTED_4507{index}REDACTED_4560{field}')
+                raise ProgramModelError(f'REDACTED_120{index}REDACTED_175{field}')
         if span.get('audio_policy') != 'mute' and (not (span.get('audio_policy') == 'visible_ambience' and 0 < float(span.get('volume', 0)) <= 2)):
-            raise ProgramModelError('REDACTED_4561')
+            raise ProgramModelError('REDACTED_176')
         clip_duration = int(span['timeline_end_us']) - int(span['timeline_start_us'])
         rate = _visual_playback_rate(span)
         source_start = int(span.get('display_source_start_us', span.get('source_start_us', 0)))
         source_end = span.get('source_end_us')
         required_source_duration = round(clip_duration * rate)
         if isinstance(source_end, int) and source_end - source_start + MEDIA_BOUNDARY_TOLERANCE_US < required_source_duration:
-            raise ProgramModelError(f'REDACTED_4507{index}REDACTED_4562')
+            raise ProgramModelError(f'REDACTED_120{index}REDACTED_177')
     if int(plan.get('rhythm', {}).get('min_gap_us', 0)) != 0:
-        raise ProgramModelError('REDACTED_4563')
+        raise ProgramModelError('REDACTED_178')
     return plan
 
 def compile_visual_runtime_schedule(plan: dict[str, Any]) -> list[dict[str, Any]]:
@@ -819,12 +819,12 @@ def compile_visual_runtime_schedule(plan: dict[str, Any]) -> list[dict[str, Any]
             canonical_mapping = build_source_timeline_mapping(mapping)
             canonical_span_mapping = build_source_timeline_mapping(span)
             if canonical_mapping != canonical_span_mapping:
-                raise ProgramModelError(f"REDACTED_4509{span.get('visual_span_id')}REDACTED_4564")
+                raise ProgramModelError(f"REDACTED_122{span.get('visual_span_id')}REDACTED_179")
             source_start = canonical_mapping['source_start_us']
             source_end = canonical_mapping['source_end_us']
             playback_rate = canonical_mapping['playback_rate']
             if abs(playback_rate - _visual_playback_rate(span)) > PLAYBACK_RATE_TOLERANCE:
-                raise ProgramModelError(f"REDACTED_4509{span.get('visual_span_id')}REDACTED_4565")
+                raise ProgramModelError(f"REDACTED_122{span.get('visual_span_id')}REDACTED_180")
         else:
             playback_rate = _visual_playback_rate(span)
             source_start = int(span.get('display_source_start_us', span.get('source_start_us', 0)))
@@ -835,10 +835,12 @@ def compile_visual_runtime_schedule(plan: dict[str, Any]) -> list[dict[str, Any]
 def validate_registered_original_speech_rate(audio_program: dict[str, Any], visual_program: dict[str, Any], operation: dict[str, Any], slot: str) -> None:
     authorization = original_speech_rate_authorization(operation, slot)
     if audio_program.get('original_rate_authorization') != authorization:
-        raise ProgramModelError('REDACTED_4566')
-    validate_required_speech_playback_rate(audio_program, visual_program, required_rate=float((authorization or {}).get('rate', DEFAULT_SPEECH_PLAYBACK_RATE)))
+        raise ProgramModelError('REDACTED_181')
+    sheet = operation.get('revision_context', {}).get('reference_sheet', {})
+    normal_voice = slot in operation.get('scope_slots', []) and sheet.get('voice_rate') == 1.0 and (operation.get('kind') == 'visual') and bool(sheet.get('sha256'))
+    validate_required_speech_playback_rate(audio_program, visual_program, normal_voice=normal_voice, required_rate=float((authorization or {}).get('rate', DEFAULT_SPEECH_PLAYBACK_RATE)))
 
-def validate_required_speech_playback_rate(audio_program: dict[str, Any], visual_program: dict[str, Any], *, required_rate: float=DEFAULT_SPEECH_PLAYBACK_RATE) -> None:
+def validate_required_speech_playback_rate(audio_program: dict[str, Any], visual_program: dict[str, Any], *, required_rate: float=DEFAULT_SPEECH_PLAYBACK_RATE, normal_voice: bool=False) -> None:
     for segment in audio_program.get('segments', []):
         if not isinstance(segment, dict):
             continue
@@ -847,15 +849,15 @@ def validate_required_speech_playback_rate(audio_program: dict[str, Any], visual
             continue
         if segment.get('mode') == 'silent':
             continue
-        segment_required_rate = required_speech_rate('tts', str(segment.get('tts_backend', ''))) if segment.get('mode') == 'tts' else required_rate
-        if 'playback_rate' not in segment or abs(_playback_rate(segment.get('playback_rate'), 'REDACTED_4531') - segment_required_rate) > PLAYBACK_RATE_TOLERANCE:
-            raise ProgramModelError(f"REDACTED_4437{segment.get('audio_segment_id')}REDACTED_4567{segment_required_rate}REDACTED_4568")
+        segment_required_rate = (1.0 if normal_voice else required_speech_rate('tts', str(segment.get('tts_backend', '')))) if segment.get('mode') == 'tts' else required_rate
+        if 'playback_rate' not in segment or abs(_playback_rate(segment.get('playback_rate'), 'REDACTED_144') - segment_required_rate) > PLAYBACK_RATE_TOLERANCE:
+            raise ProgramModelError(f"REDACTED_48{segment.get('audio_segment_id')}REDACTED_182{segment_required_rate}REDACTED_183")
     for span in visual_program.get('spans', []):
         if not isinstance(span, dict) or span.get('role') != 'speaker_anchor':
             continue
         overlapping_original = any((isinstance(segment, dict) and segment.get('mode') == 'original' and (segment.get('visual_binding') != 'independent_voiceover') and _overlaps(span, segment) for segment in audio_program.get('segments', [])))
-        if overlapping_original and ('playback_rate' not in span or abs(_playback_rate(span.get('playback_rate'), 'REDACTED_4569') - required_rate) > PLAYBACK_RATE_TOLERANCE):
-            raise ProgramModelError(f"REDACTED_4509{span.get('visual_span_id')}REDACTED_4570{required_rate}REDACTED_4568")
+        if overlapping_original and ('playback_rate' not in span or abs(_playback_rate(span.get('playback_rate'), 'REDACTED_184') - required_rate) > PLAYBACK_RATE_TOLERANCE):
+            raise ProgramModelError(f"REDACTED_122{span.get('visual_span_id')}REDACTED_185{required_rate}REDACTED_183")
 
 def analyze_program_structure(audio_program: dict[str, Any], visual_program: dict[str, Any], *, preserve_prepared_take_continuity: bool=False) -> dict[str, Any]:
     audio_segments = audio_program.get('segments', [])
@@ -869,9 +871,9 @@ def analyze_program_structure(audio_program: dict[str, Any], visual_program: dic
         overlapping = [span for span in spans if isinstance(span, dict) and _overlaps(span, segment)]
         roles = [str(span.get('role', '')) for span in overlapping]
         if len(set(roles)) == 1 and (not pure_one_take) and (not preserve_prepared_take_continuity) and (int(segment.get('timeline_end_us', 0)) - int(segment.get('timeline_start_us', 0)) > MAXIMUM_VISIBLE_SHOT_DURATION_US):
-            risks.append(f'{segment_id}REDACTED_4571')
+            risks.append(f'{segment_id}REDACTED_186')
     visual_boundaries = {int(span.get('timeline_end_us', -1)) for span in spans if isinstance(span, dict) and span.get('role') != 'speaker_anchor'}
     audio_boundaries = {int(segment.get('timeline_end_us', -1)) for segment in audio_segments[:-1] if isinstance(segment, dict)}
     if visual_boundaries and visual_boundaries <= audio_boundaries:
-        risks.append('REDACTED_4572')
+        risks.append('REDACTED_187')
     return {'passed': not risks, 'risks': risks}
