@@ -5676,6 +5676,31 @@ def _audible_accent(voice, sound, gain):
     headroom = 10 ** (-15 / 20) / float(np.max(np.abs(sound)))
     return max(gain, min(1.0, headroom, speech * 10 ** (-15 / 20) / hit))
 
+def _apply_quiet_caption_style(spec, clock, mark, node_ranges):
+    expression = mark.get('expression', {})
+    name = expression.get('quiet_style_id')
+    if name is None:
+        return
+    if not (expression.get('quiet_caption') and expression.get('caption_only_callout') and expression.get('reviewed') and isinstance(name, str)):
+        raise ProjectControlError('REDACTED_QUIET')
+    from scripts.aheng_editing_model import native_ordinary_caption_styles
+    style = native_ordinary_caption_styles().get(name)
+    if not style or style.get('text_animations') or style.get('intro_animation'):
+        raise ProjectControlError('REDACTED_QUIET')
+    units = [c for c in clock if c['start_us'] == mark['caption_start'] and c['text'] == mark['word'] and (c['end_us'] <= mark['right'])]
+    if len(units) != 1:
+        raise ProjectControlError('REDACTED_QUIET')
+    c = units[0]
+    origin = node_ranges[c['node']]['start_us'] if node_ranges else 0
+    left, right = (c['start_us'] - origin, c['end_us'] - origin)
+    choices = [b for b in spec.get('phrase_bindings', []) if b['node'] == c['node'] and b['node_offset_start_us'] == left and (b['node_offset_end_us'] == right)]
+    if len(choices) != 1:
+        raise ProjectControlError('REDACTED_QUIET')
+    binding = choices[0]
+    selected = {k: copy.deepcopy(style[k]) for k in ('font_resource', 'text_style', 'font_size', 'shadow', 'border') if k in style}
+    selected['clip_settings'] = copy.deepcopy(binding['style']['clip_settings'])
+    binding.update(native_style_id=name, style=selected, emphasis_text='', emphasis_color=copy.deepcopy(mark['color']), emphasis_scale=1.0)
+
 def bind_sentence_accents(plan, package_root, key):
     import hashlib
     import av
@@ -5830,6 +5855,8 @@ def bind_sentence_accents(plan, package_root, key):
                 style['clip_settings']['transform_y'] = -0.266
                 style['border'] = dict(alpha=0.94, width=24, color=[0.06, 0.035, 0.015])
                 style.setdefault('style', {})['size'] = min(style.get('style', {}).get('size', 13.5), 13.5)
+        for mark in rows:
+            _apply_quiet_caption_style(spec, clock, mark, pk['sentence_accents'].get('node_ranges'))
 
 def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_factory: Callable[..., Any] | None=None, draft_module: Any=None, package_gate: Callable[[Path, str], Any] | None=None, project_registrar: Callable[[str, str, Path, Path], Any] | None=None, parent_audit: dict[str, Any] | None=None) -> tuple[DraftTransaction, dict[str, Any]]:
     parent_validated = isinstance(parent_audit, dict)
