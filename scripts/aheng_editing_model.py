@@ -153,12 +153,129 @@ def _used_packaging_schema(schema):
     schema['REDACTED_27'] = {key: value for key, value in definitions.items() if key in used}
     return schema
 
-def expression_planning_task(task):
+def select_joint_execution(options, *, binding):
+    from scripts.aheng_trained_editing import load_joint_comparison
+    from scripts.aheng_joint_transfer import rank_bundles
+    model = load_joint_comparison(binding)
+    for option in options:
+        comparison = option['plan']['comparison']
+        if comparison.get('comparison') is not True or comparison['spoken_sha'] != option['speech_sha'] or len(option['events']) != len(option['plan']['packaging']['performance']['caption_clock']):
+            raise ValueError('REDACTED_300')
+        for observation, line in zip(option['events'], option['plan']['packaging']['performance']['caption_clock']):
+            if observation['inputs']['spoken'] != line['text'] or any((observation[k] != line[k] for k in ('start_us', 'end_us'))):
+                raise ValueError('REDACTED_301')
+    plan, trace = rank_bundles(options, model)
+    trace.update(stage=model['stage'], production_consumer=model['production_consumer'], model_sha256=binding['sha256'], usage=model['usage'])
+    return (plan, trace)
+
+def demonstration_media(clip, *, start_us, end_us, role, rate=12, width=270, height=480):
+    import av
+    import numpy as np
+    if role not in ('reference', 'source') or not 0 <= start_us < end_us or rate <= 0:
+        raise ValueError('REDACTED_302')
+    path = Path(clip).resolve(strict=True)
+    frames, pts = ([], [])
+    with av.open(str(path)) as container:
+        stream = container.streams.video[0]
+        stream.thread_count = 2
+        if start_us:
+            container.seek(int(start_us / 1000000.0 / stream.time_base), stream=stream)
+        for frame in container.decode(stream):
+            if frame.pts is None:
+                continue
+            time = round(frame.time * 1000000.0)
+            if time >= end_us:
+                break
+            if time < start_us + round(len(pts) * 1000000.0 / rate):
+                continue
+            angle = int(frame.rotation)
+            w, h = (height, width) if abs(angle) == 90 else (width, height)
+            bgr = frame.to_ndarray(width=w, height=h, format='bgr24')
+            frames.append(np.rot90(bgr, angle // 90) if angle else bgr)
+            pts.append(time)
+    if len(pts) < 2 or any((a >= b for a, b in zip(pts, pts[1:]))):
+        raise ValueError('REDACTED_303')
+    sr = 24000
+    audio = np.empty(0, dtype=np.float32)
+    samples = 0
+    with av.open(str(path)) as container:
+        if container.streams.audio:
+            stream = container.streams.audio[0]
+            stream.thread_count = 1
+            if start_us > 100000:
+                container.seek(int((start_us - 100000) / 1000000.0 / stream.time_base), stream=stream)
+            res = av.AudioResampler(format='flt', layout='mono', rate=sr)
+            audio = np.zeros(round((end_us - start_us) * sr / 1000000.0), np.float32)
+
+            def copy_sample(chunk):
+                if chunk.pts is None:
+                    return 0
+                pos = round((chunk.time - start_us / 1000000.0) * sr)
+                z = chunk.to_ndarray().reshape(-1)
+                a, b = (max(-pos, 0), min(len(z), len(audio) - pos))
+                if b <= a:
+                    return 0
+                audio[pos + a:pos + b] = z[a:b]
+                return b - a
+            for frame in container.decode(stream):
+                if frame.time is not None and frame.time > end_us / 1000000.0 + 0.05:
+                    break
+                for chunk in res.resample(frame):
+                    samples += copy_sample(chunk)
+            for chunk in res.resample(None):
+                samples += copy_sample(chunk)
+    if role == 'reference' and (not samples):
+        raise ValueError('REDACTED_304')
+    return dict(source=str(path), source_size=path.stat().st_size, role=role, frames=np.stack(frames), pts=np.array(pts, dtype=np.int64) / 1000000.0, audio=audio, samples=samples, sample_rate=sr, lo=start_us / 1000000.0, hi=end_us / 1000000.0)
+
+def demonstration_inputs(reference, raw_clips, speech, words, *, reference_events, encoder):
+    import numpy as np
+
+    def evidence(m, role):
+        f, p = (m['frames'], m['pts'])
+        if len(f) < 2 or len(f) != len(p) or (not np.all(np.diff(p) > 0)) or (p[0] < m['lo'] - 1e-06) or (p[-1] >= m['hi']) or (m.get('role', role) != role):
+            raise ValueError('REDACTED_305')
+        x = m['audio']
+        if role == 'reference' and (not m['samples'] or not len(x)):
+            raise ValueError('REDACTED_306')
+        return encoder(source=str(m['source']), frames=f, pts=p, audio=x, sample_rate=int(m['sample_rate']), start=float(m['lo']), end=float(m['hi']), role=role)
+    if not words or not len(speech['audio']):
+        raise ValueError('REDACTED_307')
+    anchors = [{k: w[k] for k in ('id', 'text', 'start_us', 'end_us')} for w in words]
+    if not all((0 <= w['start_us'] < w['end_us'] for w in anchors)):
+        raise ValueError('REDACTED_308')
+    observed = evidence(reference, 'reference')
+    candidates = {}
+    for key, raw in raw_clips:
+        if Path(str(raw['source'])).resolve() == Path(str(reference['source'])).resolve() or key in candidates:
+            raise ValueError('REDACTED_309')
+        candidates[key] = evidence(raw, 'source')
+    if not candidates:
+        raise ValueError('REDACTED_310')
+    return {'demonstration': observed, 'source_candidates': candidates, 'reference_events': reference_events, 'semantic_anchor_ids': [a['id'] for a in anchors], 'speech': {'clock': anchors, 'audio': speech['audio'], 'sample_rate': int(speech['sample_rate'])}}
+
+def joint_sound_bindings(task, planned):
+    if not task.get('joint_choice'):
+        raise ValueError('REDACTED_311')
+    events = planned['slot_packaging'][task['slot']]['events']
+    answer = {'sound_bindings': {str(i): {k: e[k] for k in PACKAGING_SOUND_FIELDS} for i, e in enumerate(events) if _event_sound_schema(task, e['kind'])}}
+    return apply_packaging_sound_bindings(task, planned, answer)
+
+def expression_planning_task(task, *, joint_inputs=None):
+    if joint_inputs is not None:
+        slot = task['slot']
+        request = copy.deepcopy(task['model_input'])
+        expression = request['packaging'][slot]
+        if not expression.get('sound_catalog') or not joint_inputs.get('semantic_anchor_ids'):
+            raise ValueError('REDACTED_312')
+        expression['joint_inputs'] = joint_inputs
+        request['task'] = 'REDACTED_313'
+        return {**task, 'model_input': request, 'joint_choice': True, 'decision_stage': 'content_package_expression_planning', 'production_consumer': 'scripts.aheng_editing_model.sound_binding_task'}
     slot = task['slot']
     request = copy.deepcopy(task['model_input'])
     request.pop('expression_sound_usage_reference', None)
     request['packaging'][slot].pop('sound_catalog', None)
-    request['task'] = 'REDACTED_30'
+    request['task'] = 'REDACTED_314'
     schema = copy.deepcopy(task['output_schema'])
 
     def without_sound(value):
@@ -175,6 +292,7 @@ def expression_planning_task(task):
                 without_sound(item)
     without_sound(schema)
     return {**task, 'model_input': request, 'output_schema': _used_packaging_schema(schema), 'decision_stage': 'content_package_expression_planning', 'production_consumer': 'scripts.aheng_editing_model.sound_binding_task'}
+
 
 def _event_sound_schema(task, kind):
     schema, slot = (task['output_schema'], task['slot'])
@@ -267,6 +385,10 @@ def apply_packaging_sound_bindings(task, planned, answer):
     Draft202012Validator(binding['output_schema']).validate(answer)
     result = copy.deepcopy(planned)
     for index, fields in answer['sound_bindings'].items():
+        if task.get('joint_choice'):
+            event = planned['slot_packaging'][task['slot']]['events'][int(index)]
+            if any((event.get(k) != fields.get(k) for k in PACKAGING_SOUND_FIELDS)):
+                raise ValueError('REDACTED_315')
         result['slot_packaging'][task['slot']]['events'][int(index)].update(fields)
     Draft202012Validator(task['output_schema']).validate(result)
     return result

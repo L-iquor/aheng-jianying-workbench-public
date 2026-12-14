@@ -3644,6 +3644,117 @@ def ordinary_caption_native_kwargs(spec, base_dir, draft_module):
         kwargs['shadow'] = draft_module.TextShadow(**spec['shadow'])
     return kwargs
 
+def _is_spoken_layer(item):
+    return item.get('render_mode') == 'styled_text' and 'layers' in (item.get('joint_presentation') or {})
+
+def spoken_layer_items(plan, node_index):
+    items = plan.get('packaging', {}).get('native_templates', {}).get('items', [])
+    rows = {}
+    for item in items:
+        if not _is_spoken_layer(item) or item['node'] != node_index:
+            continue
+        key = (item['offset_us'], item['offset_us'] + item['duration_us'])
+        if key in rows:
+            raise ProjectControlError('REDACTED_873')
+        rows[key] = item
+    return rows
+
+def _layered_spoken_caption(project, draft_module, item, caption, base_dir, track_name):
+    layers = item['joint_presentation']['layers']
+    text = caption['text']
+    start, end = (int(caption['start_us']), int(caption['end_us']))
+    if not layers or ''.join((a['text'] for a in layers)) != text:
+        raise ProjectControlError('REDACTED_874')
+    script = project.script
+    built = []
+    for index, run in enumerate(layers):
+        name = track_name if not index else f'{track_name}REDACTED_875{index:02d}'
+        left = start + int(run.get('offset_us', 0))
+        right = start + int(run.get('end_us', end - start))
+        duration = right - left
+        if not (start <= left < right <= end and run['text'].strip()):
+            raise ProjectControlError('REDACTED_876')
+        size, x, y, angle = (float(run[k]) for k in ('size', 'x', 'y', 'rotation'))
+        if not (4 <= size <= 34 and 0.04 <= x <= 0.96 and (1 / 3 <= y <= 2 / 3) and (abs(angle) <= 45)):
+            raise ProjectControlError('REDACTED_877')
+        font = run.get('font_resource', item['font_resource'])
+        if not font.get('id') or not _resolve_path(font['path'], base_dir, 'REDACTED_878').is_file() or 'REDACTED_879' in str(font) or ('native_banner_red_warmwhite' in str(font)):
+            raise ProjectControlError('REDACTED_880')
+        spec = dict(font_resource=font, shadow=dict(color=(0.028, 0.018, 0.012), alpha=0.88, distance=float(run.get('shadow', 5.0)), diffuse=9.0, angle=-55.0))
+        style = draft_module.TextStyle(size=size, color=tuple(run['ink']), bold=bool(run.get('bold')), align=1, letter_spacing=int(run.get('spacing', 0)))
+        segment = draft_module.TextSegment(run['text'], draft_module.trange(left, duration), style=style, border=draft_module.TextBorder(width=float(run['stroke']), color=tuple(run['edge'])), clip_settings=draft_module.ClipSettings(transform_x=2 * x - 1, transform_y=1 - 2 * y, rotation=angle), **ordinary_caption_native_kwargs(spec, base_dir, draft_module))
+        if run.get('intro'):
+            segment.add_animation(getattr(draft_module.TextIntro, run['intro']), min(int(run.get('intro_us', 155000)), duration // 4))
+        for prop, frames in run.get('keyframes', {}).items():
+            if prop not in ('uniform_scale', 'position_x', 'position_y', 'rotation'):
+                raise ProjectControlError('REDACTED_881')
+            previous = -1
+            for offset, value in frames:
+                if not previous < offset <= duration:
+                    raise ProjectControlError('REDACTED_882')
+                if prop == 'uniform_scale' and (not 0.35 <= value <= 1.34) or (prop == 'position_x' and (not -0.92 <= value <= 0.92)) or (prop == 'position_y' and (not -1 / 3 <= value <= 1 / 3)) or (prop == 'rotation' and (not -45 <= value <= 45)):
+                    raise ProjectControlError('REDACTED_883')
+                segment.add_keyframe(getattr(draft_module.KeyframeProperty, prop), int(offset), float(value))
+                previous = offset
+        built.append((name, segment))
+    for name, segment in built:
+        if name not in script.tracks:
+            script.add_track(draft_module.TrackType.text, name)
+        script.add_segment(segment, name)
+    return [s for _, s in built]
+
+def add_joint_caption(project, draft_module, item, caption, *, base_dir, track_name):
+    text, key = (caption['text'], item['text'])
+    if not text or not key or key not in text:
+        raise ProjectControlError('REDACTED_884')
+    shape = item['joint_presentation']
+    if 'layers' in shape:
+        return _layered_spoken_caption(project, draft_module, item, caption, base_dir, track_name)
+    start, end = (int(caption['start_us']), int(caption['end_us']))
+    at = int(shape.get('reveal_us', start))
+    if not start <= at < end:
+        raise ProjectControlError('REDACTED_885')
+    begin = text.index(key)
+    if not begin:
+        at = start
+    ratio = float(shape['ratio'])
+    if not 1 <= ratio <= 2.4:
+        raise ProjectControlError('REDACTED_886')
+    layout = dict(item['clip_settings'])
+    y = (1.0 - float(layout.get('transform_y', 0.0))) / 2.0
+    if not 1 / 3 <= y <= 2 / 3:
+        raise ProjectControlError('REDACTED_887')
+    split = int(shape.get('line_break', 0))
+    if split and (not 0 < split < len(text) or begin < split < begin + len(key)):
+        raise ProjectControlError('REDACTED_888')
+    lines = [text[:split], text[split:]] if split else [text]
+    width = max((len(row) + (ratio - 1.0) * (len(key) if key in row else 0) for row in lines))
+    size = min(float(shape.get('size', 12.6)), 95.0 / width)
+    if not 4 <= size <= 18 or abs(float(layout.get('transform_x', 0))) > 0.52:
+        raise ProjectControlError('REDACTED_889')
+    spec = dict(font_resource=item['font_resource'], style=dict(size=size), shadow=dict(color=(0.025, 0.018, 0.012), alpha=0.88, distance=5.0, diffuse=10.0, angle=-55.0))
+    emitted = []
+    for lo, hi, line, focus in ((start, at, text[:begin], False), (at, end, text, True)):
+        if lo >= hi:
+            continue
+        if focus:
+            if split:
+                line = line[:split] + '\n' + line[split:]
+            index = begin + int(bool(split and begin >= split))
+            spec['emphasis_range'] = dict(start=index, end=index + len(key), text_length=len(line), color=tuple(item['text_style']['color']), scale=ratio)
+        elif split and split < len(line):
+            line = line[:split] + '\n' + line[split:]
+        bindings = ordinary_caption_native_kwargs(spec, base_dir, draft_module)
+        style = draft_module.TextStyle(size=size, color=tuple(shape['base_color']), bold=bool(shape.get('bold', False)), align=1)
+        segment = draft_module.TextSegment(line, draft_module.trange(lo, hi - lo), style=style, border=draft_module.TextBorder(width=float(shape.get('stroke', 31)), color=(0.032, 0.023, 0.02)), clip_settings=draft_module.ClipSettings(**layout), **bindings)
+        if focus:
+            intro = item.get('intro_animation')
+            if intro:
+                segment.add_animation(getattr(draft_module.TextIntro, intro['name']), min(int(intro['duration_us']), int((hi - lo) * 0.32)))
+        project.script.add_segment(segment, track_name)
+        emitted.append(segment)
+    return emitted
+
 def apply_native_text_animations(segment, item, duration, draft_module, *, base_dir=None, fit_caption_window=False):
     fades = item.get('text_fades')
     if fades is not None:
@@ -6065,10 +6176,18 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
             if voice_spec['mode'] in {'tts', 'original'} and node.get('show_caption', True) is False:
                 raise ProjectControlError(f'REDACTED_167{node_index}REDACTED_834')
             pieces = _validated_node_caption_pieces(node, preserve_punctuation=bool(node_caption_spec.get('preserve_punctuation', False)))
+            joint_rows = spoken_layer_items(plan, node_index)
             caption_ranges = _display_caption_unit_ranges(node, duration_us, preserve_punctuation=bool(node_caption_spec.get('preserve_punctuation', False)), base_dir=base_dir, plan=plan, node_index=node_index) if pieces else []
             for piece_index, (piece, (start_us, end_us)) in enumerate(zip(pieces, caption_ranges, strict=True)):
                 piece_start = cursor + start_us
                 piece_end = cursor + end_us
+                if (start_us, end_us) in joint_rows:
+                    item = joint_rows.pop((start_us, end_us))
+                    clock = dict(start_us=piece_start, end_us=piece_end, text=piece, node=node_index, piece_index=piece_index)
+                    add_joint_caption(project, draft_module, item, clock, base_dir=base_dir, track_name=tracks['captions'])
+                    caption_timeline.append(clock)
+                    caption_count += 1
+                    continue
                 piece_caption_spec = ordinary_caption_piece_spec(node_caption_spec, node_index, start_us, end_us, piece)
                 for mark in plan.get('packaging', {}).get('sentence_accents', {}).get('rows', []):
                     word = mark['word']
@@ -6122,6 +6241,8 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
                     caption_segments.append(caption_segment)
                 caption_timeline.append({'start_us': piece_start, 'end_us': piece_end, 'text': piece, 'node': node_index, 'piece_index': piece_index})
                 caption_count += 1
+            if joint_rows:
+                raise ProjectControlError('REDACTED_890')
             node_end = cursor + node_duration_us
             if native_visual_program is not None:
                 visual_items = []
@@ -6365,7 +6486,7 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
                 remaining_outro -= clip_duration
                 target_cursor += clip_duration
         pending_pulses = []
-        result['native_styled_texts'] = apply_native_styled_texts(project, draft_module, [item for item in packaging.get('native_templates', {}).get('items', []) if item.get('render_mode') == 'styled_text'], node_ranges, packaging.get('performance', {}).get('titles', ()), accents=accents, pending_pulses=pending_pulses if packaging.get('performance') else None)
+        result['native_styled_texts'] = apply_native_styled_texts(project, draft_module, [item for item in packaging.get('native_templates', {}).get('items', []) if item.get('render_mode') == 'styled_text' and not _is_spoken_layer(item)], node_ranges, packaging.get('performance', {}).get('titles', ()), accents=accents, pending_pulses=pending_pulses if packaging.get('performance') else None)
         if packaging.get('voice_treatments'):
             from .voice_treatment import apply_voice_treatments, voice_treatment_windows
             result['voice_treatments'] = apply_voice_treatments(project, draft_module, tracks['voice'], voice_treatment_windows(packaging, node_ranges), execution_assets_dir / 'REDACTED_865')

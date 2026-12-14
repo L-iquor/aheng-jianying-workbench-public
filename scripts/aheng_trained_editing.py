@@ -12,6 +12,21 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+def load_joint_comparison(binding):
+    from scripts.aheng_joint_transfer import BUNDLE_COLUMNS
+    from math import isfinite
+    stage = 'content_package_expression_planning'
+    consumer = 'scripts.aheng_editing_model.select_joint_execution'
+    if binding.get('usage') != 'comparison_only' or binding.get('stage') != stage or binding.get('production_consumer') != consumer:
+        raise ValueError('REDACTED_48')
+    raw = Path(binding['path']).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != binding['sha256']:
+        raise ValueError('REDACTED_49')
+    model = json.loads(raw)
+    if model.get('method') != 'joint_event_pair_logistic' or any((model.get(k) != binding[k] for k in ('stage', 'usage', 'production_consumer'))) or tuple(model.get('columns', ())) != BUNDLE_COLUMNS or (len(model.get('weights', ())) != len(BUNDLE_COLUMNS)) or (not all((type(x) in (float, int) and isfinite(x) for x in model['weights']))) or set(model['training_sources']) & set(model['development_sources']):
+        raise ValueError('REDACTED_50')
+    return model
+
 def editing_decision_stage(work_identity):
     work = work_identity or {}
     component = {'expression': 'content_package_expression_planning', 'sound': 'content_package_sound_binding'}.get(work.get('packaging_component'))

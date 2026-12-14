@@ -222,3 +222,171 @@ def decide(plan, items, root, model_path=None):
             design['sound'] = sound
         result.append(dict(text=text, node=item['node'], offset_us=item['offset_us'], duration_us=item['duration_us'], demonstration=design, observed=trace, model_sha256=hashlib.sha256(raw).hexdigest()))
     return result
+
+def caption_observation(text, frames, pts, mono, *, rate=24000):
+    import cv2
+    if rate != 24000 or len(mono) < 2400 or len(frames) < 3 or (len(pts) != len(frames)):
+        raise ValueError('REDACTED_32')
+    if not text or not np.all(np.diff(pts) > 0):
+        raise ValueError('REDACTED_33')
+    height = frames.shape[1]
+    rgb = np.stack([cv2.resize(np.concatenate((f[:round(0.104 * height)], f[round(0.805 * height):round(0.94 * height)])), (14, 12), interpolation=cv2.INTER_AREA)[:, :, ::-1] for f in frames]).astype('f') / 255.0
+    gray = rgb.mean(-1)
+    motion = np.abs(np.diff(gray, axis=0))
+    picture = np.r_[rgb.mean((0, 1, 2)), rgb.std((0, 1, 2)), np.mean(gray, axis=(0, 2))[::3], np.quantile(motion, [0.25, 0.65, 0.93]), np.abs(np.diff(gray, axis=2)).mean()]
+    mono = np.array(mono[:24000], dtype='f')
+    w = mono[:len(mono) // 480 * 480].reshape(-1, 480)
+    amp = np.sqrt((w * w).mean(1)) + 1e-06
+    amp = amp / (np.percentile(amp, 88) + 1e-06)
+    stft = np.abs(np.fft.rfft(w * np.hanning(480), axis=1))[:, 1:]
+    spec = np.stack([a.sum(1) for a in np.split(stft, [5, 14, 32, 60, 100, 172], axis=1)], axis=1)
+    spec = spec / (spec.sum(-1, keepdims=True) + 1e-06)
+    voice = np.r_[np.quantile(amp, [0.2, 0.5, 0.95]), np.abs(np.diff(amp)).mean(), spec.mean(0), np.abs(np.diff(spec, axis=0)).mean(0)]
+    words = features(text, 0, [])[:9]
+    words = np.r_[words, float(bool(re.search('REDACTED_34', text))), float(bool(re.search('REDACTED_35', text))), float(bool(re.search('REDACTED_36', text)))]
+    result = np.r_[words, picture, voice]
+    if not np.isfinite(result).all():
+        raise ValueError('REDACTED_37')
+    return result.astype('f')
+
+def caption_projection(descriptor, head):
+    x = (np.asarray(descriptor, dtype='f') - head['mean']) / head['scale']
+    weights = np.asarray(head['matrix'], dtype='f')
+    if not np.isfinite(x).all() or not np.isfinite(weights).all() or x.shape[-1] != weights.shape[0] or (head.get('usage') != 'comparison_only'):
+        raise ValueError('REDACTED_38')
+    return np.clip(x, -3.0, 3.0) @ weights + head['bias']
+
+def example_distances(query, bank):
+    return np.stack([np.abs(query[..., sl] - bank[..., sl]).mean(-1) for sl in (slice(0, 3), slice(3, 8), slice(8, 9), slice(9, 12), slice(12, 22), slice(22, 26), slice(26, 30), slice(30, 37), slice(37, 44))], axis=-1)
+
+def nearest_caption_examples(descriptor, model, *, exclude=()):
+    if model.get('method') != 'ridge_metric_av_glyph' or model.get('usage') != 'comparison_only':
+        raise ValueError('REDACTED_39')
+    bank = np.asarray(model['bank'], dtype='f')
+    if bank.ndim != 2 or bank.shape[1] != 44 or len(model['examples']) != len(bank):
+        raise ValueError('REDACTED_40')
+    query = np.clip((np.asarray(descriptor) - model['mean']) / model['scale'], -4, 4)
+    distance = example_distances(query, bank)
+    score = distance @ np.asarray(model['weights'], dtype='f')
+    if not np.isfinite(score).all():
+        raise ValueError('REDACTED_41')
+    excluded = set(exclude)
+    return [(model['examples'][i], float(score[i])) for i in np.argsort(score, kind='stable') if model['examples'][i] not in excluded]
+
+def measured_title_layers(clock, focus, timing, example, title, support, *, x, y, size, angle=None, support_side='above', ink=None, intro=None, width=1080, height=1920, source_motion=None):
+    import math
+    from PIL import ImageFont
+    start, end = (clock['start_us'], clock['end_us'])
+    text = clock['text']
+    split = text.index(focus)
+    before, after = (text[:split], text[split + len(focus):])
+    if not focus or not timing or ''.join((t['text'] for t in timing)) != text:
+        raise ValueError('REDACTED_42')
+
+    def at(k):
+        offset = 0
+        for row in timing:
+            if offset <= k < offset + len(row['text']):
+                return max(0, int(row['start_us']) - start)
+            offset += len(row['text'])
+        raise ValueError('REDACTED_43')
+    duration = end - start
+    if duration < 220000 or not 1 / 3 <= y <= 2 / 3:
+        raise ValueError('REDACTED_44')
+    tilt = float(np.clip(example['angle'] if angle is None else angle, -24.0, 24.0))
+    ratio = width / height
+
+    def measure(t, ft, sz):
+        em = round(sz * height / 300)
+        font = ImageFont.truetype(str(ft['path']), em)
+        return max(1.0, font.getlength(t)) / width
+
+    def color(clr):
+        return [round(float(c) / 255, 5) for c in clr]
+    title_ink = color(example['foreground_rgb'] if ink is None else ink)
+    backing = color((255, 253, 244))
+    edge = color((24, 16, 13) if title_ink[2] < 0.85 else (21, 20, 26))
+    pos = at(split)
+    event = max(0, min(pos, duration - min(490000, duration // 2)))
+    if duration - pos >= 350000:
+        event = pos
+    arc = float(example['bend']) / max(1.0, example['h']) if len(focus) >= 3 else 0.0
+    main_size = round(float(np.clip(size, 10.0, 25.0)), 2)
+    spacing = 1.2 if abs(arc) > 0.1 else 1.0
+    total = measure(focus, title, main_size) * spacing
+    if total > 0.76:
+        main_size *= 0.76 / total
+    total = measure(focus, title, main_size) * spacing
+    x = float(np.clip(x, 0.075 + 0.5 * total, 0.925 - 0.5 * total))
+    vertical = 0.5 * main_size / 300 + 0.52 * total * abs(math.sin(math.radians(tilt))) * ratio + 0.5 * min(abs(arc) * main_size / 300, 0.045)
+    if vertical > 0.158:
+        raise ValueError('REDACTED_45')
+    y = float(np.clip(y, 1 / 3 + vertical, 2 / 3 - vertical))
+    support_size = float(np.clip(main_size * 0.64, 10.6, 13.2))
+    rows = []
+
+    def run(t, ft, offset, sz, xx, yy, rot, tint, stroke, anim, *, focus_run=False, until=None):
+        w = measure(t, ft, sz)
+        ht = sz / 300.0
+        if w > 0.81:
+            sz *= 0.81 / w
+            w = measure(t, ft, sz)
+            ht = sz / 300.0
+        phi = math.radians(float(rot))
+        half_w = 0.5 * (w * abs(math.cos(phi)) + ht * abs(math.sin(phi)) / ratio) + 0.012
+        half_h = 0.5 * (w * abs(math.sin(phi)) * ratio + ht * abs(math.cos(phi))) + 0.005
+        xx = float(np.clip(xx, 0.047 + half_w, 0.953 - half_w))
+        yy = float(np.clip(yy, 1 / 3 + half_h, 2 / 3 - half_h))
+        end_at = int(until or duration)
+        offset = int(max(0, min(end_at - 250000, offset)))
+        row = dict(text=t, font_resource=ft, offset_us=offset, end_us=end_at, size=round(float(sz), 2), x=xx, y=yy, rotation=round(float(rot), 2), ink=tint, edge=edge, stroke=stroke, intro=anim, focus=focus_run, box=[xx - half_w, yy - half_h, xx + half_w, yy + half_h], shadow=6.0 if focus_run else 3.5)
+        if focus_run and (not anim):
+            motion = source_motion or {}
+            observed = motion.get('trajectory', [])
+            reliable = [p for p in observed if p[1] > 0.48]
+            begin = float(np.clip(reliable[0][2], 0.75, 1.0)) if reliable else 1.0
+            if begin < 0.99:
+                row['keyframes'] = {'uniform_scale': [[0, begin], [min(153000, (end_at - offset) // 3), 1.0]]}
+        rows.append(row)
+    gap = vertical + 0.5 * support_size / 300 + 0.016
+    replace = bool(before and (not after) and (event >= 360000) and (support_side == 'replace' or (support_side == 'below' and len(before) <= 3)))
+    inline = bool(before and (not replace) and (not after) and (support_side == 'left') and (total + measure(before, support, support_size) + 0.05 < 0.84) and (abs(tilt) <= 8) and (abs(arc) <= 0.1))
+    guard = 0.5 * support_size / 300 + 0.01
+    lower = 1 / 3 + max(vertical + 0.003, guard + gap if before and (not replace) and (not inline) else 0.0)
+    upper = 2 / 3 - max(vertical + 0.003, guard + gap if after else 0.0)
+    if lower > upper:
+        raise ValueError('REDACTED_46')
+    y = float(np.clip(y, lower, upper))
+    lead_x = x
+    if inline:
+        lhs = measure(before, support, support_size)
+        combined = lhs + total + 0.032
+        group = float(np.clip(x, 0.055 + combined / 2, 0.945 - combined / 2))
+        lead_x = group - (total + 0.032) / 2
+        x = group + (lhs + 0.032) / 2
+    lead_y = y if replace or inline else y - gap
+    if before:
+        border = 0
+        if len(before) > 5 and len(timing) > 2 and (timing[1]['start_us'] - start >= 350000):
+            first = len(timing[0]['text'])
+            if first < split and event - at(first) >= 320000:
+                border = first
+                run(before[:first], support, 0, support_size + 0.5, lead_x, lead_y, 0, backing, 25, 'REDACTED_47', until=at(first))
+        run(before[border:], support, at(border), support_size, lead_x, lead_y, 0, backing, 26, 'REDACTED_47' if not border else None, until=event if replace else None)
+    if abs(arc) > 0.1:
+        run_widths = np.array([measure(ch, title, main_size) for ch in focus])
+        dx = (np.cumsum(run_widths) - run_widths / 2 - run_widths.sum() / 2) * spacing
+        base = max(0.002, float(max(abs(dx))))
+        rise = float(np.clip(arc * main_size / 300, -0.042, 0.042))
+        for k, ch in enumerate(focus):
+            u = float(dx[k]) / base
+            rot = tilt + math.degrees(math.atan(2.0 * rise * u / (base * ratio)))
+            yy = y + rise * (u * u - 0.5) + dx[k] * ratio * math.tan(math.radians(tilt))
+            run(ch, title, event, main_size, x + dx[k], yy, np.clip(rot, -32.0, 32.0), title_ink, 30, intro, focus_run=True)
+    else:
+        run(focus, title, event, main_size, x, y, tilt, title_ink, 31, intro, focus_run=True)
+    if after:
+        run(after, support, at(split + len(focus)), support_size, x, y + gap, 0, backing, 26, 'REDACTED_47')
+    if ''.join((k['text'] for k in rows)) != text:
+        raise ValueError('REDACTED_48')
+    return rows
