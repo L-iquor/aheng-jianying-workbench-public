@@ -148,12 +148,17 @@ class WritingBoundary:
         task = TASKS[self.mode]
         if self.mode in {'tts_article_v2', 'article_v1', 'reference_direct_article_v1'}:
             try:
-                from scripts.aheng_opening_choice import quote
+                from scripts.aheng_opening_choice import quote, demonstrated_opening
             except ImportError:
-                from aheng_opening_choice import quote
-            line = quote(json.loads(self.payload_json))
-            if line:
-                task += 'REDACTED_57' + json.dumps(line, ensure_ascii=False)
+                from aheng_opening_choice import quote, demonstrated_opening
+            payload = json.loads(self.payload_json)
+            demo = demonstrated_opening(payload)
+            line = quote(payload) if not demo else ''
+            if demo:
+                words, total, diners = demo
+                task += f'REDACTED_57{diners}REDACTED_58{total}REDACTED_59' + json.dumps(words, ensure_ascii=False)
+            elif line:
+                task += 'REDACTED_60' + json.dumps(line, ensure_ascii=False)
         return task + '\n' + self.payload_json
 
     @property
@@ -162,9 +167,9 @@ class WritingBoundary:
 
     def validate(self, prompt, schema, *, images=(), web_search=False):
         if not self.facts_ready:
-            raise ValueError('REDACTED_58')
+            raise ValueError('REDACTED_61')
         if prompt != self.prompt or schema != self.schema or images or web_search:
-            raise ValueError('REDACTED_59')
+            raise ValueError('REDACTED_62')
 
     def validate_response(self, response):
         if self.mode == 'reference_direct_article_v1':
@@ -172,24 +177,24 @@ class WritingBoundary:
         try:
             Draft202012Validator(self.schema).validate(response)
         except ValidationError as exc:
-            raise ValueError('REDACTED_60') from exc
+            raise ValueError('REDACTED_63') from exc
         ranges = json.loads(self.payload_json).get('REDACTED_24')
         if ranges is None:
             return
         if not isinstance(response, dict) or set(response) != set(ranges):
-            raise ValueError('REDACTED_61')
+            raise ValueError('REDACTED_64')
         for slot, limits in ranges.items():
             text = response.get(slot)
             if not isinstance(text, str):
-                raise ValueError(f'{slot}REDACTED_62')
+                raise ValueError(f'{slot}REDACTED_65')
             length = len(text)
             minimum = int(limits['REDACTED_30'])
             maximum = int(limits['REDACTED_31'])
             complete_sentence_overflow = 3
             if not minimum <= length <= maximum + complete_sentence_overflow:
-                raise ValueError(f'{slot}REDACTED_63{length}REDACTED_64{minimum}REDACTED_65{maximum}REDACTED_66')
-            if not re.search('REDACTED_67', text.strip()):
-                raise ValueError(f'{slot}REDACTED_68')
+                raise ValueError(f'{slot}REDACTED_66{length}REDACTED_67{minimum}REDACTED_68{maximum}REDACTED_69')
+            if not re.search('REDACTED_70', text.strip()):
+                raise ValueError(f'{slot}REDACTED_71')
 
 class WritingRequest(dict):
 
@@ -200,14 +205,14 @@ class WritingRequest(dict):
 def article_boundary(creative_input, dialogue_text, slots, word_budgets, *, voice_route, original_dialogue_by_slot=None, required_original_quotes=None, preferred_complete_originals=None, optional_original_slots=(), store_facts=None, needs_facts=False, store_name='', store_identity_required=False, user_fact_quotes=(), editorial_domain='', dish_research=(), promotional_hooks=(), enforce_spoken_minimum=False, tight_spoken_target=False, retained_scripts=None):
     samples = creative_input['zigou_samples']
     if not samples:
-        raise ValueError('REDACTED_69')
+        raise ValueError('REDACTED_72')
     payload = {'REDACTED_23': {slot: samples[index % len(samples)]['full_text'] for index, slot in enumerate(slots)}, 'current_requirement': creative_input['current_requirement']['text']}
     if not isinstance(store_name, str):
-        raise ValueError('REDACTED_70')
+        raise ValueError('REDACTED_73')
     if store_name.strip():
         payload['REDACTED_44'] = store_name.strip()
         if store_identity_required:
-            payload['REDACTED_45'] = f'REDACTED_71{store_name.strip()}REDACTED_72'
+            payload['REDACTED_45'] = f'REDACTED_74{store_name.strip()}REDACTED_75'
     if user_fact_quotes and voice_route != 'tts_only':
         payload['REDACTED_42'] = list(user_fact_quotes)
     if voice_route == 'tts_only':
@@ -217,7 +222,7 @@ def article_boundary(creative_input, dialogue_text, slots, word_budgets, *, voic
     elif voice_route == 'original_only':
         original_by_slot = original_dialogue_by_slot or {}
         if set(original_by_slot) != set(slots) or any((not str(original_by_slot.get(slot, '')).strip() for slot in slots)):
-            raise ValueError('REDACTED_73')
+            raise ValueError('REDACTED_76')
         payload['REDACTED_15'] = {slot: str(original_by_slot[slot]) for slot in slots}
     else:
         payload['dialogue_events'] = dialogue_text
@@ -230,7 +235,7 @@ def article_boundary(creative_input, dialogue_text, slots, word_budgets, *, voic
         payload['REDACTED_51'] = list(promotional_hooks)
     if required_original_quotes:
         if voice_route == 'tts_only':
-            raise ValueError('REDACTED_74')
+            raise ValueError('REDACTED_77')
         payload['REDACTED_48'] = {slot: list(required_original_quotes[slot]) for slot in slots if required_original_quotes.get(slot)}
     if preferred_complete_originals and voice_route != 'tts_only':
         payload['REDACTED_49'] = {slot: list(preferred_complete_originals[slot]) for slot in slots if preferred_complete_originals.get(slot)}
@@ -243,7 +248,7 @@ def article_boundary(creative_input, dialogue_text, slots, word_budgets, *, voic
         if tight_spoken_target:
             payload['REDACTED_24'] = {slot: {'REDACTED_30': max(1, int(word_budgets[slot]) * 24 // 25), 'REDACTED_31': max(1, int(word_budgets[slot]) * 21 // 20)} for slot in slots}
     requirement_text = str(creative_input['current_requirement']['text'])
-    two_voice_dialogue = bool(re.search('REDACTED_75', requirement_text))
+    two_voice_dialogue = bool(re.search('REDACTED_78', requirement_text))
     mode = 'tts_dialogue_v1' if voice_route == 'tts_only' and two_voice_dialogue else 'reference_direct_article_v1' if voice_route == 'tts_only' else 'original_article_v1' if voice_route == 'original_only' else 'article_v1'
     if mode == 'reference_direct_article_v1' and (not tight_spoken_target) and all((str(sample.get('sample_id', '')).startswith('user_reference_') for sample in samples)):
         payload.pop('REDACTED_46', None)
@@ -251,7 +256,7 @@ def article_boundary(creative_input, dialogue_text, slots, word_budgets, *, voic
 
 def revision_boundary(references, dialogue_text, scripts, requirement, word_budgets, *, tts_only=False, store_facts=None, needs_facts=False, user_fact_quotes=(), dish_research=()):
     if not references:
-        raise ValueError('REDACTED_76')
+        raise ValueError('REDACTED_79')
     payload = {'REDACTED_23': {slot: references[slot] for slot in scripts} if isinstance(references, dict) else {slot: references[index % len(references)] for index, slot in enumerate(scripts)}, 'REDACTED_40': scripts, 'REDACTED_38': requirement, 'REDACTED_39': word_budgets}
     payload['REDACTED_36' if tts_only else 'REDACTED_37'] = ([] if store_facts is None else store_facts) if tts_only else dialogue_text
     if user_fact_quotes:
