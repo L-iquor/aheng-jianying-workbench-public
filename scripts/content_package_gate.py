@@ -4258,7 +4258,7 @@ def _uncovered_interval_count(target: tuple[int, int], covers: list[tuple[int, i
         count += 1
     return count
 
-def _jianying_structure_issues(tracks: list[dict[str, Any]], materials: dict[str, Any], *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> tuple[list[str], dict[str, int]]:
+def _jianying_structure_issues(tracks: list[dict[str, Any]], materials: dict[str, Any], *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), title_sounds: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> tuple[list[str], dict[str, int]]:
     visual_layout = resolve_visual_layout(visual_layout, default=DUAL_TRACK)
     try:
         from scripts.jianying.plan_builder import ordinary_caption_text_issues, DEFAULT_TRACKS, EXPRESSION_TITLE_TRACK_PREFIX, NATIVE_TEMPLATE_TRACK_PREFIX, PICTURE_WINDOW_TRACK_PREFIX, packaging_sticker_track_type, FINAL_VOICE_CLEAN_SUFFIX, prepared_original_voice_is_current, ORIGINAL_VOICE_RAW_SUFFIX, MINIMUM_CONTENT, VIP_MIN_READABLE_US, minimum_content_for_profile
@@ -4273,6 +4273,19 @@ def _jianying_structure_issues(tracks: list[dict[str, Any]], materials: dict[str
         minimum_content['sfx'] = 0
     issues: list[str] = []
     expected_types = {DEFAULT_TRACKS['aroll']: 'video', DEFAULT_TRACKS['broll']: 'video', DEFAULT_TRACKS['voice']: 'audio', DEFAULT_TRACKS['sfx']: 'audio', DEFAULT_TRACKS['captions']: 'text', DEFAULT_TRACKS['templates']: 'text', DEFAULT_TRACKS['bgm']: 'audio', DEFAULT_TRACKS['effects']: 'effect', DEFAULT_TRACKS['stickers']: 'sticker'}
+    if title_sounds and expression_method == 'reiyo_expression_v1':
+        title_track = DEFAULT_TRACKS['sfx'] + 'REDACTED_1136'
+        expected_types[title_track] = 'audio'
+        clips = sorted((s for t in tracks if t.get('name') == title_track for s in t.get('segments', [])), key=lambda s: s['target_timerange']['start'])
+        paths = {m['id']: m.get('path') for m in materials.get('audios', []) if m.get('id')}
+        if len(clips) != len(title_sounds):
+            issues.append('REDACTED_1137')
+        for clip, expected in zip(clips, sorted(title_sounds, key=lambda s: s['start'])):
+            actual = clip.get('target_timerange') or {}
+            source = clip.get('source_timerange') or {}
+            media = paths.get(clip.get('material_id'))
+            if not media or Path(media).resolve() != Path(expected['path']).resolve() or actual.get('start') != expected['start'] or (actual.get('duration') != expected['duration']) or (source.get('start') != expected['source_us']) or (source.get('duration') != expected['length_us']):
+                issues.append('REDACTED_1138')
     if sentence_accents and expression_method == 'reiyo_expression_v1':
         for key, kind in [('sfx', 'audio'), ('effects', 'effect')]:
             track_name = DEFAULT_TRACKS[key] + 'REDACTED_708'
@@ -4498,7 +4511,7 @@ def inspect_jianying_project(draft_dir: str | Path, *, build_result: dict[str, A
     native_voice_processing_required = bool(isinstance(config, dict) and config.get('aheng_native_voice_processing_required') is True)
     preserve_prepared_take_continuity = bool(isinstance(config, dict) and config.get('aheng_preserve_prepared_take_continuity') is True)
     visual_layout = resolve_visual_layout(config.get('aheng_visual_layout') if isinstance(config, dict) else None, default=DUAL_TRACK)
-    structural_issues, counts = _jianying_structure_issues(tracks, materials, no_narration=no_narration, one_take_original_only=one_take_original_only, conversion_mode=conversion_mode, native_voice_processing_required=native_voice_processing_required, preserve_prepared_take_continuity=preserve_prepared_take_continuity, visual_layout=visual_layout, outro_omission=config.get('aheng_outro_omission'), expression_method=str(config.get('aheng_expression_method', '')), expression_timing_policy=str(config.get('aheng_expression_timing_policy', '')), locked_units=config.get('aheng_locked_caption_units'), sentence_accents=tuple(config.get('aheng_sentence_accents', [])), packaging_profile=str(config.get('aheng_packaging_profile', 'dense')))
+    structural_issues, counts = _jianying_structure_issues(tracks, materials, no_narration=no_narration, one_take_original_only=one_take_original_only, conversion_mode=conversion_mode, native_voice_processing_required=native_voice_processing_required, preserve_prepared_take_continuity=preserve_prepared_take_continuity, visual_layout=visual_layout, outro_omission=config.get('aheng_outro_omission'), expression_method=str(config.get('aheng_expression_method', '')), expression_timing_policy=str(config.get('aheng_expression_timing_policy', '')), locked_units=config.get('aheng_locked_caption_units'), sentence_accents=tuple(config.get('aheng_sentence_accents', [])), title_sounds=tuple(config.get('aheng_title_sounds', [])), packaging_profile=str(config.get('aheng_packaging_profile', 'dense')))
     expression_readback = None
     if build_result is not None and config.get('aheng_expression_method') == 'reiyo_expression_v1':
         try:

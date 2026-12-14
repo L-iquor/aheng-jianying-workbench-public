@@ -4879,7 +4879,7 @@ def _mark_outro_materials(draft_dir: Path, material_ids: set[str]) -> None:
         raise ProjectControlError(f'REDACTED_704{sorted(missing)}')
     write_mirrored_project(draft_dir, document)
 
-def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> None:
+def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), title_sounds: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> None:
     document = json.loads((draft_dir / 'draft_info.json').read_text(encoding='utf-8-sig'))
     config = document.setdefault('config', {})
     if not isinstance(config, dict):
@@ -4899,6 +4899,8 @@ def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_
     config['aheng_packaging_profile'] = packaging_profile
     if sentence_accents:
         config['aheng_sentence_accents'] = list(sentence_accents)
+    if title_sounds:
+        config['aheng_title_sounds'] = list(title_sounds)
     config['aheng_native_voice_processing_required'] = bool(native_voice_processing_required)
     config['aheng_preserve_prepared_take_continuity'] = bool(preserve_prepared_take_continuity)
     config['aheng_visual_layout'] = resolve_visual_layout(visual_layout, default=DUAL_TRACK)
@@ -6365,7 +6367,8 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
         if saved_path != draft_dir.resolve():
             raise ProjectControlError(f'REDACTED_867{saved_path}')
         realized_marks = {(seg['track'], seg['authored_target']['start']): seg['native_target']['start'] for seg in result.get('native_frame_realization', {}).get('segments', []) if seg['track'].endswith('REDACTED_787')}
-        _disable_maintrack_adsorb(draft_dir, no_narration=bool(project_spec.get('no_narration', False)), one_take_original_only=bool(project_spec.get('one_take_original_only', False)), conversion_mode=str(project_spec.get('conversion_mode', 'long_conversion')), native_voice_processing_required=any((isinstance(node.get('voice'), dict) and node['voice'].get('mode') in {'tts', 'original'} for node in plan['nodes'])), preserve_prepared_take_continuity=bool(project_spec.get('preserve_prepared_take_continuity', False)), visual_layout=visual_layout, expression_method=packaging.get('performance', {}).get('method', ''), expression_timing_policy=packaging.get('REDACTED_255', {}).get('expression_timing_policy', ''), locked_units=locked_caption_count(plan), sentence_accents=tuple((dict(sfx=realized_marks[tracks['sfx'] + 'REDACTED_787', r['sound']['start_us']], effects=realized_marks[tracks['effects'] + 'REDACTED_787', r['land_us']]) for r in accents)), packaging_profile=packaging.get('performance', {}).get('packaging_profile', packaging.get('performance', {}).get('decision', {}).get('packaging_profile', 'dense')), outro_omission=packaging.get('outro_omission') if outro_omitted(plan) else None)
+        title_targets = {s['authored_target']['start']: s['native_target'] for s in result.get('native_frame_realization', {}).get('segments', []) if s['track'] == tracks['sfx'] + 'REDACTED_856'}
+        _disable_maintrack_adsorb(draft_dir, title_sounds=tuple((dict(path=row['path'], source_us=row['source_start_us'], length_us=row['duration_us'], **title_targets[row['start_us']]) for row in title_sounds)), no_narration=bool(project_spec.get('no_narration', False)), one_take_original_only=bool(project_spec.get('one_take_original_only', False)), conversion_mode=str(project_spec.get('conversion_mode', 'long_conversion')), native_voice_processing_required=any((isinstance(node.get('voice'), dict) and node['voice'].get('mode') in {'tts', 'original'} for node in plan['nodes'])), preserve_prepared_take_continuity=bool(project_spec.get('preserve_prepared_take_continuity', False)), visual_layout=visual_layout, expression_method=packaging.get('performance', {}).get('method', ''), expression_timing_policy=packaging.get('REDACTED_255', {}).get('expression_timing_policy', ''), locked_units=locked_caption_count(plan), sentence_accents=tuple((dict(sfx=realized_marks[tracks['sfx'] + 'REDACTED_787', r['sound']['start_us']], effects=realized_marks[tracks['effects'] + 'REDACTED_787', r['land_us']]) for r in accents)), packaging_profile=packaging.get('performance', {}).get('packaging_profile', packaging.get('performance', {}).get('decision', {}).get('packaging_profile', 'dense')), outro_omission=packaging.get('outro_omission') if outro_omitted(plan) else None)
         _mark_aroll_materials(draft_dir, aroll_ids)
         _mark_outro_materials(draft_dir, outro_ids)
         native_result = {'template_count': 0, 'texts': []}

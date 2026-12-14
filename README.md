@@ -14,6 +14,8 @@
 | 训练和人工反馈 | [样本构建](scripts/build_aheng_editing_training.py)、[时机覆盖](scripts/train_aheng_editing_sft.py)、[推理分派](scripts/aheng_trained_editing.py)、[声画观察](scripts/aheng_expression_probe.py) | 分开统计已给落点的资源匹配、自主选择时机和已验收人工差异。检查具体调用是否加载参数并改变原生工程。 |
 | 恢复及交付 | [工作流](scripts/aheng_workflow.py)、[剪映收口](scripts/jianying_native_finish.py)、[技术检查](scripts/technical_qa_cache.py) | 在切换窗口或更新索引前核实草稿身份，保留其他正在编辑的工程。 |
 
+**新增字卡音轨登记校验。** [计划构建器](scripts/jianying/plan_builder.py) 保存实际帧时钟与源区间，[工程登记](scripts/content_package_gate.py) 按同一时间轴核对音轨、素材和裁切。两份隔离草稿分别通过正常回读，并拒绝缺段、错位、源区间错误、素材替换、类型错误和未知轨道。
+
 当前审阅重点是让新任务自主选对镜头、字卡、音效和落点。请分别指出首次自动决定、人工指定以及实际执行之间的差距，并给出能在未见商户素材上复验的修改建议。
 
 ## 阅读顺序
