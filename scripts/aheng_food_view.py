@@ -136,6 +136,7 @@ def choose(eligible, root, previous, face_visibility, *, ranked_food=True, durat
         crowded = following_us > 0 and room < following_us
         return (cover < 0.8, overlap, candidate['source_id'] in prior_sources, -cover, crowded, -area if not wide else 0, row[0])
     unique = {}
+    peers = []
     for row in eligible:
         r = row[0]
         if r[:-4] != rank[:-4] and (not peer(r)):
@@ -143,9 +144,27 @@ def choose(eligible, root, previous, face_visibility, *, ranked_food=True, durat
         if not ready(row[1]['choice'][0]):
             continue
         src = row[1]['choice'][0]['source_id'].replace(chr(92), '/').casefold()
+        peers.append(row)
         if src not in unique or view_key(row) < view_key(unique[src]):
             unique[src] = row
     top = nsmallest(3, unique.values(), key=view_key)
+    if ranked_food and len(top) < 3 and (len(peers) > len(top)):
+
+        def disjoint(row):
+            c, _, start, end, _, used = row[1]['choice']
+            if end - start < (duration_us or used):
+                return False
+            source = c['source_id'].replace(chr(92), '/').casefold()
+            for _, picked in top:
+                other, _, left, right, _, _ = picked['choice']
+                if source == other['source_id'].replace(chr(92), '/').casefold() and start < right and (end > left):
+                    return False
+            return True
+        while len(top) < 3:
+            extra = min((row for row in peers if disjoint(row)), key=view_key, default=None)
+            if extra is None:
+                break
+            top.append(extra)
     if not top:
         return (original, None)
     baseline = top[0]
