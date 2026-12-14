@@ -2,7 +2,7 @@ from pathlib import Path
 import re, json, hashlib, subprocess
 import numpy as np
 
-def observe(path, at, span, voice, offset, voice_len):
+def observe(path, at, span, voice, offset, voice_len, levels=None):
     import av
     with av.open(str(path)) as c:
         s = c.streams.video[0]
@@ -30,6 +30,8 @@ def observe(path, at, span, voice, offset, voice_len):
     n = len(wave) // 320
     if n < 2:
         return None
+    if levels is not None and len(wave) >= 2000:
+        levels['speech_rms'] = float(np.sqrt(np.mean(wave[:4480] ** 2)))
     w = wave[:n * 320].reshape(n, 320)
     amp = np.sqrt((w * w).mean(1))
     freq = np.abs(np.fft.rfft(w * np.hanning(320), axis=1)).mean(0)
@@ -76,10 +78,11 @@ def take(plan, item):
         spoken += voice.get('source_start_us', 0)
     if min(length, limit) < 80000 or not all((Path(f).is_file() for f in (path, audio))):
         return
-    obs = observe(path, at, length, audio, spoken, limit)
+    levels = {}
+    obs = observe(path, at, length, audio, spoken, limit, levels)
     if obs:
         av, pts, samples = obs
-        return (features(item['text'], item['duration_us'], av), dict(shot=shot['visual_span_id'], frames_us=pts, voice_source_us=spoken, samples=samples, start_us=start))
+        return (features(item['text'], item['duration_us'], av), dict(shot=shot['visual_span_id'], frames_us=pts, voice_source_us=spoken, samples=samples, start_us=start, **levels))
 
 def predict(model, x):
     z = (x - model['mean']) / model['std']
@@ -127,12 +130,74 @@ def compose(text, example, target, font):
         ratio = 1
     return dict(reference=example['reference'], font_resource=font, ink=a, second=b, edge=edge, split=split, ratio=ratio, size=26 if n < 5 else 23, outline=29 if example['palette'] in (1, 3) else 20, initial=round(float(np.clip(0.75 * example['initial'] + 0.25 * target[10], 0.62, 0.98)), 4), crest=round(float(np.clip(0.75 * example['crest'] + 0.25 * target[11], 1, 1.09)), 4), tilt=example['tilt'])
 
+def _menu_hit(plan, item, x, model, trace, used, items):
+    text = item['text']
+    node = plan['nodes'][item['node']]
+    if not x[4] or any((x[i] for i in (1, 3, 5, 7))) or text not in node.get('text', ''):
+        return
+    if not re.search('REDACTED_24', text):
+        return
+    pk = plan['packaging']
+    path = pk.get('material_catalog', {}).get('path')
+    if not path or not Path(path).is_file() or item['duration_us'] < 450000:
+        return
+    t = trace['start_us']
+    for row in pk.get('sfx', []) + [a['sound'] for a in pk.get('sentence_accents', {}).get('rows', [])]:
+        start = row.get('start_us')
+        if start is None:
+            if 'node' not in row:
+                return
+            start = plan['audio_program']['segments'][row['node']]['timeline_start_us'] + row.get('offset_us', 0)
+        if start < t + 450000 and start + row['duration_us'] > t - 80000:
+            return
+    if any((abs(t - at) < 1200000 for at, _ in used)):
+        return
+    z = np.clip(((x - model['mean']) / model['std'])[10:] * 0.18, -4, 4)
+    options = []
+    for j, example in enumerate(model['samples']):
+        h = example.get('hit')
+        if not h or any((mid == h['material_id'] and abs(t - at) < 5000000 for at, mid in used)):
+            continue
+        ingredients = set(example['text']) - set('REDACTED_25')
+        shared = len(set(text) & ingredients)
+        if not shared and any((other['node'] == item['node'] and 0 < other['offset_us'] - item['offset_us'] < 5000000 and set(other['text']) & ingredients for other in items)):
+            continue
+        diff = z - np.asarray(model['x'][j][10:])
+        options.append((float(np.mean(diff ** 2)) - shared, j))
+    if not options:
+        return
+    example = model['samples'][min(options)[1]]
+    h = example['hit']
+    catalog = json.loads(Path(path).read_bytes())
+    if catalog['catalog_id'] != pk['material_catalog']['catalog_id']:
+        return
+    asset = next((v for v in catalog['sound_effects'].values() if v['material_id'] == h['material_id']), None)
+    if not asset or not asset.get('selectable_by_exact_id') or asset.get('availability') != 'executable_local_file':
+        return
+    f = Path(asset['path'])
+    if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != h['sha256']:
+        return
+    if h['source_start_us'] + h['duration_us'] > asset['measurement']['decoded_duration_us']:
+        return
+    voice = node['voice']
+    if voice.get('playback_rate', 1) <= 0:
+        return
+    level = trace.get('speech_rms', 0) * voice.get('volume', 1.0)
+    if not np.isfinite(level) or level < 0.005:
+        return
+    sound = {k: h[k] for k in ('material_id', 'source_start_us', 'peak_us', 'duration_us')}
+    sound['volume'] = round(min(0.18 / h['maximum'], 0.31 * level / h['rms'], 1.0), 6)
+    trace['hit_reference'] = dict(sample_id=example['reference']['sample_id'], video_sha256=example['reference']['sha256'], **{k: h[k] for k in ('mix_start_us', 'mix_end_us', 'mix_sha256')})
+    used.append((t, h['material_id']))
+    return sound
+
 def decide(plan, items, root, model_path=None):
-    model_path = model_path or Path(__file__).resolve().parents[1] / 'REDACTED_24'
+    model_path = model_path or Path(__file__).resolve().parents[1] / 'REDACTED_26'
     raw = model_path.read_bytes()
     model = json.loads(raw)
-    fonts = {p.parts[-3][:4]: dict(id=p.parts[-3], path=str(p)) for p in (root / 'REDACTED_25').glob('*/*/*') if p.suffix.lower() in ('REDACTED_26', 'REDACTED_27')}
+    fonts = {p.parts[-3][:4]: dict(id=p.parts[-3], path=str(p)) for p in (root / 'REDACTED_27').glob('*/*/*') if p.suffix.lower() in ('REDACTED_28', 'REDACTED_29')}
     result = []
+    used = []
     for item in items:
         try:
             sample = take(plan, item)
@@ -149,5 +214,11 @@ def decide(plan, items, root, model_path=None):
             continue
         text = item['text']
         design = compose(text, ref, pred, font)
+        try:
+            sound = _menu_hit(plan, item, x, model, trace, used, items)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            sound = None
+        if sound:
+            design['sound'] = sound
         result.append(dict(text=text, node=item['node'], offset_us=item['offset_us'], duration_us=item['duration_us'], demonstration=design, observed=trace, model_sha256=hashlib.sha256(raw).hexdigest()))
     return result
