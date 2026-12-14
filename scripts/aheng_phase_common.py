@@ -285,7 +285,17 @@ def _trained_tts_pause_plan(raw: Path, text: str, *, playback_rate: float=1.0) -
         from scripts.aheng_smart_edit import plan_authorized_pause_cleanup
     except ImportError:
         from aheng_smart_edit import plan_authorized_pause_cleanup
-    result = plan_authorized_pause_cleanup([{'id': 'REDACTED_4155', 'path': str(raw.resolve()), 'source_start_us': 0, 'source_end_us': before, 'text': text, 'semantic_text': text, 'transcript_segments': [], 'pause_analysis_root': str(raw.parent / 'REDACTED_4156')}])['segments'][0]
+    quiet = _tts_silence_intervals(raw, before)
+    left, right = _spoken_bounds_from_silences(quiet, before)
+    middle = [(a, b) for a, b in quiet if left < a < b < right]
+    edges = [(max(0, left - 40000), min(right, left + 600000)), (max(left, right - 400000), min(before, right + 40000))]
+    if middle:
+        edges[0] = (edges[0][0], min(middle[0][0], edges[0][1]))
+        edges[1] = (max(middle[-1][1], edges[1][0]), edges[1][1])
+    if edges[0][1] >= edges[1][0]:
+        edges = [(edges[0][0], edges[1][1])]
+    protected = [{'source_start_us': a, 'source_end_us': b} for a, b in edges]
+    result = plan_authorized_pause_cleanup([{'protected_source_ranges': protected, 'id': 'REDACTED_4155', 'path': str(raw.resolve()), 'source_start_us': 0, 'source_end_us': before, 'text': text, 'semantic_text': text, 'transcript_segments': [], 'pause_analysis_root': str(raw.parent / 'REDACTED_4156')}])['segments'][0]
     cursor = 0
     mapping = []
     for interval in result['source_ranges']:

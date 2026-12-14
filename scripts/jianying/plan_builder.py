@@ -1820,7 +1820,8 @@ def _display_caption_unit_ranges(node, duration_us, *, preserve_punctuation, **k
                 raise ProjectControlError('REDACTED_405')
             display_ranges.append((start, start + span))
             start += span
-    return display_ranges
+    spec = (kwargs.get('plan') or {}).get('packaging', {}).get('dialogue_repair')
+    return _recovered_ranges(display_ranges, displayed, spec, node.get('voice', {}).get('playback_rate', 1))
 
 def _planned_caption_unit_ranges(plan: dict[str, Any], node_index: int, beat: dict[str, Any]) -> list[tuple[int, int]]:
     nodes = _require_list(plan.get('nodes'), 'nodes')
@@ -2937,6 +2938,9 @@ def compile_reiyo_expression(plan, document, decision, sound_catalog, *, reconci
             if cap is None:
                 raise ProjectControlError('REDACTED_576')
             start, end = (cap['start_us'], cap['end_us'])
+            reviewed_lines = incoming_packaging['sentence_accents'].get('spoken_layers', {})
+            if any((row['node'] == cap['node'] and row['offset_us'] == start and (row['duration_us'] == end - start) for row in reviewed_lines.get('items', []))):
+                continue
             name = item['text']
             if start in seen and item not in donors:
                 continue
@@ -3022,6 +3026,91 @@ def _reiyo_source_keyframe_time(segment, local_us, *, speed_curve=None):
         from scripts.aheng_action_retime import target_offset_to_source_us
         return source.start + target_offset_to_source_us(speed_curve, int(local_us), source.duration, duration)
     return source.start + round(int(local_us) * source.duration / duration)
+
+def _dialogue_repair_path(plan, original):
+    import hashlib
+    import subprocess
+    import wave
+    import numpy as np
+    pk = plan.get('packaging', {})
+    spec = pk.get('dialogue_repair')
+    if not spec:
+        return original
+    voice = plan['nodes'][0]['voice']
+    digest = spec['audio_sha256']
+    base = Path(plan['package']['root']).resolve()
+    path = (base / 'QA' / 'REDACTED_893' / (digest + 'REDACTED_894')).resolve()
+    if not (len(plan['nodes']) == 1 and voice['mode'] == 'tts' and (voice['backend'] == 'multi_voice_dialogue') and (voice['speaker'] == spec['speaker']) and (Path(voice['pre_generated_path']).resolve() == Path(original).resolve()) and re.fullmatch('REDACTED_895', digest) and path.is_relative_to(base) and path.is_file() and spec['phrases'] and spec['windows_us']):
+        raise ProjectControlError('REDACTED_896')
+    for file, key in ((original, spec['original_sha256']), (path, digest)):
+        with Path(file).open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != key:
+                raise ProjectControlError('REDACTED_897')
+    with wave.open(str(path), 'rb') as inp:
+        if inp.getparams()[:3] != (1, 3, 48000):
+            raise ProjectControlError('REDACTED_898')
+
+    def pcm(file):
+        data = subprocess.check_output(['ffmpeg', 'REDACTED_899', 'error', 'REDACTED_900', str(file), 'REDACTED_901', '48000', 'REDACTED_902', '1', 'REDACTED_903', 'f32le', '-'])
+        return np.frombuffer(data, 'REDACTED_904')
+    old, current = (pcm(original), pcm(path))
+    if len(old) != len(current) or not np.isfinite(current).all():
+        raise ProjectControlError('REDACTED_905')
+    old = np.clip(old, -1.0, 1.0 - 2 ** (-23))
+    cursor = 0
+
+    def unchanged(stop):
+        if not np.allclose(old[cursor:stop], current[cursor:stop], atol=2 ** (-22), rtol=0):
+            raise ProjectControlError('REDACTED_906')
+    for start, end in spec['windows_us']:
+        a, b = (round(start * 0.048), round(end * 0.048))
+        if not cursor <= a < b <= len(old):
+            raise ProjectControlError('REDACTED_907')
+        unchanged(a)
+        cursor = b
+    unchanged(len(old))
+    return path
+
+def _recovered_ranges(ranges, pieces, spec, rate):
+    if not spec:
+        return ranges
+    boundaries = [a for a, b in ranges] + [ranges[-1][1]]
+    cleaned = lambda t: re.sub('REDACTED_908', '', t)
+    seen = set()
+    for patch in spec['phrases']:
+        i, words = (patch['index'], patch['words'])
+        if not (type(i) is int and 0 <= i < len(pieces) and (i not in seen) and words and (cleaned(pieces[i]) == ''.join((w[0] for w in words))) and all((0 <= a < b for _, a, b in words)) and all((a[2] <= b[1] for a, b in zip(words, words[1:]))) and any((l <= words[0][1] < words[-1][2] <= h for l, h in spec['windows_us']))):
+            raise ProjectControlError('REDACTED_909')
+        seen.add(i)
+        if i:
+            boundaries[i] = round(words[0][1] / rate)
+    result = list(zip(boundaries, boundaries[1:]))
+    if any((a >= b for a, b in result)):
+        raise ProjectControlError('REDACTED_910')
+    return result
+
+def _recovered_words(plan, words):
+    spec = plan.get('packaging', {}).get('dialogue_repair')
+    if not spec:
+        return words
+    clock = plan['packaging']['performance']['caption_clock']
+    phrases = [re.sub('REDACTED_908', '', c.get('spoken_text') or c['text']) for c in clock]
+    offsets = {0: 0}
+    at = 0
+    for i, w in enumerate(words):
+        at += len(w['text'])
+        offsets[at] = i + 1
+    if ''.join(phrases) != ''.join((w['text'] for w in words)):
+        raise ProjectControlError('REDACTED_911')
+    result = list(words)
+    for patch in sorted(spec['phrases'], key=lambda x: -x['index']):
+        i = patch['index']
+        a = len(''.join(phrases[:i]))
+        b = a + len(phrases[i])
+        if a not in offsets or b not in offsets:
+            raise ProjectControlError('REDACTED_912')
+        result[offsets[a]:offsets[b]] = [dict(text=t, source_start_us=l, source_end_us=h) for t, l, h in patch['words']]
+    return result
 
 def _reviewed_tts_edit(plan, spec):
     import hashlib
@@ -3647,15 +3736,61 @@ def ordinary_caption_native_kwargs(spec, base_dir, draft_module):
 def _is_spoken_layer(item):
     return item.get('render_mode') == 'styled_text' and 'layers' in (item.get('joint_presentation') or {})
 
+def _bind_spoken_layers(plan, req, catalog, reference_manifest):
+    import hashlib
+    from scripts.reference_color import _reference
+    ref, _, identity = _reference({'reference_manifest': reference_manifest})
+    if not (reference_manifest and ref.get('video_path') and ref.get('complete_original_script') and (req.get('reference_id') == identity)):
+        raise ProjectControlError('REDACTED_913')
+    with Path(ref['video_path']).open('rb') as media:
+        digest = hashlib.file_digest(media, 'sha256').hexdigest()
+    clocks = plan['packaging']['performance']['caption_clock']
+    segments = plan['audio_program']['segments']
+    styles = catalog['native_styled_texts']
+    fonts = {str(f['id']): f for v in styles.values() if v.get('selectable_by_exact_id') and v.get('production_selectable') is not False and (f := v.get('font_resource'))}
+    selected = []
+    seen = set()
+    for row in req['spoken_layers']:
+        i = row['index']
+        if type(i) is not int or not 0 <= i < len(clocks) or i in seen:
+            raise ProjectControlError('REDACTED_914')
+        seen.add(i)
+        clock = clocks[i]
+        node = clock['node']
+        local = clock['start_us'] - segments[node]['timeline_start_us']
+        span = clock['end_us'] - clock['start_us']
+        shape = row['joint_presentation']
+        layers = shape['layers']
+        if not layers or not row['focus'] or row['focus'] not in clock['text'] or (''.join((k['text'] for k in layers)) != clock['text']) or (not any((k['focus'] for k in layers))) or ([clock['start_us'], clock['end_us']] != row['range_us']) or (not shape.get('source_text')) or (shape.get('source_sha256') != digest) or (not 0 <= shape['source_pts'] < ref['duration_seconds']):
+            raise ProjectControlError('REDACTED_915')
+        for k in layers:
+            font = k['font_resource']
+            if fonts.get(str(font['id'])) != font or not 0 <= k['offset_us'] < k['end_us'] <= span or (not 1 / 3 <= k['y'] <= 2 / 3):
+                raise ProjectControlError('REDACTED_916')
+        main = next((k for k in layers if k['focus']))
+        selected.append(dict(render_mode='styled_text', node=node, offset_us=local, duration_us=span, text=row['focus'], font_resource=main['font_resource'], joint_presentation=copy.deepcopy(shape)))
+    if not selected:
+        raise ProjectControlError('REDACTED_917')
+    return dict(reference_id=identity, source_sha256=digest, items=selected)
+
+def _superseded_by_spoken_line(item, packaging):
+    if item.get('render_mode') != 'styled_text' or item.get('text_display_scope') == 'full_video':
+        return False
+    reviewed = packaging.get('sentence_accents', {}).get('spoken_layers', {})
+    return any((row['node'] == item['node'] and row['offset_us'] < item['offset_us'] + item['duration_us'] and (item['offset_us'] < row['offset_us'] + row['duration_us']) for row in reviewed.get('items', [])))
+
 def spoken_layer_items(plan, node_index):
-    items = plan.get('packaging', {}).get('native_templates', {}).get('items', [])
+    packaging = plan.get('packaging', {})
+    prior = packaging.get('native_templates', {}).get('items', [])
+    reviewed = packaging.get('sentence_accents', {}).get('spoken_layers', {})
+    items = [x for x in prior if _is_spoken_layer(x) and (not _superseded_by_spoken_line(x, packaging))]
     rows = {}
-    for item in items:
+    for item in [*items, *reviewed.get('items', [])]:
         if not _is_spoken_layer(item) or item['node'] != node_index:
             continue
         key = (item['offset_us'], item['offset_us'] + item['duration_us'])
         if key in rows:
-            raise ProjectControlError('REDACTED_873')
+            raise ProjectControlError('REDACTED_918')
         rows[key] = item
     return rows
 
@@ -4360,7 +4495,7 @@ def _place_caption(seg, change, draft_module):
 def fit_joint_native_ink(packaging, node_ranges, width, height, *, caption_cards=(), visual_program=None, built_visuals=None, face_samples=None, focus_samples=()):
     result = copy.deepcopy(packaging)
     titles = result.get('performance', {}).get('titles', ())
-    texts = [x for x in result.get('native_templates', {}).get('items', []) if x.get('render_mode') == 'styled_text']
+    texts = [x for x in result.get('native_templates', {}).get('items', []) if x.get('render_mode') == 'styled_text' and not _is_spoken_layer(x) and not _superseded_by_spoken_line(x, result)]
     runs = _native_styled_text_runs(texts, node_ranges, titles)
     items = [(run['item'], run['start_us'], run['duration_us'], 'text') for run in runs]
     items.extend(((x, _relative_time(x, node_ranges), x['duration_us'], 'sticker') for x in result.get('stickers', [])))
@@ -4990,7 +5125,7 @@ def _mark_outro_materials(draft_dir: Path, material_ids: set[str]) -> None:
         raise ProjectControlError(f'REDACTED_704{sorted(missing)}')
     write_mirrored_project(draft_dir, document)
 
-def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), title_sounds: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> None:
+def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_take_original_only: bool=False, conversion_mode: str='long_conversion', native_voice_processing_required: bool=False, preserve_prepared_take_continuity: bool=False, visual_layout: str=DUAL_TRACK, expression_method: str='', expression_timing_policy: str='', locked_units: int | None=None, sentence_accents: tuple=(), spoken_caption_layers: tuple=(), title_sounds: tuple=(), packaging_profile: str='dense', outro_omission: dict[str, Any] | None=None) -> None:
     document = json.loads((draft_dir / 'draft_info.json').read_text(encoding='utf-8-sig'))
     config = document.setdefault('config', {})
     if not isinstance(config, dict):
@@ -5010,6 +5145,8 @@ def _disable_maintrack_adsorb(draft_dir: Path, *, no_narration: bool=False, one_
     config['aheng_packaging_profile'] = packaging_profile
     if sentence_accents:
         config['aheng_sentence_accents'] = list(sentence_accents)
+    if spoken_caption_layers:
+        config['aheng_spoken_caption_layers'] = list(spoken_caption_layers)
     if title_sounds:
         config['aheng_title_sounds'] = list(title_sounds)
     config['aheng_native_voice_processing_required'] = bool(native_voice_processing_required)
@@ -5555,7 +5692,50 @@ def load_preserved_outro_document(plan: dict[str, Any]) -> tuple[dict[str, Any],
         frame_receipt['segments'] = [row for row in frame_receipt['segments'] if row['segment_id'] in active_segment_ids]
     return (trimmed, result)
 
-def _read_sentence_tracks(document, marks, frame_receipt, tracks):
+def _read_spoken_groups(document, plan, frame_receipt, track_name):
+    rows = (plan or {}).get('packaging', {}).get('sentence_accents', {}).get('spoken_layers', {}).get('items', [])
+    if not rows:
+        return {}
+    segments = {(track['name'], seg['id']): seg for track in document['tracks'] if track.get('type') == 'text' for seg in track['segments']}
+    text = {t['id']: json.loads(t['content']) for t in document['materials']['texts']}
+    projected = {(s['track'], s['authored_target']['start']): s for s in frame_receipt['segments']}
+    captions = plan['packaging']['performance']['caption_clock']
+    expected = {(c['start_us'], c['end_us']): c['text'] for c in captions}
+    prop = {'position_x': 'REDACTED_921', 'position_y': 'REDACTED_922', 'uniform_scale': 'REDACTED_923', 'rotation': 'REDACTED_924'}
+    groups = {}
+    for item in rows:
+        origin = plan['audio_program']['segments'][item['node']]['timeline_start_us']
+        a = origin + item['offset_us']
+        b = a + item['duration_us']
+        chars, times = ([], [])
+        for n, layer in enumerate(item['joint_presentation']['layers']):
+            lane = track_name if not n else f'{track_name}REDACTED_875{n:02d}'
+            anchor = projected.get((lane, a + layer['offset_us']))
+            if not anchor or anchor['authored_target']['duration'] != layer['end_us'] - layer['offset_us']:
+                raise ProjectControlError('REDACTED_926')
+            seg = segments.get((lane, anchor['segment_id']))
+            if not seg or seg['target_timerange'] != anchor['native_target']:
+                raise ProjectControlError('REDACTED_927')
+            body = text.get(seg['material_id'], {})
+            styles = body.get('styles', [])
+            font = layer.get('font_resource', item['font_resource'])
+            if body.get('text') != layer['text'] or len(styles) != 1 or styles[0]['range'] != [0, len(layer['text'])] or (styles[0].get('fill', {}).get('content', {}).get('solid', {}).get('color') != layer['ink']) or (styles[0].get('font') != {'id': str(font['id']), 'path': str(font['path'])}) or (styles[0].get('size') != layer['size']):
+                raise ProjectControlError('REDACTED_928')
+            clip = seg['clip']
+            if clip['rotation'] != layer['rotation'] or clip['transform'] != {'x': 2 * layer['x'] - 1, 'y': 1 - 2 * layer['y']}:
+                raise ProjectControlError('REDACTED_929')
+            keys = {k['property_type']: [q['values'][0] for q in k['keyframe_list']] for k in seg.get('common_keyframes', [])}
+            if keys != {prop[t]: [v for _, v in seq] for t, seq in layer.get('keyframes', {}).items()}:
+                raise ProjectControlError('REDACTED_930')
+            chars.append(body['text'])
+            times.append(seg['target_timerange']['start'])
+        if not times or a in groups or ''.join(chars) != expected.get((a, b)):
+            raise ProjectControlError('REDACTED_931')
+        groups[a] = (''.join(chars), times)
+    return groups
+
+
+def _read_sentence_tracks(document, marks, frame_receipt, tracks, *, plan=None):
     native = {(s['track'], s['authored_target']['start']): s['native_target']['start'] for s in frame_receipt['segments']}
 
     def read_track(track):
@@ -5565,11 +5745,19 @@ def _read_sentence_tracks(document, marks, frame_receipt, tracks):
         return {m['id']: m for m in document['materials'][kind]}
     spec = {'caption': (tracks['captions'], material('texts')), 'sound': (tracks['sfx'] + 'REDACTED_787', material('audios')), 'effect': (tracks['effects'] + 'REDACTED_787', material('video_effects'))}
     actual = {k: read_track(t) for k, (t, _) in spec.items()}
+    groups = _read_spoken_groups(document, plan, frame_receipt, tracks['captions'])
     checks = []
     for mark in marks:
         starts = dict(caption=mark['caption_start'], sound=mark['sound']['start_us'], effect=mark['land_us'])
         row = {'word': mark['word']}
         for k, start in starts.items():
+            if k == 'caption' and start in groups:
+                line, times = groups[start]
+                if mark['word'] not in line:
+                    raise ProjectControlError('REDACTED_933')
+                row[k] = min(times)
+                row['caption_layers'] = times
+                continue
             name, index = spec[k]
             at = native.get((name, start))
             entry = index.get(actual[k].get(at))
@@ -5747,6 +5935,7 @@ def _accent_voice_words(plan, index, package_root=None):
             return ()
         if ''.join((w['text'] for w in words)) != re.sub('REDACTED_804', '', segment['text']):
             return ()
+        words = _recovered_words(plan, words)
         return tuple(((w['text'], origin + round(w['source_start_us'] / rate), origin + round(w['source_end_us'] / rate)) for w in words))
     except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError):
         if locating:
@@ -5812,7 +6001,7 @@ def _apply_quiet_caption_style(spec, clock, mark, node_ranges):
     selected['clip_settings'] = copy.deepcopy(binding['style']['clip_settings'])
     binding.update(native_style_id=name, style=selected, emphasis_text='', emphasis_color=copy.deepcopy(mark['color']), emphasis_scale=1.0)
 
-def bind_sentence_accents(plan, package_root, key):
+def bind_sentence_accents(plan, package_root, key, *, reference_manifest=None):
     import hashlib
     import av
     import numpy as np
@@ -5824,6 +6013,15 @@ def bind_sentence_accents(plan, package_root, key):
     req = json.loads(raw)
     pk = plan['packaging']
     clock = pk['performance']['caption_clock']
+    repair = req.get('dialogue_repair') or pk.get('dialogue_repair')
+    heard = None
+    if repair:
+        pk['dialogue_repair'] = repair
+        voice = plan['nodes'][0]['voice']
+        heard = _dialogue_repair_path(plan, voice['pre_generated_path'])
+        ranges = _recovered_ranges([(c['start_us'], c['end_us']) for c in clock], [c['text'] for c in clock], repair, voice['playback_rate'])
+        for c, (a, b) in zip(clock, ranges, strict=True):
+            c.update(start_us=a, end_us=b)
     spans = plan['visual_program']['spans']
     for view in req.get('frame_choices', []):
         matches = [s for s in spans if s['visual_span_id'] == view['span'] and s['visual_candidate_id'] == view['candidate']]
@@ -5909,7 +6107,8 @@ def bind_sentence_accents(plan, package_root, key):
             if voice.get('mode') == 'tts' and segment.get('mode') == 'tts' and (segment['timeline_start_us'] <= start < start + length <= segment['timeline_end_us']):
                 from scripts.aheng_expression_probe import _audio
                 if node not in voices:
-                    voices[node] = _audio(voice) * float(voice.get('volume', 1.0))
+                    voice_input = dict(voice, path=str(heard)) if heard else voice
+                    voices[node] = _audio(voice_input) * float(voice.get('volume', 1.0))
                 relative = start - segment['timeline_start_us']
                 scale = 0.016 * float(voice.get('playback_rate', 1.0))
                 speech = voices[node][round(relative * scale):round((relative + length) * scale)]
@@ -5942,6 +6141,10 @@ def bind_sentence_accents(plan, package_root, key):
             if not row['expression'].get('aim') or not row['expression'].get('reference'):
                 raise ProjectControlError('REDACTED_820')
         pk['sentence_accents']['expression_model'] = req['expression_model']
+        if 'spoken_layers' in req:
+            pk['sentence_accents']['spoken_layers'] = _bind_spoken_layers(plan, req, catalog, reference_manifest)
+        elif previous.get('spoken_layers') and (not req.get('restore_title_snapshot_sha256')):
+            pk['sentence_accents']['spoken_layers'] = copy.deepcopy(previous['spoken_layers'])
         if previous.get('expression_model'):
             retained = pk['native_templates']
             recovery = req.get('restore_title_snapshot_sha256')
@@ -6118,7 +6321,7 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
                     tts_asset = _new_tts_asset(temp_dir, before_tts, node_index)
                     actual_duration_us = _probe_media_duration_us(tts_asset)
                 temp_dir.mkdir(parents=True, exist_ok=True)
-                tts_asset = _process_final_voice_audio(tts_asset, temp_dir / f'tts_{node_index:03d}{FINAL_VOICE_CLEAN_SUFFIX}', round(planned_duration_us * playback_rate) if native_visual_program is not None else actual_duration_us)
+                tts_asset = _process_final_voice_audio(_dialogue_repair_path(plan, tts_asset), temp_dir / f'tts_{node_index:03d}{FINAL_VOICE_CLEAN_SUFFIX}', round(planned_duration_us * playback_rate) if native_visual_program is not None else actual_duration_us)
                 tts_asset = _pad_reviewed_tts(plan, tts_asset)
                 actual_duration_us = _probe_media_duration_us(tts_asset)
                 voice.material_instance.path = str(tts_asset)
@@ -6486,7 +6689,7 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
                 remaining_outro -= clip_duration
                 target_cursor += clip_duration
         pending_pulses = []
-        result['native_styled_texts'] = apply_native_styled_texts(project, draft_module, [item for item in packaging.get('native_templates', {}).get('items', []) if item.get('render_mode') == 'styled_text' and not _is_spoken_layer(item)], node_ranges, packaging.get('performance', {}).get('titles', ()), accents=accents, pending_pulses=pending_pulses if packaging.get('performance') else None)
+        result['native_styled_texts'] = apply_native_styled_texts(project, draft_module, [item for item in packaging.get('native_templates', {}).get('items', []) if item.get('render_mode') == 'styled_text' and not _is_spoken_layer(item) and not _superseded_by_spoken_line(item, packaging)], node_ranges, packaging.get('performance', {}).get('titles', ()), accents=accents, pending_pulses=pending_pulses if packaging.get('performance') else None)
         if packaging.get('voice_treatments'):
             from .voice_treatment import apply_voice_treatments, voice_treatment_windows
             result['voice_treatments'] = apply_voice_treatments(project, draft_module, tracks['voice'], voice_treatment_windows(packaging, node_ranges), execution_assets_dir / 'REDACTED_865')
@@ -6519,7 +6722,7 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
             raise ProjectControlError(f'REDACTED_867{saved_path}')
         realized_marks = {(seg['track'], seg['authored_target']['start']): seg['native_target']['start'] for seg in result.get('native_frame_realization', {}).get('segments', []) if seg['track'].endswith('REDACTED_787')}
         title_targets = {s['authored_target']['start']: s['native_target'] for s in result.get('native_frame_realization', {}).get('segments', []) if s['track'] == tracks['sfx'] + 'REDACTED_856'}
-        _disable_maintrack_adsorb(draft_dir, title_sounds=tuple((dict(path=row['path'], source_us=row['source_start_us'], length_us=row['duration_us'], **title_targets[row['start_us']]) for row in title_sounds)), no_narration=bool(project_spec.get('no_narration', False)), one_take_original_only=bool(project_spec.get('one_take_original_only', False)), conversion_mode=str(project_spec.get('conversion_mode', 'long_conversion')), native_voice_processing_required=any((isinstance(node.get('voice'), dict) and node['voice'].get('mode') in {'tts', 'original'} for node in plan['nodes'])), preserve_prepared_take_continuity=bool(project_spec.get('preserve_prepared_take_continuity', False)), visual_layout=visual_layout, expression_method=packaging.get('performance', {}).get('method', ''), expression_timing_policy=packaging.get('REDACTED_255', {}).get('expression_timing_policy', ''), locked_units=locked_caption_count(plan), sentence_accents=tuple((dict(sfx=realized_marks[tracks['sfx'] + 'REDACTED_787', r['sound']['start_us']], effects=realized_marks[tracks['effects'] + 'REDACTED_787', r['land_us']]) for r in accents)), packaging_profile=packaging.get('performance', {}).get('packaging_profile', packaging.get('performance', {}).get('decision', {}).get('packaging_profile', 'dense')), outro_omission=packaging.get('outro_omission') if outro_omitted(plan) else None)
+        _disable_maintrack_adsorb(draft_dir, spoken_caption_layers=tuple(dict(track=seg['track'], segment_id=seg['segment_id'], **seg['native_target']) for seg in result.get('native_frame_realization', {}).get('segments', []) if seg['track'].startswith(tracks['captions'] + 'REDACTED_875')), title_sounds=tuple((dict(path=row['path'], source_us=row['source_start_us'], length_us=row['duration_us'], **title_targets[row['start_us']]) for row in title_sounds)), no_narration=bool(project_spec.get('no_narration', False)), one_take_original_only=bool(project_spec.get('one_take_original_only', False)), conversion_mode=str(project_spec.get('conversion_mode', 'long_conversion')), native_voice_processing_required=any((isinstance(node.get('voice'), dict) and node['voice'].get('mode') in {'tts', 'original'} for node in plan['nodes'])), preserve_prepared_take_continuity=bool(project_spec.get('preserve_prepared_take_continuity', False)), visual_layout=visual_layout, expression_method=packaging.get('performance', {}).get('method', ''), expression_timing_policy=packaging.get('REDACTED_255', {}).get('expression_timing_policy', ''), locked_units=locked_caption_count(plan), sentence_accents=tuple((dict(sfx=realized_marks[tracks['sfx'] + 'REDACTED_787', r['sound']['start_us']], effects=realized_marks[tracks['effects'] + 'REDACTED_787', r['land_us']]) for r in accents)), packaging_profile=packaging.get('performance', {}).get('packaging_profile', packaging.get('performance', {}).get('decision', {}).get('packaging_profile', 'dense')), outro_omission=packaging.get('outro_omission') if outro_omitted(plan) else None)
         _mark_aroll_materials(draft_dir, aroll_ids)
         _mark_outro_materials(draft_dir, outro_ids)
         native_result = {'template_count': 0, 'texts': []}
@@ -6544,7 +6747,7 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
         if expression_expected is not None:
             expression_readback = json.loads((draft_dir / 'draft_info.json').read_text(encoding='utf-8-sig'))
             if accents:
-                result['sentence_track_readback'] = _read_sentence_tracks(expression_readback, accents, result['native_frame_realization'], tracks)
+                result['sentence_track_readback'] = _read_sentence_tracks(expression_readback, accents, result['native_frame_realization'], tracks, plan=plan)
             result['expression_native_build'] = {'readback': verify_reiyo_native_state(expression_readback, expression_expected), 'expected_native_state': expression_expected, 'native_app_saved_readback_verified': False}
         native_body_duration, native_total_duration = (body_duration, body_duration + outro_duration)
         if result.get('native_frame_realization'):

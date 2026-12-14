@@ -7268,7 +7268,7 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
                 _refresh_reviewed_color(package_root, target_slot, final_plan['visual_program'], changed_grades, constrained_materials, operation.get('color_policy'))
                 if final_plan['visual_program'] != reuse_source_plan['visual_program']:
                     receipt['visual_decision_summary'] = 'REDACTED_687'
-                bind_sentence_accents(final_plan, package_root, str(value).split(':', 1)[1])
+                bind_sentence_accents(final_plan, package_root, str(value).split(':', 1)[1], reference_manifest=operation.get('execution_config', {}).get('expression_reference_manifest'))
                 refresh_reiyo_caption_display(final_plan, copies[target_slot])
         if visual_method != 'reuse_existing_visual_program' or any((str(v).startswith('REDACTED_507') for v in current_visual_constraints)):
             from scripts.jianying.plan_builder import select_reference_titles
