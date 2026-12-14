@@ -317,13 +317,13 @@ def _line_correspondence(text, source, context, index, examples, j):
 
 def observed_caption_bank(examples, reference_sha, frames, pts, mono, *, encoder=None):
     pts = np.asarray(pts)
-    if not len(examples) or len(pts) != len(frames) or len(pts) < 3 or (np.min(np.diff(pts)) <= 0) or (not np.isfinite(pts).all()) or (len(mono) < 2400) or (not re.fullmatch('REDACTED_57', reference_sha)):
-        raise ValueError('REDACTED_58')
+    if not len(examples) or len(pts) != len(frames) or len(pts) < 3 or (np.min(np.diff(pts)) <= 0) or (not np.isfinite(pts).all()) or (len(mono) < 2400) or (not re.fullmatch('REDACTED_127', reference_sha)):
+        raise ValueError('REDACTED_128')
     vectors, scene = ([], [])
     for ex in examples:
         t = float(ex['frame_time'])
         if ex['reference_sha'] != reference_sha or not 0 <= t < len(mono) / 24000 or np.min(abs(pts - t)) > 0.25:
-            raise ValueError('REDACTED_59')
+            raise ValueError('REDACTED_129')
         a = max(0.0, t - 0.32)
         take = np.where((pts >= a) & (pts < a + 1.0))[0]
         if encoder is not None:
@@ -333,7 +333,7 @@ def observed_caption_bank(examples, reference_sha, frames, pts, mono, *, encoder
         vectors.append(caption_observation(ex['text'], frames[take], pts[take], source))
     raw = np.stack(vectors)
     scale = np.maximum(np.std(raw, axis=0), 0.025)
-    return dict(examples=examples, encoder=encoder, scene=np.asarray(scene), reference_sha=reference_sha, mean=raw.mean(axis=0), scale=scale, observed=(raw - raw.mean(axis=0)) / scale)
+    return dict(examples=examples, encoder=encoder, scene=np.asarray(scene), measures=[sorted(_spoken_measures(z['text'])) for z in examples], reference_sha=reference_sha, mean=raw.mean(axis=0), scale=scale, observed=(raw - raw.mean(axis=0)) / scale)
 
 def _spoken_font_candidates(example, catalog):
     for choice in example['candidates']:
@@ -342,22 +342,141 @@ def _spoken_font_candidates(example, catalog):
         if not style or not style.get('selectable_by_exact_id') or style.get('production_selectable') is False:
             continue
         ft = style.get('font_resource')
-        if not ft or not Path(ft.get('path', '')).is_file() or style.get('name', '').startswith('REDACTED_60'):
+        if not ft or not Path(ft.get('path', '')).is_file() or style.get('name', '').startswith('REDACTED_130'):
             continue
-        if 'REDACTED_61' in str(style) or 'native_banner_red' in str(style):
+        if 'REDACTED_131' in str(style) or 'native_banner_red' in str(style):
             continue
         yield (key, choice['similarity'], ft)
 
-def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, observations, *, names=(), previous=(), context_lines=(), focus=None, reference_time=None, list_mode=None):
+def _spoken_context(clocks, at, examples):
+    from difflib import SequenceMatcher
+    if not clocks:
+        return None
+
+    def sequence(rows):
+        text, positions = ([], [])
+        for index, row in enumerate(rows):
+            words = re.sub('REDACTED_132', '', row['text'])
+            text.append(words)
+            positions.extend([index] * len(words))
+        return (''.join(text), positions)
+    dest, dst = sequence(clocks)
+    src, ref = sequence(examples)
+    anchors = []
+    for p, q, n in SequenceMatcher(None, dest, src, autojunk=False).get_matching_blocks():
+        if n < 4:
+            continue
+        for offset in range(n):
+            i, j = (dst[p + offset], ref[q + offset])
+            if abs(i - at) <= 3:
+                anchors.append((abs(i - at), j + at - i))
+    if not anchors:
+        return None
+    distance = min((d for d, _ in anchors))
+    return (distance, float(np.median([j for d, j in anchors if d == distance])))
+
+def _spoken_measures(text):
+    from scripts.commercial_copy import factual_atoms
+    text = text.strip('REDACTED_133')
+    clean = re.sub('REDACTED_134', '', text)
+    numbers = 'REDACTED_135'
+    cleaned = re.sub('REDACTED_136', 'REDACTED_137', clean)
+    units = {u for u, _ in factual_atoms(cleaned)}
+    if 'REDACTED_138' in clean:
+        units.difference_update(('REDACTED_139', 'REDACTED_140'))
+        units.add('REDACTED_138')
+    elif units.intersection(('REDACTED_140', 'REDACTED_139')) or re.search(numbers + 'REDACTED_141', cleaned) or re.search('REDACTED_142', cleaned) or re.search('REDACTED_143' + numbers + 'REDACTED_144', cleaned):
+        units.difference_update(('REDACTED_139', 'REDACTED_140'))
+        units.add('REDACTED_139')
+    if re.search(numbers + 'REDACTED_145', clean):
+        units.add('REDACTED_146')
+    if re.search('REDACTED_147', clean):
+        units.add('REDACTED_148')
+    return units
+
+def _spoken_analogy(text, src, units, ref_units):
+    from difflib import SequenceMatcher
+    same = units.intersection(ref_units)
+    if not units and (not ref_units):
+        return 0.0
+    common = SequenceMatcher(None, text, src, autojunk=False).find_longest_match()
+    if common.size >= 2:
+        words = text[common.a:common.a + common.size]
+        if re.fullmatch('REDACTED_149', words) and features(words, 0, [])[4]:
+            return 1.35
+    if not same:
+        if 'REDACTED_139' in ref_units or 'REDACTED_138' in ref_units:
+            return -0.85
+        return -0.74 if units and ref_units else 0.0
+    score = 1.45 if same.intersection(('REDACTED_139', 'REDACTED_138', 'REDACTED_146', 'REDACTED_148')) else 0.66
+    if 'REDACTED_139' in same:
+
+        def comparison(t):
+            return bool(re.search('REDACTED_150', t))
+        if comparison(text) != comparison(src):
+            score -= 0.85
+    return score
+
+def _spoken_list_display(clock, timing, names, spans):
+    text = clock['text']
+    if 'REDACTED_151' in text:
+        parts = [v.strip('REDACTED_152') for v in text.split('REDACTED_151')]
+        if all((p and re.fullmatch('REDACTED_153', p) for p in parts)):
+            names = tuple(names) + tuple(parts)
+    runs = spoken_name_runs(text, timing, names, end_us=clock['end_us'])
+    if not runs:
+        return (names, None)
+    seen = []
+    for run in runs:
+        start, end = (run['start_us'], run['end_us'])
+        overlap = [min(s['timeline_end_us'], end) - max(s['timeline_start_us'], start) if not s.get('carrier_only') and (not s.get('canonical_lower_carrier')) else 0 for s in spans]
+        hit = int(np.argmax(overlap))
+        if overlap[hit] <= 0.5 * (end - start):
+            return (names, None)
+        seen.append(hit)
+    if len(set(seen)) == len(runs):
+        return (names, 'shown')
+    if len(set(seen)) == 1 and len(runs) <= 3:
+        return (names, 'options')
+    return (names, None)
+
+def _spoken_sequence(scores, examples):
+    count = len(scores)
+    selected = [int(np.argmax(row)) for row in scores]
+    if len(set(selected)) == count or count > len(examples):
+        return selected
+    stamps = np.asarray([v['frame_time'] for v in examples], dtype=float)
+    order = np.argsort(stamps, kind='stable')
+    times = stamps[order]
+    if not np.all(np.isfinite(times)) or np.any(np.diff(times) <= 0):
+        raise ValueError('REDACTED_154')
+    penalty = 0.28 * (times - times[0]) / np.median(np.diff(times))
+    score = np.asarray(scores[0])[order]
+    path = []
+    for step in scores[1:]:
+        previous = score + penalty
+        prefix = np.maximum.accumulate(previous)
+        winners = np.maximum.accumulate(np.where(previous == prefix, np.arange(len(score)), 0))
+        score = np.asarray(step)[order] + np.r_[-np.inf, prefix[:-1]] - penalty
+        path.append(winners)
+    index = int(np.argmax(score))
+    anchors = [int(order[index])]
+    for prior in reversed(path):
+        index = int(prior[index - 1])
+        anchors.append(int(order[index]))
+    return anchors[::-1]
+
+def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, observations, *, names=(), previous=(), context_lines=(), focus=None, reference_time=None, list_mode=None, visual_spans=()):
     examples = bank['examples']
     text = clock['text']
     start, end = (clock['start_us'], clock['end_us'])
     if not timing or ''.join((w['text'] for w in timing)) != text:
-        raise ValueError('REDACTED_62')
+        raise ValueError('REDACTED_155')
     history = [r['joint_presentation'] for r in previous]
     index_at = {e['frame_time']: j for j, e in enumerate(examples)}
-    recent = [index_at[r['source_pts']] for r in history if r.get('source_pts') in index_at and r.get('source_sha256') == bank['reference_sha']]
-    used = [x['material'] for x in history if 'material' in x]
+    prior = [source for item in history for source in item.get('sources', [item])]
+    recent = [index_at[r['source_pts']] for r in prior if r.get('source_pts') in index_at and r.get('source_sha256') == bank['reference_sha']]
+    used = [x['material'] for x in prior if 'material' in x]
     words, energy = ([], [])
     for w in timing:
         l, h = (w['start_us'], w['end_us'])
@@ -367,14 +486,21 @@ def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, obs
     if focus is None:
         focus = spoken_focus(text, words, energy, names=names, reference=[e['text'] for e in examples])['key']
     if not focus or focus not in text:
-        raise ValueError('REDACTED_63')
+        raise ValueError('REDACTED_156')
+    if list_mode is None and visual_spans:
+        names, list_mode = _spoken_list_display(clock, timing, names, visual_spans)
     runs = spoken_name_runs(text, timing, names, end_us=end) if list_mode else []
     if list_mode and (not runs or list_mode not in ('shown', 'options')):
-        raise ValueError('REDACTED_64')
+        raise ValueError('REDACTED_157')
     if not runs:
         runs = [dict(text=text, name=focus, start_us=start, end_us=end)]
     result, choices, sources = ([], [], [])
-    for n, run in enumerate(runs):
+    anchor = _spoken_context(context_lines, index, examples) if not list_mode else None
+    measures = bank.get('measures')
+    if measures is None:
+        measures = [_spoken_measures(z['text']) for z in examples]
+    ranked, windows = ([], [])
+    for run in runs:
         at, stop = (run['start_us'], run['end_us'])
         lo, hi = ((at - start) / 1000000.0, (stop - start) / 1000000.0)
         local = np.where((pts >= lo) & (pts < hi))[0]
@@ -388,21 +514,46 @@ def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, obs
         similarity = None
         if bank.get('encoder') is not None:
             similarity = bank['scene'] @ _visible_subject(frames[local], bank['encoder'])
+        centre = np.median(similarity) if similarity is not None else 0.0
+        units = _spoken_measures(phrase)
+        supported = any((units.intersection(u) for u in measures))
 
         def match_score(pair):
             j, score = pair
             score += _line_correspondence(phrase, examples[j]['text'], context_lines, index, examples, j)
+            score += _spoken_analogy(phrase, examples[j]['text'], units, measures[j])
+            if anchor is not None:
+                distance, source_index = anchor
+                score += 1.05 * np.exp(-abs(j - source_index) / 2.0) / (1.0 + 0.22 * distance)
+            elif not list_mode and units and (not supported) and recent and measures[recent[-1]]:
+                score += 0.65 * np.exp(-abs(j - recent[-1] - 1) / 2.0)
+            if context_lines and (not list_mode):
+                position = (index + 0.5) / len(context_lines)
+                ref_position = (j + 0.5) / len(examples)
+                score -= 0.65 * abs(position - ref_position) / (1 + min(index, len(context_lines) - index - 1))
             if similarity is not None:
-                score += 4.0 * (similarity[j] - np.median(similarity))
-            if recent and recent[-1] + 1 == j:
+                score += 4.0 * (similarity[j] - centre)
+            if not ranked and recent and (recent[-1] + 1 == j):
                 score += 0.26
             return score
-        target = reference_time[n] if isinstance(reference_time, (list, tuple)) else reference_time
-        j = max(order, key=match_score)[0] if target is None else index_at[target]
+        scores = np.full(len(examples), -np.inf)
+        for pair in order:
+            scores[pair[0]] = match_score(pair)
+        ranked.append(scores)
+        windows.append(local)
+    if reference_time is None:
+        matches = _spoken_sequence(ranked, examples)
+    elif isinstance(reference_time, (list, tuple)):
+        matches = [index_at[t] for t in reference_time]
+    else:
+        matches = [index_at[reference_time]] * len(runs)
+    for run, local, j in zip(runs, windows, matches, strict=True):
+        at, stop = (run['start_us'], run['end_us'])
+        word, phrase = (run['name'], run['text'])
         ex = examples[j]
         pos = np.asarray(ex['centers'], dtype=float)
         if pos.ndim != 2 or pos.shape[1] != 3 or (not np.isfinite(pos).all()):
-            raise ValueError('REDACTED_65')
+            raise ValueError('REDACTED_158')
         x = float(np.clip(np.mean(pos[:, 0]) / ex.get('width', 576), 0.25, 0.75))
         y = float(np.clip(np.mean(pos[:, 1]) / ex.get('height', 1024), 0.38, 0.62))
         ranks = rank_readable_fonts(phrase, list(_spoken_font_candidates(ex, catalog)), frames[local], x, y, recent=used)
@@ -428,12 +579,12 @@ def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, obs
         if stop - at < 400000:
             entrance = None
         elif abs(angle) > 7:
-            entrance = 'REDACTED_66'
+            entrance = 'REDACTED_159'
         else:
-            entrance = 'REDACTED_67' if ex['h'] >= 40 else 'REDACTED_68'
+            entrance = 'REDACTED_160' if ex['h'] >= 40 else 'REDACTED_161'
         line = dict(text=phrase, start_us=at, end_us=stop)
         layers = measured_title_layers(line, word, actual, ex, ft, support, x=x, y=y, size=height, angle=angle, support_side='continuous', intro=entrance, source_motion=motion)
-        place_spoken_group(layers, observations)
+        place_spoken_group(layers, observations.get('runs', {}).get(at, observations))
         for layer in layers:
             layer['offset_us'] += at - start
             layer['end_us'] += at - start
@@ -442,7 +593,7 @@ def plan_spoken_line(index, clock, timing, bank, frames, pts, mono, catalog, obs
         result = spoken_option_layers(clock, timing, names, choices)
         place_spoken_group(result, observations)
     if ''.join((layer['text'] for layer in result)) != text:
-        raise ValueError('REDACTED_69')
+        raise ValueError('REDACTED_162')
     main = next((s for s in sources if s['focus'] == focus), sources[0])
     shape = dict(main, layers=result, sources=sources)
     if list_mode:
@@ -729,7 +880,7 @@ def measured_title_layers(clock, focus, timing, example, title, support, *, x, y
     event = max(0, min(pos, duration - min(490000, duration // 2)))
     if duration - pos >= 350000:
         event = pos
-    arc = float(example['bend']) / max(1.0, example['h']) if len(focus) >= 3 else 0.0
+    arc = float(example['bend']) / max(1.0, example['h']) if sum((ch.isalnum() for ch in focus)) >= 3 else 0.0
     main_size = round(float(np.clip(size, 10.0, 25.0)), 2)
     spacing = 1.2 if abs(arc) > 0.1 else 1.0
     total = measure(focus, title, main_size) * spacing
@@ -874,7 +1025,7 @@ def measured_title_layers(clock, focus, timing, example, title, support, *, x, y
             times = [(round(ts[i] * stop / ts[-1]), timeline[i, 1], timeline[i, 2] / motion['width'], timeline[i, 3] / motion['height']) for i in keep]
         else:
             times = [(0, 1.0, 0.0, 0.0)]
-        curve = bool(abs(example.get('bend', 0)) > 3 and len(text) >= 3 and (shape.shape == (len(example['text']), 3)) and np.isfinite(shape).all())
+        curve = bool(abs(example.get('bend', 0)) > 3 and sum((ch.isalnum() for ch in text)) >= 3 and (shape.shape == (len(example['text']), 3)) and np.isfinite(shape).all())
         outline = []
         if curve:
             pieces = []

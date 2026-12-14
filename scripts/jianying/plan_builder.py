@@ -3736,12 +3736,57 @@ def ordinary_caption_native_kwargs(spec, base_dir, draft_module):
 def _is_spoken_layer(item):
     return item.get('render_mode') == 'styled_text' and 'layers' in (item.get('joint_presentation') or {})
 
+def prepare_spoken_layers(plan, *, reference_manifest, bank, samples, catalog, names=()):
+    from scripts.aheng_title_transfer import _spoken_list_display, plan_spoken_line, spoken_name_runs
+    from scripts.reference_color import _reference
+    import numpy as np
+    reference, _, identity = _reference({'reference_manifest': reference_manifest})
+    if not reference.get('video_path') or not reference.get('complete_original_script') or reference.get('source_video_sha256') != bank['reference_sha']:
+        raise ProjectControlError('REDACTED_936')
+    clocks = plan['packaging']['performance']['caption_clock']
+    spans = plan['visual_program']['spans']
+    prepared, crop_frames, groups = ([], [], [])
+    for i, (line, sample) in enumerate(zip(clocks, samples, strict=True)):
+        a, b = (line['start_us'], line['end_us'])
+        shots = [s for s in spans if not s.get('carrier_only') and (not s.get('canonical_lower_carrier')) and (s['timeline_start_us'] < b) and (s['timeline_end_us'] > a)]
+        pts = np.asarray(sample['pts'])
+        frames, mono = (sample['frames'], sample['mono'])
+        if sample['range_us'] != [a, b] or len(frames) != len(pts) or len(pts) < 3 or (not np.isfinite(pts).all()) or (np.min(np.diff(pts)) <= 0) or (pts[0] < 0) or (pts[-1] >= (b - a) / 1000000.0) or (abs(len(mono) - (b - a) * 0.024) > 480) or (not np.isfinite(mono).all()) or (not shots) or (sample['shot_ids'] != [s['visual_span_id'] for s in shots]):
+            raise ProjectControlError('REDACTED_937')
+        view = dict(sample['observations'])
+        listed, mode = _spoken_list_display(line, sample['timing'], names, shots)
+        if mode == 'shown':
+            view['runs'] = {}
+            for run in spoken_name_runs(line['text'], sample['timing'], listed, end_us=b):
+                lo, hi = (run['start_us'] - a, run['end_us'] - a)
+                local = np.flatnonzero((pts * 1000000.0 >= lo) & (pts * 1000000.0 < hi))
+                if not len(local):
+                    raise ProjectControlError('REDACTED_938')
+                subset = local[np.rint(np.linspace(0, len(local) - 1, min(4, len(local)))).astype(int)]
+                first = len(crop_frames)
+                crop_frames.extend((frames[j, :, :, ::-1].copy() for j in subset))
+                groups.append((view, run['start_us'], first, len(crop_frames)))
+        prepared.append((line, sample, shots, view))
+    if groups:
+        from scripts.aheng_caption_focus import observe
+        import cv2
+        maps = observe([cv2.resize(img, (216, 384), interpolation=cv2.INTER_LINEAR) for img in crop_frames])
+        for view, key, left, right in groups:
+            view['runs'][key] = dict(faces=view.get('faces', []), maps=maps[left:right])
+    rows = []
+    for i, (line, sample, shots, view) in enumerate(prepared):
+        row = plan_spoken_line(i, line, sample['timing'], bank, sample['frames'], np.asarray(sample['pts']), sample['mono'], catalog['native_styled_texts'], view, names=names, previous=rows, context_lines=clocks, visual_spans=shots)
+        rows.append(row)
+    request = dict(reference_id=identity, spoken_layers=rows)
+    _bind_spoken_layers(plan, request, catalog, reference_manifest)
+    return request
+
 def _bind_spoken_layers(plan, req, catalog, reference_manifest):
     import hashlib
     from scripts.reference_color import _reference
     ref, _, identity = _reference({'reference_manifest': reference_manifest})
     if not (reference_manifest and ref.get('video_path') and ref.get('complete_original_script') and (req.get('reference_id') == identity)):
-        raise ProjectControlError('REDACTED_913')
+        raise ProjectControlError('REDACTED_939')
     with Path(ref['video_path']).open('rb') as media:
         digest = hashlib.file_digest(media, 'sha256').hexdigest()
     clocks = plan['packaging']['performance']['caption_clock']
@@ -3753,7 +3798,7 @@ def _bind_spoken_layers(plan, req, catalog, reference_manifest):
     for row in req['spoken_layers']:
         i = row['index']
         if type(i) is not int or not 0 <= i < len(clocks) or i in seen:
-            raise ProjectControlError('REDACTED_914')
+            raise ProjectControlError('REDACTED_940')
         seen.add(i)
         clock = clocks[i]
         node = clock['node']
@@ -3762,15 +3807,18 @@ def _bind_spoken_layers(plan, req, catalog, reference_manifest):
         shape = row['joint_presentation']
         layers = shape['layers']
         if not layers or not row['focus'] or row['focus'] not in clock['text'] or (''.join((k['text'] for k in layers)) != clock['text']) or (not any((k['focus'] for k in layers))) or ([clock['start_us'], clock['end_us']] != row['range_us']) or (not shape.get('source_text')) or (shape.get('source_sha256') != digest) or (not 0 <= shape['source_pts'] < ref['duration_seconds']):
-            raise ProjectControlError('REDACTED_915')
+            raise ProjectControlError('REDACTED_941')
+        for source in shape.get('sources', []):
+            if source.get('source_sha256') != digest or not source.get('source_text') or (not 0 <= source.get('source_pts', -1) < ref['duration_seconds']) or (not source.get('focus')) or (source['focus'] not in clock['text']) or (not clock['start_us'] <= source['start_us'] < source['end_us'] <= clock['end_us']):
+                raise ProjectControlError('REDACTED_942')
         for k in layers:
             font = k['font_resource']
             if fonts.get(str(font['id'])) != font or not 0 <= k['offset_us'] < k['end_us'] <= span or (not 1 / 3 <= k['y'] <= 2 / 3):
-                raise ProjectControlError('REDACTED_916')
+                raise ProjectControlError('REDACTED_943')
         main = next((k for k in layers if k['focus']))
         selected.append(dict(render_mode='styled_text', node=node, offset_us=local, duration_us=span, text=row['focus'], font_resource=main['font_resource'], joint_presentation=copy.deepcopy(shape)))
     if not selected:
-        raise ProjectControlError('REDACTED_917')
+        raise ProjectControlError('REDACTED_944')
     return dict(reference_id=identity, source_sha256=digest, items=selected)
 
 def _superseded_by_spoken_line(item, packaging):
