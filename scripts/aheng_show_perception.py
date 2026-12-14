@@ -139,6 +139,15 @@ def _bounded_samples(rows, candidate, limit=16, *, reaction_turns=False, observe
                 duplicated.add((previous['start_us'] + previous['end_us']) // 2)
             priority = [t for t in priority if t not in duplicated]
         priority = transition + priority
+    if turn_edges and reaction_turns and observe_waits:
+        short = []
+        for earlier, later in zip(rows, rows[1:]):
+            left = max(span['start_us'], earlier['end_us'])
+            right = min(span['end_us'], later['start_us'])
+            if 600000 <= right - left < 1500000 and (not any((left < t < right for t in priority))):
+                short.append((right - left, (left + right) // 2))
+        if short:
+            priority.extend((mid for _, mid in sorted(short, reverse=True)[:2]))
     mids = [(row['start_us'] + row['end_us']) // 2 for row in rows]
     if len(mids) > 9:
         mids = [mids[round(i * (len(mids) - 1) / 8)] for i in range(9)]
