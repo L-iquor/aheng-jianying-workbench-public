@@ -6232,6 +6232,9 @@ def build_from_plan(plan_path: str | Path, *, history_root: str | Path, project_
             bilingual_serif_title_count += 1
         accents = packaging.get('sentence_accents', {}).get('rows', [])
         title_sounds = _timed_title_sounds(packaging, node_ranges, accents)
+        if packaging.get('action_foley'):
+            from scripts.aheng_action_foley import action_sound
+            title_sounds.extend(action_sound(plan))
         for audio_kind in ('bgm', 'sfx'):
             sounds = _require_list(packaging.get(audio_kind, []), f'REDACTED_331{audio_kind}')
             if audio_kind == 'sfx' and accents:

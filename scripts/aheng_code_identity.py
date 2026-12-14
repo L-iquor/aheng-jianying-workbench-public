@@ -124,9 +124,10 @@ def source_identity() -> str:
     paths = list((ROOT / 'scripts').rglob('REDACTED_30'))
     paths += list((ROOT / 'schemas').rglob('REDACTED_31'))
     paths += [ROOT / 'config' / 'aheng_controlled_production.json']
-    reference_policy = ROOT / 'config' / 'aheng_reference_sources.json'
-    if reference_policy.is_file():
-        paths.append(reference_policy)
+    for policy in ('aheng_reference_sources.json', 'aheng_title_transfer.json'):
+        path = ROOT / 'config' / policy
+        if path.is_file():
+            paths.append(path)
     paths += [ROOT / 'research' / name for name in RESEARCH_ADAPTERS if (ROOT / 'research' / name).is_file()]
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode('utf-8'))

@@ -6199,6 +6199,8 @@ def compile_forward_plan_bundle(package_root: Path, package_name: str, slots: li
             plan_packaging['readable_template_capacity'] = sum((int(node.get('voice', {}).get('duration_us', 0)) // VIP_MIN_READABLE_US for node in plan.get('nodes', []) if node.get('voice', {}).get('mode') != 'location_sound'))
             from scripts.jianying.plan_builder import select_reference_titles
             select_reference_titles(plan)
+            from scripts.aheng_action_foley import select_action_sound
+            select_action_sound(plan)
     _validate_plan_documents(package_root, package_name, slots, bundle['artifacts'], content_chain=content_chain, allocation=python_dependencies.get('allocation'), visual_eligibility=_visual_option_eligibility(slots, visual_options, materials=content_chain[0], audio_programs=audio_programs), recover_committed_slots=preserved_visual_slots)
     return bundle
 
@@ -7271,6 +7273,8 @@ def cloud_cut_tts_forward_path(package_root: Path, package_name: str, target_slo
         if visual_method != 'reuse_existing_visual_program' or any((str(v).startswith('REDACTED_507') for v in current_visual_constraints)):
             from scripts.jianying.plan_builder import select_reference_titles
             select_reference_titles(final_plan)
+            from scripts.aheng_action_foley import select_action_sound
+            select_action_sound(final_plan)
         if packaging:
             items = final_plan.get('packaging', {}).get('native_templates', {}).get('items', [])
             for requested in packaging:
