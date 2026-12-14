@@ -89,14 +89,19 @@ def _span(a, b):
     return (_near(a[0], b[0]) + _near(a[1], b[1])) / 2
 
 def _tags(text):
-    tags = set(re.findall('REDACTED_47', text))
-    if tags & {'REDACTED_48', 'REDACTED_49', 'REDACTED_50', 'REDACTED_51', 'REDACTED_52', 'REDACTED_53', 'REDACTED_54', 'REDACTED_55', 'REDACTED_56', 'REDACTED_57', 'REDACTED_58', 'REDACTED_59'}:
-        tags.add('REDACTED_60')
-    if tags & {'REDACTED_61', 'REDACTED_62', 'REDACTED_63', 'REDACTED_64'}:
-        tags.add('REDACTED_65')
-    tags.discard('REDACTED_66')
-    if re.search('REDACTED_67', text):
+    text = re.sub('REDACTED_47', '', text)
+    tags = set(re.findall('REDACTED_48', text))
+    if 'REDACTED_49' in tags:
+        tags.add('REDACTED_50')
+    if re.search('REDACTED_51', text):
+        tags.add('REDACTED_52')
+    if tags & {'REDACTED_53', 'REDACTED_54', 'REDACTED_55', 'REDACTED_56', 'REDACTED_57', 'REDACTED_58', 'REDACTED_59', 'REDACTED_60', 'REDACTED_49', 'REDACTED_61', 'REDACTED_62', 'REDACTED_63'}:
+        tags.add('REDACTED_52')
+    if tags & {'REDACTED_64', 'REDACTED_65', 'REDACTED_66', 'REDACTED_67'}:
         tags.add('REDACTED_68')
+    tags.discard('REDACTED_69')
+    if re.search('REDACTED_70', text):
+        tags.add('REDACTED_71')
     return tags
 
 def ranked(requirement, facts, candidates):
@@ -105,7 +110,7 @@ def ranked(requirement, facts, candidates):
     tags = _tags(text)
 
     def phrases(v):
-        return {line[i:i + 3] for line in re.findall('REDACTED_69', v) for i in range(len(line) - 2)}
+        return {line[i:i + 3] for line in re.findall('REDACTED_72', v) for i in range(len(line) - 2)}
     supplied = phrases(requirement)
     if not query and (not tags):
         return []
@@ -120,7 +125,7 @@ def ranked(requirement, facts, candidates):
         rt = _tags(raw)
         product = len(tags & rt)
         score = best + 1.4 * min(product, 4)
-        if 'REDACTED_70' in rt and 'REDACTED_70' not in tags and ('REDACTED_70' in raw[:65]):
+        if 'REDACTED_73' in rt and 'REDACTED_73' not in tags and ('REDACTED_73' in raw[:65]):
             score -= 2
         if supplied:
             score += min(4.0, 2.0 * len(supplied & phrases(raw)))
@@ -136,7 +141,7 @@ def shortlist(requirement, facts, candidates):
     seen = set()
     keep = []
     for _, row, _ in ranked_rows:
-        signature = re.sub('REDACTED_71', '', row['full_text'])
+        signature = re.sub('REDACTED_74', '', row['full_text'])
         if signature in seen:
             continue
         grams = {signature[i:i + 4] for i in range(len(signature) - 3)}
