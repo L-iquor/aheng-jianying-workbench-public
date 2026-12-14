@@ -20,7 +20,44 @@ def evaluate(frames, box):
     signature = cv2.resize(frames[1], (12, 20), interpolation=cv2.INTER_AREA).astype(float)
     return (float(quality), (float(detail), motion), signature)
 
-def measure(root, choice):
+def table_motion(frames):
+    import cv2
+    import numpy as np
+    gray = [cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) for frame in frames]
+    steps = []
+    for a, b in zip(gray, gray[1:]):
+        pts = cv2.goodFeaturesToTrack(a, 95, 0.012, 7)
+        if pts is None or len(pts) < 12:
+            return None
+        other, status, cost = cv2.calcOpticalFlowPyrLK(a, b, pts, None, winSize=(17, 17), maxLevel=2)
+        keep = (status[:, 0] > 0) & (cost[:, 0] < 24)
+        if keep.sum() < 10:
+            return None
+        mat, inliers = cv2.estimateAffinePartial2D(pts[keep], other[keep], ransacReprojThreshold=2, maxIters=80)
+        if mat is None or inliers.mean() < 0.35:
+            return None
+        delta = mat @ np.array([72.0, 128.0, 1.0]) - [72.0, 128.0]
+        steps.append([*delta, 72 * (np.hypot(*mat[:, 0]) - 1), 72 * mat[1, 0]])
+    steps = np.array(steps)
+    path = np.linalg.norm(steps, axis=1).sum()
+    net = np.linalg.norm(steps.sum(0))
+    smooth = net / (path + 1)
+    jitter = np.linalg.norm(np.diff(steps, axis=0), axis=1).sum() / (path + 4)
+    y = np.asarray(gray, dtype=float)
+    edge = np.hypot(*np.gradient(y, axis=(1, 2)))
+    detail = edge[:, 40:215, 8:-8].mean((1, 2))
+    return [min(net / 46, 1.0) * smooth, min(jitter, 2.0), min(net / 90, 1.0), min(1.0, abs(steps[:, 0].sum()) / 34) * smooth, detail[-1] / max(1, detail[0])]
+_TABLE = (-0.32746310735048495, -0.5018456862011573, -0.42777974903179106, 0.4809962237090879, 1.252141177525667, -0.297261008444519, 0.2739800875230634, 0.1457982482550986)
+
+def table_score(frames, box, quality):
+    motion = table_motion(frames)
+    if motion is None:
+        return None
+    x, y, w, h = (box[k] for k in ('x', 'y', 'width', 'height'))
+    features = motion[:4] + [w * h, abs(y + h / 2 - 0.5), motion[4], quality]
+    return sum((v * k for v, k in zip(features, _TABLE, strict=True)))
+
+def measure(root, choice, *, overview=False):
     candidate, _, start, _, _, duration = choice
     path = (Path(root) / candidate['source_id']).resolve()
     if not path.is_relative_to(Path(root).resolve()) or not path.is_file():
@@ -36,8 +73,9 @@ def measure(root, choice):
         fps = cap.get(cv2.CAP_PROP_FPS)
         if not 0 < fps <= 240:
             return None
+        track = overview and duration * fps >= 10000000
         last = None
-        for fraction in (0.1, 0.5, 0.9):
+        for fraction in np.linspace(0.1, 0.9, 9) if track else (0.1, 0.5, 0.9):
             ms = (start + duration * fraction) / 1000
             if last is None or ms - last > 1500:
                 if not cap.set(cv2.CAP_PROP_POS_MSEC, ms):
@@ -54,7 +92,13 @@ def measure(root, choice):
             if not start <= last * 1000 < start + duration:
                 return None
             frames.append(cv2.resize(frame, (144, 256), interpolation=cv2.INTER_AREA))
-        return evaluate(np.array(frames), candidate['food_framing']['region'])
+        box = candidate['food_framing']['region']
+        frames = np.asarray(frames)
+        if not track:
+            result = evaluate(frames, box)
+            return (*result, None) if overview else result
+        quality, detail, signature = evaluate(frames[::4], box)
+        return (quality, detail, signature, table_score(frames, box, quality))
     except cv2.error:
         return None
     finally:
@@ -106,19 +150,26 @@ def choose(eligible, root, previous, face_visibility, *, ranked_food=True, durat
         return (original, None)
     baseline = top[0]
     scored = []
+    tables = []
+    overview = wide and len(top) > 1 and all(((duration_us or entry['choice'][-1]) >= 650000 and entry['choice'][3] - entry['choice'][2] >= 650000 for _, entry in top))
     for item in top:
         c, support, start, end, roles, used = item[1]['choice']
         duration = min(end - start, duration_us or used)
-        result = measure(root, (c, support, start, end, roles, duration))
+        choice = (c, support, start, end, roles, duration)
+        result = measure(root, choice, overview=True) if overview else measure(root, choice)
         if result is None:
             continue
-        quality, detail, signature = result
+        quality, detail, signature = result[:3]
         duplicate = any((abs(signature - old).mean() < 16 for old in previous))
         if duration_us and end - start < duration_us * 0.8 and (not view_key(baseline)[0]):
             continue
+        if overview:
+            tables.append(result[3])
         scored.append(((duplicate, c['source_id'] in prior_sources, -quality), item, detail, signature))
     if not scored or scored[0][1] is not baseline:
         return (original, None)
+    if overview and len(scored) > 1 and all((v is not None for v in tables)):
+        scored = [((*rank[:2], -value), item, detail, sig) for (rank, item, detail, sig), value in zip(scored, tables, strict=True)]
     _, winner, detail, signature = min(scored, key=lambda row: row[0])
     previous.append(signature)
     return (winner, detail)
