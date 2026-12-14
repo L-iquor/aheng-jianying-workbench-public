@@ -1,5 +1,7 @@
 # 阿衡剪辑工位 · 公开代码审阅版
 
+[P0 完整声画模仿进度](TRAINING-FEEDBACK-20261214.md) 已生成两版同原声餐饮预览及一次门头修订。当前为隔离迁移实验。
+
 ## 最新进度 · 常规餐饮整片训练
 
 [当前计划、实测与待验项目](TRAINING-FEEDBACK-20261214.md) · [写手入口修订 6a21251](https://github.com/L-iquor/aheng-jianying-workbench-public/commit/6a21251eb0ebcd01efc62ac0c17456766561046d)
